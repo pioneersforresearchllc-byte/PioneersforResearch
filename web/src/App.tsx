@@ -38,6 +38,7 @@ const ConsultantAgreementPage = page(() => import('@/pages/marketing/LegalPages'
 const CpdPolicyPage = page(() => import('@/pages/marketing/LegalPages'), 'CpdPolicyPage')
 const CpdPage = page(() => import('@/pages/marketing/CpdPage'), 'CpdPage')
 const CpdFormsPage = page(() => import('@/pages/marketing/CpdFormsPage'), 'CpdFormsPage')
+const CpdGuidePage = page(() => import('@/pages/marketing/CpdGuidePage'), 'CpdGuidePage')
 const QuotePage = page(() => import('@/pages/marketing/QuotePage'), 'QuotePage')
 const VerifyLookupPage = page(() => import('@/pages/marketing/VerifyLookupPage'), 'VerifyLookupPage')
 const VerifyCertificatePage = page(() => import('@/pages/marketing/VerifyCertificatePage'), 'VerifyCertificatePage')
@@ -144,6 +145,7 @@ export default function App() {
         <Route path="/disclosure-policy" element={<CpdPolicyPage />} />
         <Route path="/cpd" element={<CpdPage />} />
         <Route path="/cpd/forms" element={<CpdFormsPage />} />
+        <Route path="/cpd/guide" element={<CpdGuidePage />} />
         <Route path="/quote" element={<QuotePage />} />
         <Route path="/verify" element={<VerifyLookupPage />} />
         </Route>

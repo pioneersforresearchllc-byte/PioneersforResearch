@@ -20,6 +20,7 @@ export const SPEAKER_REVIEW_THRESHOLD = 3.5
 
 export function DirectLinks({ tx }: { tx: Tx }) {
   const links: [string, string, string, string][] = [
+    ['📘', tx('دليل المستخدم: المدرّب والمتدرّب والمنسّق', 'User guide: trainer, learner & coordinator'), tx('خطوات استخدام المنصة لكل دور، كل خطوة برابط مباشر داخل المنصة.', 'Step-by-step platform use for each role, each step a direct in-platform link.'), '/cpd/guide'],
     ['🧪', tx('النشاط التجريبي', 'Demo activity'), tx('صفحة النشاط العامة: الأهداف والمحاور والمتحدثون والإفصاح، والتسجيل.', 'Public page: objectives, topics, speakers, disclosure, enrolment.'), demoLinks.activity],
     ['📂', tx('محاور النشاط وتحميل المحتوى العلمي', 'Topics & download content'), tx('المحاور، والمواد العلمية (PDF، عروض، فيديو، صوت، روابط) مع زر تنزيل لكل مادة.', 'Topics and materials (PDF, slides, video, audio, links), each downloadable.'), demoLinks.content],
     ['🎥', tx('الجلسات المباشرة', 'Live sessions'), tx('مواعيد المحاضرات المباشرة وزر الدخول إلى المؤتمر المرئي لكل محاضرة.', 'Live lecture schedule with a join button to each lecture’s video conference.'), demoLinks.lectures],
