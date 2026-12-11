@@ -123,6 +123,30 @@ function BackToSite({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+// Role user guide (/cpd/guide), opened at this role's section. Shown in the
+// sidebar so every role has a direct link to its guide inside the platform.
+function UserGuideLink({ role, onNavigate }: { role?: string; onNavigate?: () => void }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const anchor = role === 'owner' ? 'coordinator' : role === 'teacher' ? 'trainer' : role === 'student' ? 'learner' : null
+  if (!anchor) return null
+  return (
+    <Link
+      to={`/cpd/guide#${anchor}`}
+      onClick={onNavigate}
+      className="mt-2 flex items-center gap-3 rounded-xl border border-border bg-white px-3.5 py-3 text-[13.5px] text-navy no-underline transition-colors hover:border-navy"
+    >
+      <span className="text-[17px]" aria-hidden>📘</span>
+      <span className="flex flex-col leading-tight">
+        <span className="font-semibold">{ar ? 'دليل الاستخدام' : 'User guide'}</span>
+        <span className="text-[11.5px] text-muted">
+          {role === 'owner' ? (ar ? 'دليل المنسّق والإدارة' : 'Coordinator & admin guide') : role === 'teacher' ? (ar ? 'دليل المدرّب' : 'Trainer guide') : ar ? 'دليل المتدرّب' : 'Learner guide'}
+        </span>
+      </span>
+    </Link>
+  )
+}
+
 export function DashboardShell({ subtitleKey, userName, tabs, badges }: DashboardShellProps) {
   const { signOut, profile } = useAuth()
   const { t, dir, lang, toggleLang } = useLanguage()
@@ -216,6 +240,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
         <aside className="sticky top-[65px] hidden max-h-[calc(100vh-65px)] w-[248px] shrink-0 flex-col self-start overflow-y-auto border-border bg-white p-3 md:flex ltr:border-r rtl:border-l">
           <NavList tabs={tabs} badges={badges} />
           <BackToSite />
+          <UserGuideLink role={profile?.role} />
         </aside>
 
         {/* Phone drawer */}
@@ -237,6 +262,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
               </div>
               <NavList tabs={tabs} badges={badges} onNavigate={() => setDrawer(false)} />
               <BackToSite onNavigate={() => setDrawer(false)} />
+              <UserGuideLink role={profile?.role} onNavigate={() => setDrawer(false)} />
             </div>
           </div>
         )}

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
 import { useDocumentMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
@@ -12,6 +13,13 @@ export function CpdGuidePage() {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
   const tx = (a: string, e: string) => (ar ? a : e)
+  // Direct link per role: /cpd/guide#coordinator | #trainer | #learner.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    return () => window.clearTimeout(t)
+  }, [hash])
   useDocumentMeta(
     tx('دليل المستخدم حسب الدور | الرواد الاستشارية للتدريب والأبحاث', 'Role user guide | Pioneers Consulting for Training and Research'),
     tx(
@@ -30,8 +38,8 @@ export function CpdGuidePage() {
       who: tx('يخطّط الأنشطة ويعتمد المحتوى والحضور ويتابع المؤشرات.', 'Plans activities, approves content and attendance, and tracks indicators.'),
       steps: [
         { t: tx('تسجيل الدخول بحساب الإدارة (تبويب «الإدارة»)', 'Sign in with the admin account (the “Admin” tab)'), to: demoLinks.login },
-        { t: tx('إدارة النشاط ومحتواه العلمي ورفع الملفات', 'Manage the activity, its scientific content and file uploads'), to: demoLinks.teacherSpace },
-        { t: tx('اعتماد حضور المتدربين للجلسات', 'Approve learners’ session attendance'), to: demoLinks.teacherSpace, note: tx('تبويب «الحضور» داخل مساحة الدورة', 'The “Attendance” tab inside the course space') },
+        { t: tx('إدارة النشاط ومحتواه العلمي ورفع الملفات', 'Manage the activity, its scientific content and file uploads'), to: demoLinks.ownerSpace },
+        { t: tx('جدولة الجلسات ورابط الحضور ورصد حضور المتدربين', 'Schedule sessions, share the check-in link and record attendance'), to: demoLinks.ownerLectures, note: tx('تبويب «المحاضرات والحضور» داخل مساحة النشاط', 'The “Lectures & attendance” tab in the activity space') },
         { t: tx('تقارير ومؤشرات التعليم المستمر', 'CPD reports and indicators'), to: demoLinks.ownerReports },
         { t: tx('النماذج المعتمدة (تقييم، إفصاح، حضور، اختبار)', 'Approved forms (evaluation, disclosure, attendance, assessment)'), to: demoLinks.forms },
       ],
@@ -45,8 +53,8 @@ export function CpdGuidePage() {
         { t: tx('تسجيل الدخول بحساب المدرّب (تبويب «مدرّب»)', 'Sign in with the trainer account (the “Trainer” tab)'), to: demoLinks.login },
         { t: tx('مساحة الدورة: المحتوى والمحاضرات والمتدربون', 'Course space: content, lectures and learners'), to: demoLinks.teacherSpace },
         { t: tx('فتح غرفة المؤتمر المرئي والصوتي كمضيف', 'Open the audio/video conference room as host'), to: demoLinks.videoRoom },
-        { t: tx('اعتماد حضور المتدربين', 'Mark learners’ attendance'), to: demoLinks.teacherSpace, note: tx('تبويب «الحضور»', 'The “Attendance” tab') },
-        { t: tx('متابعة نتائج الاختبار وتقييم المتدربين له', 'Review assessment results and learner evaluations'), to: demoLinks.ownerReports },
+        { t: tx('عرض رابط الحضور ورمز QR ورصد حضور المتدربين', 'Show the check-in link/QR and record learners’ attendance'), to: demoLinks.teacherLectures, note: tx('تبويب «المحاضرات والحضور»', 'The “Lectures & attendance” tab') },
+        { t: tx('متابعة المتدربين وتقدّمهم في المحتوى', 'Follow learners and their content progress'), to: demoLinks.teacherStudents, note: tx('ونتائج الاختبار والتقييم يتابعها المنسق في تقارير التعليم المستمر', 'Assessment and evaluation results are followed by the coordinator in the CPD reports') },
       ],
     },
     {
@@ -95,7 +103,7 @@ export function CpdGuidePage() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {roles.map((r) => (
-            <section key={r.key} className="flex flex-col rounded-2xl border border-border bg-white p-5 shadow-[0_12px_30px_-24px_rgba(11,31,58,0.5)]">
+            <section key={r.key} id={r.key} className="scroll-mt-24 flex flex-col rounded-2xl border border-border bg-white p-5 shadow-[0_12px_30px_-24px_rgba(11,31,58,0.5)]">
               <div className="mb-1 flex items-center gap-2.5">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-[22px]" aria-hidden>{r.icon}</span>
                 <h2 className="font-heading text-[18px] font-bold text-navy">{r.title}</h2>

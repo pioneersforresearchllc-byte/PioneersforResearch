@@ -21,6 +21,12 @@ export const demoLinks = {
   /** Built-in video conference room of the demo lectures (group_sessions). */
   videoRoom: `/group-call/${DEMO_VIDEO_ROOM_ID}`,
   teacherSpace: `/teacher/courses/${DEMO_COURSE_ID}`,
+  teacherLectures: `/teacher/courses/${DEMO_COURSE_ID}?tab=lectures`,
+  teacherStudents: `/teacher/courses/${DEMO_COURSE_ID}?tab=students`,
+  /** Admin / coordinator space for the demo activity. */
+  ownerSpace: `/owner/courses/${DEMO_COURSE_ID}`,
+  ownerLectures: `/owner/courses/${DEMO_COURSE_ID}?tab=lectures`,
+  guide: '/cpd/guide',
   ownerReports: '/owner/cpd',
   forms: '/cpd/forms',
   login: '/login',
