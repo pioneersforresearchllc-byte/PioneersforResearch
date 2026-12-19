@@ -6,6 +6,7 @@ import { Placeholder } from '@/components/Placeholder'
 import { CookieConsent } from '@/components/CookieConsent'
 import { FullPageLoader } from '@/components/LogoLoader'
 import { SeoSync } from '@/lib/useDocumentMeta'
+import { ScrollToTop } from '@/components/ScrollToTop'
 import { MarketingHome } from '@/pages/marketing/MarketingHome'
 
 // Code splitting: the homepage (where ads and search land) is the only page in
@@ -128,6 +129,7 @@ export default function App() {
   return (
     <>
       <SeoSync />
+      <ScrollToTop />
       <Suspense fallback={<FullPageLoader />}>
       <Routes>
         <Route element={<MarketingLayout />}>
