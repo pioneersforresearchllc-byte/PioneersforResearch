@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PaymentAck } from '@/components/Consent'
+import { PaymentTerms } from '@/components/Consent'
 import { recordConsent } from '@/lib/legal'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Price } from '@/components/Riyal'
@@ -38,7 +38,6 @@ export function InstitutionConsultationsPage() {
   const { data: siteContent } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const [payingId, setPayingId] = useState<string | null>(null)
   const [payError, setPayError] = useState('')
-  const [payAck, setPayAck] = useState<Record<string, boolean>>({})
   const [receiptFile, setReceiptFile] = useState<Record<string, File | null>>({})
   const [sendingReceiptId, setSendingReceiptId] = useState<string | null>(null)
   const ar = lang === 'ar'
@@ -49,7 +48,6 @@ export function InstitutionConsultationsPage() {
   const paymentSuccess = searchParams.get('payment') === 'success'
 
   const pay = async (id: string) => {
-    if (!payAck[id]) return
     setPayingId(id)
     setPayError('')
     try {
@@ -64,7 +62,7 @@ export function InstitutionConsultationsPage() {
 
   const sendReceipt = async (id: string) => {
     const file = receiptFile[id]
-    if (!file || !payAck[id]) return
+    if (!file) return
     setSendingReceiptId(id)
     setPayError('')
     try {
@@ -191,7 +189,7 @@ export function InstitutionConsultationsPage() {
                   </span>
                 </div>
                 <div className="mb-2.5">
-                  <PaymentAck checked={!!payAck[c.id]} onChange={(v) => setPayAck((m) => ({ ...m, [c.id]: v }))} />
+                  <PaymentTerms action={tx('ادفع الآن', 'Pay now')} />
                 </div>
                 {/* Card checkout only when online payments are switched on. */}
                 {PAYMENTS_ENABLED && (
@@ -203,7 +201,7 @@ export function InstitutionConsultationsPage() {
                     <PaymentMethodBadges className="mb-3.5" />
                     <button
                       onClick={() => void pay(c.id)}
-                      disabled={payingId === c.id || !payAck[c.id]}
+                      disabled={payingId === c.id}
                       className="rounded-md bg-navy px-6 py-3 text-[14px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
                     >
                       {payingId === c.id ? t('instPay.redirecting') : tx('ادفع الآن', 'Pay now')}
@@ -244,7 +242,7 @@ export function InstitutionConsultationsPage() {
                     />
                     <button
                       onClick={() => void sendReceipt(c.id)}
-                      disabled={!receiptFile[c.id] || !payAck[c.id] || sendingReceiptId === c.id}
+                      disabled={!receiptFile[c.id] || sendingReceiptId === c.id}
                       className="rounded-md border border-navy bg-white px-4 py-2 text-[13px] font-semibold text-navy hover:bg-bg-soft disabled:opacity-50"
                     >
                       {sendingReceiptId === c.id

@@ -115,6 +115,25 @@ export function PaymentAck({ checked, onChange }: { checked: boolean; onChange: 
   )
 }
 
+/**
+ * Click-to-accept notice shown right above a payment button, in place of a
+ * checkbox: pressing the button is the acceptance, and the page records it
+ * with recordConsent('payment_no_refund') as evidence before paying.
+ */
+export function PaymentTerms({ action }: { action?: string }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  return (
+    <p className="text-center text-[11.5px] leading-5 text-muted">
+      {ar ? `بالضغط على «${action ?? 'ادفع'}» فإنك توافق على البدء الفوري في تنفيذ الخدمة وعلى ` : `By pressing "${action ?? 'Pay'}" you agree to the immediate start of the service and to the `}
+      <Link to="/refund" target="_blank" className="font-semibold text-navy underline underline-offset-2">
+        {ar ? 'سياسة الاسترجاع والإلغاء' : 'Refund & Cancellation Policy'}
+      </Link>
+      {ar ? '، وأن المبالغ المدفوعة لا تُسترد إلا في الحالات الواردة فيها.' : ', and that payments are refundable only in the cases it sets out.'}
+    </p>
+  )
+}
+
 /** Terms + sensitive-data confirmation on a service request form (visitors included). */
 export function RequestConsent({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   const { lang } = useLanguage()

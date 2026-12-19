@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PaymentAck } from '@/components/Consent'
+import { PaymentTerms } from '@/components/Consent'
 import { recordConsent } from '@/lib/legal'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -263,7 +263,6 @@ export function CourseDetailPage() {
   const [accessCode, setAccessCode] = useState('')
   const [redeeming, setRedeeming] = useState(false)
   const [accessMsg, setAccessMsg] = useState('')
-  const [payAck, setPayAck] = useState(false)
   const paymentStatus = searchParams.get('payment')
   const studentId = profile?.role === 'student' ? profile.id : undefined
 
@@ -345,7 +344,6 @@ export function CourseDetailPage() {
       return
     }
 
-    if (!payAck) return
     setEnrollBusy(true)
     setEnrollError('')
     try {
@@ -542,13 +540,13 @@ export function CourseDetailPage() {
                 )}
                 {!course.code_only && course.price_cents > 0 && !isFull && (
                   <div className="mb-3">
-                    <PaymentAck checked={payAck} onChange={setPayAck} />
+                    <PaymentTerms action={lang === 'ar' ? 'اشترك وادفع' : 'Subscribe and pay'} />
                   </div>
                 )}
                 {!course.code_only && (
                   <button
                     onClick={() => void subscribe()}
-                    disabled={enrollBusy || isFull || (course.price_cents > 0 && !payAck)}
+                    disabled={enrollBusy || isFull}
                     className="btn-sheen w-full rounded-md bg-navy py-4 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     {isFull
