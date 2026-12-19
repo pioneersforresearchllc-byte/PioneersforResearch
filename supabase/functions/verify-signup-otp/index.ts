@@ -4,6 +4,7 @@
 // just the UI step order. Blocks after 5 wrong attempts on a given code to
 // slow down brute-forcing a 6-digit code.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { claimOtpAttempt } from '../_shared/otpAttempts.ts'
 
 function firstFromJsonDict(raw: string | undefined): string {
   if (!raw) return ''
@@ -67,28 +68,16 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  const { data: otp, error: fetchErr } = await admin
-    .from('signup_otps')
-    .select('id, code_hash, expires_at, consumed, attempts')
-    .eq('user_id', user.id)
-    .eq('consumed', false)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (fetchErr) return json({ error: fetchErr.message }, 500)
-  if (!otp) return json({ error: 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' }, 400)
-  if (otp.attempts >= 5) return json({ error: 'محاولات كثيرة، اطلب رمزًا جديدًا' }, 429)
+  const claim = await claimOtpAttempt(admin, 'signup', user.id)
+  if ('error' in claim) {
+    if (claim.error === 'too_many') return json({ error: 'محاولات كثيرة، اطلب رمزًا جديدًا' }, 429)
+    if (claim.error === 'expired') return json({ error: 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' }, 400)
+    return json({ error: claim.error }, 500)
+  }
+  const otp = { id: claim.id }
 
   const codeHash = await sha256Hex(code)
-  if (codeHash !== otp.code_hash) {
-    await admin
-      .from('signup_otps')
-      .update({ attempts: otp.attempts + 1 })
-      .eq('id', otp.id)
-    return json({ error: 'الرمز غير صحيح' }, 400)
-  }
+  if (codeHash !== claim.codeHash) return json({ error: 'الرمز غير صحيح' }, 400)
 
   const { error: updateErr } = await admin
     .from('signup_otps')

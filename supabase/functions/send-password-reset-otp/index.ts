@@ -27,6 +27,8 @@ const SMTP_PASS = Deno.env.get('SMTP_PASS')
 const SMTP_FROM = Deno.env.get('SMTP_FROM') || SMTP_USER || ''
 
 const RESEND_COOLDOWN_MS = 5 * 60 * 1000
+const MAX_CODES_PER_DAY = 5
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -116,6 +118,15 @@ Deno.serve(async (req) => {
     const waitMs = RESEND_COOLDOWN_MS - (Date.now() - new Date(recent.created_at).getTime())
     if (waitMs > 0) return json({ error: 'rate_limited', retryAfterSeconds: Math.ceil(waitMs / 1000) }, 429)
   }
+
+  // Daily cap on codes sent (migration 0097 counts guesses per code): with 5
+  // tries per code this keeps guessing to a handful of tries a day.
+  const { count: sentToday } = await admin
+    .from('password_reset_otps')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .gt('created_at', new Date(Date.now() - DAY_MS).toISOString())
+  if ((sentToday ?? 0) >= MAX_CODES_PER_DAY) return json({ error: 'rate_limited', retryAfterSeconds: 3600 }, 429)
 
   const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000))
   const codeHash = await sha256Hex(code)

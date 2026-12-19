@@ -127,7 +127,7 @@ async function handle(req: Request): Promise<Response> {
     const { data: dcs } = await admin
       .from('discount_codes')
       .select('id, percent_off, starts_at, ends_at, new_users_only, first_purchase_only')
-      .ilike('code', code)
+      .ilike('code', code.replace(/[\\%_]/g, '\\$&'))
       .eq('active', true)
     const dc = (dcs ?? []).find(
       (d) => (!d.starts_at || d.starts_at <= nowIso) && (!d.ends_at || d.ends_at >= nowIso),

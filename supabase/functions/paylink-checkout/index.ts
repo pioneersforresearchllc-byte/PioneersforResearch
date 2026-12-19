@@ -8,6 +8,7 @@
 // itself reports the invoice as paid. Refused with 'consent_required' unless the
 // payer's no-refund consent for this purchase is already in consent_events.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { guessBlocked, recordWrongGuess } from '../_shared/guessLimit.ts'
 
 // ── Paylink API client (kept in this file so it can be pasted into the Supabase editor) ──
 // Secrets: PAYLINK_ENV ('live' for real payments), PAYLINK_API_ID, PAYLINK_SECRET_KEY,
@@ -345,22 +346,30 @@ async function priceCourse(
   let amount = course.price_cents as number
   const code = (rawCode || '').trim()
   if (code) {
+    const guessKey = `discount:${userId}`
+    if (await guessBlocked(admin, guessKey)) return { error: 'too_many_attempts', status: 429 }
     const nowIso = new Date().toISOString()
     const { data: dcs } = await admin
       .from('discount_codes')
       .select('id, percent_off, starts_at, ends_at, new_users_only, first_purchase_only')
-      .ilike('code', code)
+      .ilike('code', code.replace(/[\\%_]/g, '\\$&'))
       .eq('active', true)
     // deno-lint-ignore no-explicit-any
     const dc = (dcs ?? []).find((d: any) => (!d.starts_at || d.starts_at <= nowIso) && (!d.ends_at || d.ends_at >= nowIso))
-    if (!dc) return { error: 'invalid_code', status: 400 }
+    if (!dc) {
+      await recordWrongGuess(admin, guessKey)
+      return { error: 'invalid_code', status: 400 }
+    }
     const { data: target } = await admin
       .from('discount_code_targets')
       .select('id')
       .eq('discount_code_id', dc.id)
       .eq('course_id', courseId)
       .maybeSingle()
-    if (!target) return { error: 'invalid_code', status: 400 }
+    if (!target) {
+      await recordWrongGuess(admin, guessKey)
+      return { error: 'invalid_code', status: 400 }
+    }
     if (dc.new_users_only) {
       const { data: prof } = await admin.from('profiles').select('created_at').eq('id', userId).maybeSingle()
       const ageDays = prof?.created_at ? (Date.now() - new Date(prof.created_at).getTime()) / 86400000 : 9999

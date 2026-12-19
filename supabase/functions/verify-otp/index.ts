@@ -3,6 +3,7 @@
 // checks exactly that row, so this is what actually unlocks owner-only
 // database access, not just the UI route.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { claimOtpAttempt } from '../_shared/otpAttempts.ts'
 
 // This project migrated to Supabase's new JWT Signing Keys, which
 // deprecates the auto-injected SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY
@@ -75,21 +76,18 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  const { data: otp, error: fetchErr } = await admin
-    .from('admin_login_otps')
-    .select('id, code_hash, expires_at, consumed')
-    .eq('user_id', user.id)
-    .eq('consumed', false)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (fetchErr) return json({ error: fetchErr.message }, 500)
-  if (!otp) return json({ error: 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' }, 400)
+  // Counts this guess atomically before comparing (migration 0097): at most 5
+  // tries per code, even when requests arrive at the same moment.
+  const claim = await claimOtpAttempt(admin, 'admin', user.id)
+  if ('error' in claim) {
+    if (claim.error === 'too_many') return json({ error: 'محاولات كثيرة، اطلب رمزًا جديدًا' }, 429)
+    if (claim.error === 'expired') return json({ error: 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا' }, 400)
+    return json({ error: claim.error }, 500)
+  }
+  const otp = { id: claim.id }
 
   const codeHash = await sha256Hex(code)
-  if (codeHash !== otp.code_hash) return json({ error: 'الرمز غير صحيح' }, 400)
+  if (codeHash !== claim.codeHash) return json({ error: 'الرمز غير صحيح' }, 400)
 
   const { error: updateErr } = await admin
     .from('admin_login_otps')

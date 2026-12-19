@@ -17,7 +17,7 @@ send-xapi edge function  →  builds xAPI statement (_shared/xapi.ts)
 NELC LRS   (statement stored)      every attempt logged in public.xapi_log
 ```
 
-Learner is identified by **national ID** (`profiles.national_id`, collected on
+Learner is identified by **national ID** (`profile_private.national_id` since migration 0097, collected on
 the Account page). If a learner has no national ID, the event is logged as
 `skipped: no_national_id` and nothing is sent.
 

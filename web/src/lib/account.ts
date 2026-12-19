@@ -34,7 +34,6 @@ export async function updateProfileDetails(
     years_experience?: number | null
     certifications?: string | null
     certificate_name?: string | null
-    national_id?: string | null
   },
 ) {
   const { error } = await supabase.from('profiles').update(fields).eq('id', userId)
@@ -112,4 +111,21 @@ export async function listMyGrades(studentId: string): Promise<GradedItem[]> {
       gradedAt: s.graded_at,
     }
   })
+}
+
+/**
+ * The learner's national ID / Iqama lives in profile_private (migration 0097),
+ * readable only by the learner and the platform owner, never by other accounts.
+ */
+export async function getMyNationalId(userId: string): Promise<string> {
+  const { data, error } = await supabase.from('profile_private').select('national_id').eq('user_id', userId).maybeSingle()
+  if (error) throw error
+  return (data?.national_id as string | null) ?? ''
+}
+
+export async function saveMyNationalId(userId: string, nationalId: string): Promise<void> {
+  const { error } = await supabase
+    .from('profile_private')
+    .upsert({ user_id: userId, national_id: nationalId, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  if (error) throw error
 }

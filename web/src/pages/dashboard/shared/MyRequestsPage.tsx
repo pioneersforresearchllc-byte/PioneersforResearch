@@ -130,7 +130,9 @@ export function MyRequestsPage() {
       ? t('checkout.reasonNewUsers')
       : reason === 'first_purchase_only'
         ? t('checkout.reasonFirstPurchase')
-        : t('checkout.invalidCode')
+        : reason === 'too_many_attempts'
+          ? t('checkout.tooManyAttempts')
+          : t('checkout.invalidCode')
 
   const applyCode = async (id: string) => {
     const code = (promo[id] ?? '').trim()

@@ -26,6 +26,7 @@ import { LoadingState } from '@/components/LoadingState'
 import { Price } from '@/components/Riyal'
 import { NO_RELATIONSHIP_AR, parseCpd, setCourseCpd, type CourseCpd, type CpdSpeaker } from '@/lib/cpd'
 import { emptyQuiz, getCourseQuizAdmin, saveCourseQuiz, type Quiz, type QuizQuestion } from '@/lib/cpdActivity'
+import { csvCell } from '@/lib/csv'
 
 /** SCFHS CPD details for a course: shown on its public page (migration 0090). */
 function CpdFields({ cpd, onChange }: { cpd: CourseCpd; onChange: (c: CourseCpd) => void }) {
@@ -552,12 +553,11 @@ function RosterModal({ course, onClose }: { course: CourseWithMeta; onClose: () 
 
   const exportCsv = () => {
     const head = ['الاسم', 'اسم المستخدم', 'البريد الإلكتروني', 'الجوال', 'رقم التصنيف المهني', 'المهنة', 'تاريخ التسجيل']
-    const cell = (v: string) => `"${v.replace(/"/g, '""')}"`
-    const lines = [head.map(cell).join(',')]
+    const lines = [head.map(csvCell).join(',')]
     for (const r of rows) {
       lines.push(
         [r.name, r.username, r.email ?? '', r.phone ?? '', r.scfhs_number ?? '', r.profession ?? '', new Date(r.enrolled_at).toLocaleString('en-GB')]
-          .map((v) => cell(String(v)))
+          .map(csvCell)
           .join(','),
       )
     }

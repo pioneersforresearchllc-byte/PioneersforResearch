@@ -31,7 +31,7 @@ export function ResetPasswordPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       setError(t('resetPassword.passwordLength'))
       return
     }

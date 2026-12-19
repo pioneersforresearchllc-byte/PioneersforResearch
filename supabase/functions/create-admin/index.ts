@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
   if (!name || !username || !email || !password) return json({ error: 'missing_fields' }, 400)
   if (!EMAIL_RE.test(email)) return json({ error: 'invalid_email' }, 400)
   if (!USERNAME_RE.test(username)) return json({ error: 'invalid_username' }, 400)
-  if (password.length < 6) return json({ error: 'password_short' }, 400)
+  if (password.length < 8) return json({ error: 'password_short' }, 400)
 
   const { data: taken } = await admin.from('profiles').select('id').ilike('username', username.replace(/[\\%_]/g, '\\$&')).limit(1).maybeSingle()
   if (taken) return json({ error: 'username_taken' }, 409)

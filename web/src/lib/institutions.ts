@@ -35,6 +35,8 @@ export interface InstitutionMember {
   created_at: string
   name: string
   username: string
+  /** The member's account status: new members stay 'pending' until the platform owner approves them. */
+  status: 'active' | 'pending' | 'rejected'
 }
 
 /** True when the signed-in user may manage their institution's team. */
@@ -46,18 +48,41 @@ export async function amInstitutionAdmin(): Promise<boolean> {
 export async function listInstitutionMembers(): Promise<InstitutionMember[]> {
   const { data, error } = await supabase
     .from('institution_members')
-    .select('*, profile:profiles(name, username)')
+    .select('*, profile:profiles(name, username, status)')
     .order('created_at')
   if (error) throw error
-  return (data ?? []).map((r) => {
+  return mapMembers(data ?? [])
+}
+
+function mapMembers(rows: unknown[]): InstitutionMember[] {
+  return rows.map((r) => {
     const row = r as Record<string, unknown>
-    const p = row.profile as { name: string; username: string } | null
+    const p = row.profile as { name: string; username: string; status: InstitutionMember['status'] } | null
     return {
       ...(row as unknown as InstitutionMember),
       name: p?.name ?? '',
       username: p?.username ?? '',
+      status: p?.status ?? 'pending',
     }
   })
+}
+
+/** Owner: team members an institution added that still wait for approval. */
+export async function listPendingInstitutionMembers(institutionId: string): Promise<InstitutionMember[]> {
+  const { data, error } = await supabase
+    .from('institution_members')
+    .select('*, profile:profiles!inner(name, username, status)')
+    .eq('institution_id', institutionId)
+    .eq('profile.status', 'pending')
+    .order('created_at')
+  if (error) throw error
+  return mapMembers(data ?? [])
+}
+
+/** Owner: approve (active) or reject a member account an institution added. */
+export async function setInstitutionMemberStatus(userId: string, status: 'active' | 'rejected') {
+  const { error } = await supabase.from('profiles').update({ status }).eq('id', userId)
+  if (error) throw error
 }
 
 export async function createInstitutionMember(input: {

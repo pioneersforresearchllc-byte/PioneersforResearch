@@ -12,6 +12,7 @@ import { normalizePhone, savePhone } from '@/lib/phone'
 import { recordTermsAcceptance } from '@/lib/legal'
 import { AgreeTerms } from '@/components/AgreeTerms'
 import { clearAbandonedSignup, isUsernameTaken, isValidUsername, reportSiteError, requestSignupOtp } from '@/lib/authHelpers'
+import { safeInternalPath } from '@/lib/safePath'
 
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -21,7 +22,7 @@ export function RegisterPage() {
   useEffect(() => captureReferralFromUrl(location.search), [location.search])
   // Where to go after signup (e.g. back to a course page) — same safety rule as login.
   const rawRedirect = new URLSearchParams(location.search).get('redirect')
-  const successRoute = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/student'
+  const successRoute = safeInternalPath(rawRedirect, '/student')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
@@ -53,7 +54,7 @@ export function RegisterPage() {
       setError(t('register.usernameInvalid'))
       return
     }
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t('register.passwordLength'))
       return
     }

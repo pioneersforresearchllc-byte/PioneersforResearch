@@ -4,6 +4,7 @@
 // the email doesn't exist, the code is wrong, or it expired — same
 // anti-enumeration reasoning as send-password-reset-otp.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { claimOtpAttempt } from '../_shared/otpAttempts.ts'
 
 function firstFromJsonDict(raw: string | undefined): string {
   if (!raw) return ''
@@ -63,7 +64,7 @@ Deno.serve(async (req) => {
   const code = (body.code || '').trim()
   const newPassword = body.newPassword || ''
   if (!email || !/^\d{6}$/.test(code)) return json(INVALID, 400)
-  if (newPassword.length < 6) return json({ error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' }, 400)
+  if (newPassword.length < 8) return json({ error: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' }, 400)
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -72,27 +73,17 @@ Deno.serve(async (req) => {
   const userId = await findUserIdByEmail(admin, email)
   if (!userId) return json(INVALID, 400)
 
-  const { data: otp } = await admin
-    .from('password_reset_otps')
-    .select('id, code_hash, expires_at, consumed, attempts')
-    .eq('user_id', userId)
-    .eq('consumed', false)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (!otp) return json(INVALID, 400)
-  if (otp.attempts >= 5) return json({ error: 'محاولات كثيرة، اطلب رمزًا جديدًا' }, 429)
-
-  const codeHash = await sha256Hex(code)
-  if (codeHash !== otp.code_hash) {
-    await admin
-      .from('password_reset_otps')
-      .update({ attempts: otp.attempts + 1 })
-      .eq('id', otp.id)
+  // Counts this guess atomically before comparing (migration 0097), so
+  // parallel requests cannot get past the 5-tries-per-code limit.
+  const claim = await claimOtpAttempt(admin, 'reset', userId)
+  if ('error' in claim) {
+    if (claim.error === 'too_many') return json({ error: 'محاولات كثيرة، اطلب رمزًا جديدًا' }, 429)
     return json(INVALID, 400)
   }
+  const otp = { id: claim.id }
+
+  const codeHash = await sha256Hex(code)
+  if (codeHash !== claim.codeHash) return json(INVALID, 400)
 
   const { error: updateErr } = await admin.auth.admin.updateUserById(userId, { password: newPassword })
   if (updateErr) return json({ error: 'تعذر تحديث كلمة المرور، حاول مجددًا' }, 500)

@@ -3,6 +3,7 @@
 // pay. The checkout functions re-run the exact same checks, so this is a
 // convenience preview — never the source of truth.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { guessBlocked, recordWrongGuess } from '../_shared/guessLimit.ts'
 
 function firstFromJsonDict(raw: string | undefined): string {
   if (!raw) return ''
@@ -87,7 +88,11 @@ async function handle(req: Request): Promise<Response> {
     return json({ error: 'missing target' }, 400)
   }
 
+  // Shares one counter with checkout, so guessing cannot move between the two.
+  const guessKey = `discount:${user.id}`
+  if (await guessBlocked(admin, guessKey)) return json({ valid: false, reason: 'too_many_attempts' })
   const result = await evaluateDiscount(admin, code, user.id, targetColumn, targetValue, originalCents)
+  if (!result.valid && result.reason === 'invalid') await recordWrongGuess(admin, guessKey)
   return json(result)
 }
 
@@ -105,7 +110,7 @@ export async function evaluateDiscount(
   const { data: dcs } = await admin
     .from('discount_codes')
     .select('id, percent_off, starts_at, ends_at, new_users_only, first_purchase_only')
-    .ilike('code', code)
+    .ilike('code', code.replace(/[\\%_]/g, '\\$&'))
     .eq('active', true)
   const dc = (dcs ?? []).find(
     (d: Record<string, unknown>) =>
