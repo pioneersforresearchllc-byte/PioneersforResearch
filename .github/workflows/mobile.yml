@@ -74,14 +74,23 @@ jobs:
           -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
       # No Mac or iPhone at hand: start the app on a simulator and keep pictures.
       - name: Take screenshots
+        timeout-minutes: 15
         run: |
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone 1"))][0].udid')
-          xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" build/ios/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$id" com.pioneersresearch.app
+          # simctl can hang for ever on a fresh runner: give every call a limit
+          # (macOS has no `timeout` command).
+          limit() { local s=$1; shift; echo "+ $*"; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+          limit 120 xcrun simctl list devices available
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone 1"))][0].udid')
+          limit 300 xcrun simctl bootstatus "$id" -b || {
+            limit 60 xcrun simctl shutdown "$id" || true
+            limit 60 xcrun simctl erase "$id" || true
+            limit 300 xcrun simctl bootstatus "$id" -b
+          }
+          limit 120 xcrun simctl install "$id" build/ios/Build/Products/Debug-iphonesimulator/App.app
+          limit 90 xcrun simctl launch "$id" com.pioneersresearch.app
           mkdir -p shots
-          sleep 5 && xcrun simctl io "$id" screenshot shots/05s.png
-          sleep 20 && xcrun simctl io "$id" screenshot shots/25s.png
+          sleep 5 && limit 60 xcrun simctl io "$id" screenshot shots/05s.png
+          sleep 20 && limit 60 xcrun simctl io "$id" screenshot shots/25s.png
       - uses: actions/upload-artifact@v7
         with:
           name: pioneers-ios-screenshots
