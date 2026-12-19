@@ -118,11 +118,11 @@ export function InvoiceDocument({
           </div>
         </div>
       </div>
-      {/* Refund policy and contact, required on every invoice by the payment gateway */}
+      {/* No-refund policy and contact, required on every invoice by the payment gateway */}
       <div className="border-t border-border-2 bg-bg-soft px-5 py-2.5 text-[11px] leading-5 text-muted">
         {ar
-          ? 'تخضع هذه الفاتورة لسياسة الاسترجاع والإلغاء المنشورة في pioneersresearch.com/refund، وما دُفع بالبطاقة يُرد إلى البطاقة نفسها فقط. للاستفسار: '
-          : 'This invoice is subject to the Refund & Cancellation Policy at pioneersresearch.com/refund; card payments are refunded only to the same card. Enquiries: '}
+          ? 'تخضع هذه الفاتورة لسياسة الإلغاء وعدم الاسترداد المنشورة في pioneersresearch.com/refund: المبالغ المدفوعة لا تُسترد إلا فيما يوجبه النظام. للاستفسار والشكاوى: '
+          : 'This invoice is subject to the Cancellation & No-Refund Policy at pioneersresearch.com/refund: payments are non-refundable except where the law requires otherwise. Enquiries and complaints: '}
         <span dir="ltr">{EMAIL}</span>
       </div>
     </div>

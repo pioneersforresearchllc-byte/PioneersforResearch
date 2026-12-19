@@ -144,7 +144,7 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
             <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-7 text-center text-white shadow-2xl backdrop-blur">
               <img src="/logo.png" alt="" className="mx-auto mb-3 h-16 w-16" />
               <div className="font-heading text-[17px] font-bold">Pioneers Consulting for Training and Research</div>
-              <div className="mt-0.5 text-[12.5px] text-white/60">بايونيرز للأبحاث الصحية</div>
+              <div className="mt-0.5 text-[12.5px] text-white/60">الرواد الاستشارية للتدريب والأبحاث</div>
               <div className="my-4 h-px bg-white/10" />
               <div className="text-[11px] uppercase tracking-wide text-white/45">{t('call.workshop')}</div>
               <div className="mt-1 text-[15px] font-semibold">{workshop?.title || '…'}</div>

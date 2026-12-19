@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { PaymentTerms } from '@/components/Consent'
-import { recordConsent } from '@/lib/legal'
+import { PaymentAck } from '@/components/Consent'
+import { recordPaymentConsent } from '@/lib/legal'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Price } from '@/components/Riyal'
 import { useAuth } from '@/context/AuthContext'
@@ -38,6 +38,7 @@ export function InstitutionConsultationsPage() {
   const { data: siteContent } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const [payingId, setPayingId] = useState<string | null>(null)
   const [payError, setPayError] = useState('')
+  const [agreed, setAgreed] = useState<Record<string, boolean>>({})
   const [receiptFile, setReceiptFile] = useState<Record<string, File | null>>({})
   const [sendingReceiptId, setSendingReceiptId] = useState<string | null>(null)
   const ar = lang === 'ar'
@@ -51,7 +52,7 @@ export function InstitutionConsultationsPage() {
     setPayingId(id)
     setPayError('')
     try {
-      await recordConsent('payment_no_refund', { userId: profile?.id, ref: `consultation:${id}` })
+      await recordPaymentConsent(profile?.id, `consultation:${id}`)
       const url = await startCardPayment({ kind: 'consultation', consultationId: id })
       window.location.href = url
     } catch (e) {
@@ -66,12 +67,13 @@ export function InstitutionConsultationsPage() {
     setSendingReceiptId(id)
     setPayError('')
     try {
-      await recordConsent('payment_no_refund', { userId: profile?.id, ref: `consultation:${id}` })
+      await recordPaymentConsent(profile?.id, `consultation:${id}`)
       await submitConsultationReceipt(id, file)
       setReceiptFile((m) => ({ ...m, [id]: null }))
       await queryClient.invalidateQueries({ queryKey: ['my-consultations'] })
-    } catch {
-      setPayError(tx('تعذّر رفع الإيصال. حاول مرة أخرى.', 'Could not upload the receipt. Please try again.'))
+    } catch (e) {
+      if (e instanceof Error && e.message === 'consent_required') setPayError(cardPaymentError(e.message, ar))
+      else setPayError(tx('تعذّر رفع الإيصال. حاول مرة أخرى.', 'Could not upload the receipt. Please try again.'))
     } finally {
       setSendingReceiptId(null)
     }
@@ -189,7 +191,11 @@ export function InstitutionConsultationsPage() {
                   </span>
                 </div>
                 <div className="mb-2.5">
-                  <PaymentTerms action={tx('ادفع الآن', 'Pay now')} />
+                  <PaymentAck
+                    checked={!!agreed[c.id]}
+                    onChange={(v) => setAgreed((m) => ({ ...m, [c.id]: v }))}
+                    action={PAYMENTS_ENABLED ? tx('ادفع الآن', 'Pay now') : tx('إرسال الإيصال', 'Send receipt')}
+                  />
                 </div>
                 {/* Card checkout only when online payments are switched on. */}
                 {PAYMENTS_ENABLED && (
@@ -201,7 +207,7 @@ export function InstitutionConsultationsPage() {
                     <PaymentMethodBadges className="mb-3.5" />
                     <button
                       onClick={() => void pay(c.id)}
-                      disabled={payingId === c.id}
+                      disabled={payingId === c.id || !agreed[c.id]}
                       className="rounded-md bg-navy px-6 py-3 text-[14px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
                     >
                       {payingId === c.id ? t('instPay.redirecting') : tx('ادفع الآن', 'Pay now')}
@@ -242,7 +248,7 @@ export function InstitutionConsultationsPage() {
                     />
                     <button
                       onClick={() => void sendReceipt(c.id)}
-                      disabled={!receiptFile[c.id] || sendingReceiptId === c.id}
+                      disabled={!receiptFile[c.id] || sendingReceiptId === c.id || !agreed[c.id]}
                       className="rounded-md border border-navy bg-white px-4 py-2 text-[13px] font-semibold text-navy hover:bg-bg-soft disabled:opacity-50"
                     >
                       {sendingReceiptId === c.id

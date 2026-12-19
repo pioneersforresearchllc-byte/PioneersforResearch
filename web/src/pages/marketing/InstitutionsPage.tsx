@@ -90,7 +90,7 @@ export function InstitutionsPage() {
         ['الشهادات', 'شهادات إلكترونية موثّقة قابلة للتحقق عبر رمز QR'],
       ]
     : [
-        ['Legal entity', 'Pioneers Health Research Consulting (LLC)'],
+        ['Legal entity', 'Pioneers Health Research Consulting Company (LLC)'],
         ['Unified establishment no.', '7055175363'],
         ['Ministry of Investment license', '24926274626'],
         ['Tax number', '3150160068'],

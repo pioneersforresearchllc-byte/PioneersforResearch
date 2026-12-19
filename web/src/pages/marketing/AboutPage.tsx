@@ -37,7 +37,7 @@ export function AboutPage() {
         ['المقر', 'جدة، المملكة العربية السعودية'],
       ]
     : [
-        ['Legal entity', 'Pioneers Health Research Consulting (LLC)'],
+        ['Legal entity', 'Pioneers Health Research Consulting Company (LLC)'],
         ['Ministry of Investment license', '24926274626'],
         ['Unified establishment no.', '7055175363'],
         ['Headquarters', 'Jeddah, Saudi Arabia'],

@@ -258,7 +258,7 @@ const NAV: Crumb[] = [
 const FOOTER_LINKS: Crumb[] = [
   { name: 'الشروط والأحكام', path: '/terms' },
   { name: 'سياسة الخصوصية', path: '/privacy' },
-  { name: 'سياسة الاسترجاع والإلغاء', path: '/refund' },
+  { name: 'سياسة الإلغاء وعدم الاسترداد', path: '/refund' },
   { name: 'سياسة الإفصاح وتضارب المصالح', path: '/disclosure-policy' },
   { name: 'التحقق من الشهادات', path: '/verify' },
   { name: 'انضم إلينا مدرّبًا', path: '/teacher-apply' },

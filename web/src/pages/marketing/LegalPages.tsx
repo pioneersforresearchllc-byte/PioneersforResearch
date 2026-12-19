@@ -7,10 +7,15 @@ import { legalDocsHash, TERMS_VERSION } from '@/lib/legal'
 import { CONSULTANT_AGREEMENT, CONSULTANT_AGREEMENT_VERSION, consultantAgreementHash } from '@/lib/consultantAgreement'
 import { CPD_POLICY, CPD_POLICY_VERSION } from '@/lib/cpdPolicy'
 
-const effective = (version: string) => ({
-  ar: `تاريخ السريان وآخر تحديث: 16 ديسمبر 2026 — الإصدار ${version}`,
-  en: `Effective & last updated: 16 December 2026 — version ${version}`,
-})
+/** The version is the publication date (YYYY-MM-DD), so the shown date can never drift from it. */
+const effective = (version: string) => {
+  const date = (locale: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${version}T00:00:00Z`))
+  return {
+    ar: `تاريخ السريان وآخر تحديث: ${date('ar-u-ca-gregory-nu-latn')} — الإصدار ${version}`,
+    en: `Effective & last updated: ${date('en-GB')} — version ${version}`,
+  }
+}
 const EFFECTIVE = effective(TERMS_VERSION)
 
 /** Full legal document page. Defaults to the Terms/Privacy/Refund set; the
@@ -60,7 +65,7 @@ export function LegalDoc({
         <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px]">
           <Link to="/terms" className="text-muted">{lang === 'ar' ? 'الشروط والأحكام' : 'Terms'}</Link>
           <Link to="/privacy" className="text-muted">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy'}</Link>
-          <Link to="/refund" className="text-muted">{lang === 'ar' ? 'سياسة الاسترجاع والإلغاء' : 'Refund & cancellation'}</Link>
+          <Link to="/refund" className="text-muted">{lang === 'ar' ? 'سياسة الإلغاء وعدم الاسترداد' : 'Cancellation & no refunds'}</Link>
           <Link to="/consultant-agreement" className="text-muted">{lang === 'ar' ? 'اتفاقية المدرّب' : 'Trainer agreement'}</Link>
           <Link to="/disclosure-policy" className="text-muted">{lang === 'ar' ? 'سياسة الإفصاح وتضارب المصالح' : 'Disclosure & COI policy'}</Link>
         </div>

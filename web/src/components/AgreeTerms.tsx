@@ -19,7 +19,7 @@ export function AgreeTerms({ checked, onChange }: { checked: boolean; onChange: 
         {ar ? ' و' : ', '}
         {a('/privacy', ar ? 'سياسة الخصوصية' : 'Privacy Policy')}
         {ar ? ' و' : ' and '}
-        {a('/refund', ar ? 'سياسة الاسترجاع والإلغاء' : 'Refund & Cancellation Policy')}
+        {a('/refund', ar ? 'سياسة الإلغاء وعدم الاسترداد' : 'Cancellation & No-Refund Policy')}
         {ar ? '.' : '.'}
       </span>
     </label>

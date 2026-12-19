@@ -17,6 +17,8 @@ export function cardPaymentError(code: string, ar: boolean): string {
   const tx = (a: string, e: string) => (ar ? a : e)
   if (code.includes('phone_required'))
     return tx('أضف رقم جوالك من صفحة «حسابي» أولًا، فبوابة الدفع تطلبه لإصدار فاتورة الدفع.', 'Add your mobile number on your account page first; the payment gateway needs it to issue the payment invoice.')
+  if (code.includes('consent_required'))
+    return tx('تعذّر تسجيل موافقتك، فلم تبدأ عملية الدفع. حدّث الصفحة وحدّد مربع الموافقة ثم حاول مجددًا.', 'Your consent could not be recorded, so no payment was started. Refresh the page, tick the consent box and try again.')
   if (code.includes('invalid_code')) return tx('كود الخصم غير صالح.', 'The discount code is not valid.')
   if (code.includes('amount_too_large'))
     return tx('المبلغ أكبر من الحد المسموح للدفع بالبطاقة، يُرجى الدفع بالتحويل البنكي.', 'This amount is above the card payment limit; please pay by bank transfer.')

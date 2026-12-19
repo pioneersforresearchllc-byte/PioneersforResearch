@@ -162,7 +162,7 @@ export function DetailsDialog({
             </Link>
             {tx(' و', ' and ')}
             <Link to="/refund" target="_blank" className="font-semibold text-navy">
-              {tx('سياسة الاسترجاع والإلغاء', 'Refund & Cancellation Policy')}
+              {tx('سياسة الإلغاء وعدم الاسترداد', 'Cancellation & No-Refund Policy')}
             </Link>
             {tx('، وتُحدَّد التفاصيل النهائية في عرض السعر.', '; final details are set in the quote.')}
           </p>

@@ -10,9 +10,9 @@ import { SoftNudge } from '@/components/SoftNudge'
  * New users already accept at sign-up (RegisterPage), so this mostly fires on a
  * TERMS_VERSION bump or for legacy / Google / institution accounts. To avoid
  * losing people it is a low-key, non-blocking nudge (not a wall and no forced
- * sign-out): clicking "موافق" RECORDS the acceptance (legal evidence), while
- * the copy makes clear that continued use already constitutes acceptance of the
- * update — so the legal protection holds even if the nudge is dismissed.
+ * sign-out): only clicking "موافق" records an acceptance. Nothing is lost if it
+ * is dismissed: every payment asks for its own explicit consent to the current
+ * documents (PaymentAck), and older orders stay under the version accepted then.
  */
 export function TermsGate() {
   const { profile } = useAuth()
@@ -54,13 +54,13 @@ export function TermsGate() {
     <SoftNudge title={ar ? 'تحديث الشروط والسياسات' : 'Updated terms & policies'}>
       <p className="mb-2 text-[12.5px] leading-6 text-muted">
         {ar
-          ? 'حدّثنا الشروط والخصوصية وسياسة الاسترجاع. باستمرارك في استخدام حسابك فإنك توافق على التحديث.'
-          : 'We updated our Terms, Privacy and Refund policies. Continuing to use your account means you accept the update.'}
+          ? 'حدّثنا الشروط والخصوصية وسياسة الإلغاء وعدم الاسترداد. نرجو الاطلاع عليها والموافقة، وتسري على طلباتك اللاحقة.'
+          : 'We updated our Terms, Privacy and No-Refund policies. Please review and accept them; they apply to your future orders.'}
       </p>
       <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
         {link('/terms', ar ? 'الشروط' : 'Terms')}
         {link('/privacy', ar ? 'الخصوصية' : 'Privacy')}
-        {link('/refund', ar ? 'الاسترجاع' : 'Refund')}
+        {link('/refund', ar ? 'عدم الاسترداد' : 'No refunds')}
       </div>
       {error && <div className="mb-2 rounded-lg bg-error-bg px-3 py-2 text-[12px] text-error">{error}</div>}
       <button

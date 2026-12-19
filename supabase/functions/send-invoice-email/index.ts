@@ -28,7 +28,7 @@ const SMTP_FROM = Deno.env.get('SMTP_FROM') || SMTP_USER || ''
 
 const IDENTITY = {
   nameAr: 'شركة بايونيرز هيلث ريسيرتش كونسالتينج (ذ.م.م)',
-  nameEn: 'Pioneers Health Research Consulting LLC',
+  nameEn: 'Pioneers Health Research Consulting Company',
   unified: '7055175363',
   tax: '3150160068',
   misa: '24926274626',
@@ -130,7 +130,7 @@ function invoiceHtml(inv: {
     <tr><td style="padding:14px 22px 0;font-size:13px;font-weight:bold">طريقة الدفع — تحويل بنكي</td></tr>
     ${bankBlock}
     <tr><td style="padding:14px 22px 6px;color:#8a94a3;font-size:11.5px;text-align:center">بعد التحويل، افتح الرابط أعلاه (سجّل الدخول إن لزم) وارفع صورة الإيصال في «الفواتير المستحقة» لتأكيد الدفع.</td></tr>
-    <tr><td style="padding:0 22px 22px;color:#8a94a3;font-size:11px;text-align:center">تخضع هذه الفاتورة لسياسة الاسترجاع والإلغاء المنشورة في pioneersresearch.com/refund، وما دُفع بالبطاقة يُرد إلى البطاقة نفسها فقط.</td></tr>
+    <tr><td style="padding:0 22px 22px;color:#8a94a3;font-size:11px;text-align:center">تخضع هذه الفاتورة لسياسة الإلغاء وعدم الاسترداد المنشورة في pioneersresearch.com/refund: المبالغ المدفوعة لا تُسترد إلا فيما يوجبه النظام. ويُرجى تأكيد موافقتك عليها من صفحة الفاتورة قبل التحويل.</td></tr>
   </table>
   </td></tr></table>
 </body>
@@ -202,8 +202,8 @@ Deno.serve(async (req) => {
     await client.send({
       from: SMTP_FROM,
       to,
-      subject: `Pioneers Health Research - Invoice ${num}`,
-      content: `فاتورة ${num} من بايونيرز للأبحاث الصحية. الإجمالي المستحق: ${sar(inv.amount_cents as number)}.`,
+      subject: `Pioneers Consulting - Invoice ${num}`,
+      content: `فاتورة ${num} من الرواد الاستشارية للتدريب والأبحاث. الإجمالي المستحق: ${sar(inv.amount_cents as number)}.`,
       html,
     })
     return json({ sent: true })

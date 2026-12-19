@@ -5,7 +5,8 @@
 //
 // The amount is always computed here from the database, never taken from the
 // browser. Nothing is granted here: paylink-confirm does that once Paylink
-// itself reports the invoice as paid.
+// itself reports the invoice as paid. Refused with 'consent_required' unless the
+// payer's no-refund consent for this purchase is already in consent_events.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 // ── Paylink API client (kept in this file so it can be pasted into the Supabase editor) ──
@@ -184,6 +185,9 @@ Deno.serve(async (req) => {
   }
 })
 
+/** How recent the recorded consent must be when the payment starts. */
+const CONSENT_WINDOW_MS = 15 * 60 * 1000
+
 type Body = { kind?: string; courseId?: string; code?: string; invoiceId?: string; consultationId?: string }
 
 async function handle(req: Request): Promise<Response> {
@@ -256,6 +260,23 @@ async function handle(req: Request): Promise<Response> {
   } else {
     return json({ error: 'unknown kind' }, 400)
   }
+
+  // No payment without evidence of consent: the browser must first have recorded
+  // the payer's explicit no-refund / start-now consent for this very purchase
+  // (recordPaymentConsent). The payer inserts that row, so its time and IP are
+  // set by the database from the payer's own request (migration 0074).
+  const purchaseRef = `${row.kind}:${row.course_id ?? row.invoice_id ?? row.consultation_id}`
+  const { data: consent, error: consentErr } = await admin
+    .from('consent_events')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('kind', 'payment_no_refund')
+    .eq('ref', purchaseRef)
+    .gte('created_at', new Date(Date.now() - CONSENT_WINDOW_MS).toISOString())
+    .limit(1)
+    .maybeSingle()
+  if (consentErr) console.error('consent lookup failed', consentErr)
+  if (!consent) return json({ error: 'consent_required' }, 400)
 
   if (row.amount_cents < 500) return json({ error: 'amount_too_small' }, 400)
   // Paylink caps a single invoice at SAR 10,000 for small businesses unless it

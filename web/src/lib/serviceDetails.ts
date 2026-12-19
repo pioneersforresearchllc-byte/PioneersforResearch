@@ -85,14 +85,14 @@ const CLIENT_EN = [
   'Use deliverables in line with your university’s or institution’s academic-integrity policies',
 ]
 const TERMS_AR = [
-  'يُدفع المبلغ كاملًا مقدمًا قبل بدء العمل، وتبدأ المدة من اكتمال الدفع واستلام المواد',
-  'لا يُسترد المبلغ بعد بدء التنفيذ وفق سياسة الاسترجاع والإلغاء',
+  'يُدفع المبلغ على مرحلتين وفق عرض السعر: دفعة أولى قبل بدء العمل، والباقي قبل التسليم النهائي. وتبدأ المدة من تأكيد الدفعة الأولى واستلام المواد',
+  'المبالغ المدفوعة لا تُسترد، إلا فيما يوجبه النظام وفق سياسة الإلغاء وعدم الاسترداد',
   'أي تغيير في الفكرة أو العنوان أو المنهجية أو البيانات بعد البدء يُعدّ عملًا إضافيًا بعرض مستقل',
   'لا نضمن قبول جهتك أو مشرفك أو لجنتك للعمل؛ فهي قرارات مستقلة عنا',
 ]
 const TERMS_EN = [
-  'Full payment in advance before work starts; the timeline starts once payment and materials are received',
-  'No refund once work has started, per the Refund & Cancellation Policy',
+  'Paid in two stages set in the quote: a first payment before work starts and the balance before final delivery. The timeline starts once the first payment and your materials are received',
+  'Payments are non-refundable except where the law requires otherwise, per the Cancellation & No-Refund Policy',
   'Any change of idea, title, methodology or data after starting is additional work, quoted separately',
   'We cannot guarantee acceptance by your institution, supervisor or committee — those are independent decisions',
 ]
