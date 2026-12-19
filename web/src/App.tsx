@@ -71,6 +71,7 @@ const AttendPage = page(() => import('@/pages/attend/AttendPage'), 'AttendPage')
 
 // Shared dashboard pages
 const ChatPage = page(() => import('@/pages/dashboard/chat/ChatPage'), 'ChatPage')
+const DeleteAccountPage = page(() => import('@/pages/marketing/DeleteAccountPage'), 'DeleteAccountPage')
 const AccountPage = page(() => import('@/pages/dashboard/shared/AccountPage'), 'AccountPage')
 const MyRequestsPage = page(() => import('@/pages/dashboard/shared/MyRequestsPage'), 'MyRequestsPage')
 const MyRequestsRedirect = page(() => import('@/pages/dashboard/shared/MyRequestsPage'), 'MyRequestsRedirect')
@@ -155,6 +156,7 @@ export default function App() {
           <Route path="/article/:id" element={<ArticleDetailPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
         <Route path="/refund" element={<RefundPage />} />
         <Route path="/payment/return" element={<PaymentReturnPage />} />
         <Route path="/consultant-agreement" element={<ConsultantAgreementPage />} />

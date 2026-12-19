@@ -95,6 +95,12 @@ export const PAGE_META: Record<string, Bilingual> = {
     `Terms & Conditions | ${EN}`,
     `The terms that govern use of the ${EN} platform, its services and courses, and the client’s rights and obligations.`,
   ),
+  '/delete-account': m(
+    `حذف الحساب | ${AR}`,
+    `طريقة حذف حسابك في منصة ${AR}، وما يُحذف من بياناتك وما يبقى محفوظًا ولماذا.`,
+    `Delete your account | ${EN}`,
+    `How to delete your ${EN} account, what is deleted and what is kept.`,
+  ),
   '/privacy': m(
     `سياسة الخصوصية | ${AR}`,
     `كيف تجمع ${AR} بياناتك الشخصية وتستخدمها وتحميها وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية.`,

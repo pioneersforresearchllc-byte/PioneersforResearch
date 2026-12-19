@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatPhone, getMyPhone, normalizePhone, savePhone } from '@/lib/phone'
 import { PhoneField } from '@/components/PhoneField'
 import { MarketingCard } from '@/components/Consent'
+import { DeleteAccountCard } from '@/components/DeleteAccountCard'
 import { NATIONAL_ID_ENABLED } from '@/lib/config'
 import { getMyPractitionerInfo, savePractitionerInfo } from '@/lib/cpd'
 import { formatIban, getMyPayoutAccount, normalizeIban, saveMyPayoutAccount } from '@/lib/experts'
@@ -544,6 +545,7 @@ export function AccountPage() {
 
       <NotificationsCard userId={profile.id} />
       {profile.role !== 'owner' && <MarketingCard userId={profile.id} />}
+      {profile.role !== 'owner' && <DeleteAccountCard username={profile.username} />}
       </div>
     </div>
   )
