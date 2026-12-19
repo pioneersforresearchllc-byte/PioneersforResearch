@@ -246,7 +246,7 @@ function DemoAccounts() {
             <div key={c.username} className="rounded-lg border border-border bg-white p-3">
               <div className="mb-1 flex items-center justify-between">
                 <span className="text-[12px] font-semibold text-accent">
-                  {roleLabel[c.role]} — {tx('تم الإنشاء ✔', 'Created ✔')}
+                  {roleLabel[c.role]} — {tx('تم الإنشاء ✓', 'Created ✓')}
                 </span>
                 <button onClick={() => void copy(c)} className="rounded border border-border px-2.5 py-1 text-[11.5px] text-navy hover:border-navy">
                   {copied === c.username ? tx('نُسخ', 'Copied') : tx('نسخ', 'Copy')}

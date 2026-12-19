@@ -30,7 +30,7 @@ export function ReviewPrompt() {
   if (done) {
     return (
       <div className="mb-5 rounded-xl border border-success/30 bg-success/10 p-4 text-[14px] text-success">
-        {tx('شكرًا لك! وصلنا تقييمك وسيظهر بعد المراجعة 🌟', 'Thank you! Your review was received and will appear after review 🌟')}
+        {tx('شكرًا لك! وصلنا تقييمك وسيظهر بعد المراجعة.', 'Thank you! Your review was received and will appear after review.')}
       </div>
     )
   }

@@ -17,6 +17,7 @@ import { supabase } from '@/lib/supabase'
 import { formatPhone, listAllPhones } from '@/lib/phone'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
+import { Icon } from '@/components/ui/Icon'
 
 function formatDate(iso: string | null, lang: string, never: string) {
   if (!iso) return never
@@ -395,7 +396,7 @@ export function OwnerAccountsPage() {
                         dir="ltr"
                         className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#1fa855]/10 px-2.5 py-0.5 text-[12px] font-semibold text-[#168a45] no-underline hover:bg-[#1fa855]/20"
                       >
-                        💬 {formatPhone(phones.get(a.id)!)}
+                        <Icon name="phone" className="me-1" />{formatPhone(phones.get(a.id)!)}
                       </a>
                     )}
                   </td>

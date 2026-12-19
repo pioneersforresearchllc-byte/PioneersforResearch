@@ -9,6 +9,7 @@ import {
   uploadDeliverable,
   type Deliverable,
 } from '@/lib/services'
+import { Icon } from '@/components/ui/Icon'
 
 const DeliverablePreview = lazy(() => import('./DeliverablePreview'))
 
@@ -82,10 +83,10 @@ export function DeliverablesBox({ requestId, manage, locked }: { requestId: stri
     <div className="mb-3 rounded-lg border border-border p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="text-[13px] font-bold text-navy">
-          📦 {tx('الملفات النهائية', 'Final files')}
+          <Icon name="package" className="me-1.5 text-accent" />{tx('الملفات النهائية', 'Final files')}
           {locked && (
             <span className="ms-2 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
-              🔒 {manage ? tx('مقفلة للطالب حتى السداد', 'Locked for the student until paid') : tx('معاينة متاحة · التحميل بعد السداد', 'Preview available · download after payment')}
+              <Icon name="lock" className="me-1" />{manage ? tx('مقفلة للطالب حتى السداد', 'Locked for the student until paid') : tx('معاينة متاحة · التحميل بعد السداد', 'Preview available · download after payment')}
             </span>
           )}
         </div>
@@ -116,17 +117,17 @@ export function DeliverablesBox({ requestId, manage, locked }: { requestId: stri
                   disabled={previewingId === d.id}
                   className="min-w-0 truncate text-start text-accent underline underline-offset-2 disabled:opacity-50"
                 >
-                  👁 {previewingId === d.id ? tx('جارٍ الفتح…', 'Opening…') : d.file_name}
+                  <Icon name="eye" className="me-1" />{previewingId === d.id ? tx('جارٍ الفتح…', 'Opening…') : d.file_name}
                   <span className="ms-1 text-[11px] text-muted">({tx('معاينة', 'preview')})</span>
                 </button>
               ) : (
                 <button type="button" onClick={() => void open(d)} className="min-w-0 truncate text-start text-navy underline underline-offset-2">
-                  📄 {d.file_name}
+                  <Icon name="file" className="me-1" />{d.file_name}
                 </button>
               )}
               {manage && (
                 <button type="button" onClick={() => void remove(d)} className="shrink-0 text-[12px] text-faint hover:text-error">
-                  🗑
+                  <Icon name="trash" size={15} label={tx('حذف', 'Delete')} />
                 </button>
               )}
             </li>

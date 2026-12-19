@@ -14,6 +14,7 @@ import { CourseDiscussion } from '@/components/course/CourseDiscussion'
 import { CourseTabs, useCourseTab } from '@/components/course/CourseTabs'
 import { CpdQuiz, CpdEvaluation, MyAttendance } from '@/components/course/CpdActivity'
 import { hasCpd, lines, parseCpd } from '@/lib/cpd'
+import { Icon } from '@/components/ui/Icon'
 
 export function StudentCourseDetailPage() {
   const { id } = useParams()
@@ -131,7 +132,7 @@ export function StudentCourseDetailPage() {
 
       {active === 'content' && isCpd && cpd.topics.trim() && (
         <div className="mb-4 rounded-xl border border-border-2 bg-bg-soft p-4">
-          <div className="mb-1.5 text-[14px] font-bold text-navy">📂 {ar ? 'محاور النشاط' : 'Activity topics'}</div>
+          <div className="mb-1.5 text-[14px] font-bold text-navy"><Icon name="folder" className="me-1.5 text-accent" />{ar ? 'محاور النشاط' : 'Activity topics'}</div>
           <ul className="list-disc ps-5 text-[13.5px] leading-7 text-muted-2">
             {lines(cpd.topics).map((l, i) => (
               <li key={i}>{l}</li>

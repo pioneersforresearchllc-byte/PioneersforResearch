@@ -21,7 +21,8 @@ function inline(s: string): string {
   return out
 }
 
-function toHtml(md: string): string {
+/** Safe HTML for a Markdown body (also used by the build-time prerender). */
+export function toHtml(md: string): string {
   const lines = md.replace(/\r\n/g, '\n').split('\n')
   const html: string[] = []
   let list: 'ul' | 'ol' | null = null

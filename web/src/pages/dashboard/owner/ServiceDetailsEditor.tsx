@@ -10,6 +10,7 @@ import {
   saveServiceDetails,
   type ServiceDetails,
 } from '@/lib/serviceDetails'
+import { Icon } from '@/components/ui/Icon'
 
 type Field = Exclude<keyof ServiceDetails, 'price_from'>
 
@@ -88,7 +89,7 @@ export function ServiceDetailsEditor({ service }: { service: { id: string; slug:
     <div className="mb-3 rounded-lg border border-gold/40 bg-gold/[0.04]">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-start">
         <span className="text-[13px] font-bold text-navy">
-          📄 {tx('تفاصيل الخدمة (النافذة في صفحة الخدمات)', 'Service details (window on the Services page)')}
+          <Icon name="file" className="me-1.5 text-accent" />{tx('تفاصيل الخدمة (النافذة في صفحة الخدمات)', 'Service details (window on the Services page)')}
           {!saved && builtIn && <span className="ms-2 text-[11.5px] font-normal text-muted">{tx('— محتوى افتراضي', '— default content')}</span>}
           {!saved && !builtIn && <span className="ms-2 text-[11.5px] font-normal text-muted">{tx('— غير مضافة (لا يظهر زر التفاصيل)', '— not set (no Details button)')}</span>}
         </span>

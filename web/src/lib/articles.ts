@@ -11,6 +11,22 @@ export interface Article {
   image_url: string | null
   likes_count: number
   created_at: string
+  /** Review state (migration 0095). Missing before it runs: treat as published. */
+  status?: ArticleStatus
+  review_note?: string | null
+}
+
+export type ArticleStatus = 'pending' | 'published' | 'rejected'
+
+/** An article's review state; rows from before migration 0095 count as published. */
+export function articleStatus(a: Pick<Article, 'status'>): ArticleStatus {
+  return a.status ?? 'published'
+}
+
+/** Admin: publish or reject a trainer's article, with an optional note for the author. */
+export async function reviewArticle(id: string, status: 'published' | 'rejected', note: string | null) {
+  const { error } = await supabase.from('articles').update({ status, review_note: note?.trim() || null }).eq('id', id)
+  if (error) throw error
 }
 
 export interface ArticleListItem extends Article {

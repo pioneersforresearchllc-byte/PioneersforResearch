@@ -329,6 +329,47 @@ export function subscribeServiceMessages(requestId: string, onInsert: () => void
   }
 }
 
+// ── Unread chat counts (migration 0094) ─────────────────────────────────────
+/** Query key for the caller's unread counts; invalidate it after marking read. */
+export const SERVICE_CHAT_UNREAD_KEY = ['svc-chat-unread'] as const
+
+export interface ServiceChatUnread {
+  /** Unread messages per request id. */
+  byRequest: Record<string, number>
+  /** Totals split by the caller's side of the request. */
+  asClient: number
+  asTrainer: number
+}
+
+/**
+ * Unread messages from others for the caller, as a request's client or its
+ * assigned trainer. Deploy-safe: before 0094 runs everything is zero.
+ */
+export async function getMyServiceChatUnread(): Promise<ServiceChatUnread> {
+  const out: ServiceChatUnread = { byRequest: {}, asClient: 0, asTrainer: 0 }
+  const { data, error } = await supabase.rpc('my_service_chat_unread')
+  if (error || !data) return out
+  for (const row of data as { request_id: string; unread: number; as_trainer: boolean }[]) {
+    out.byRequest[row.request_id] = row.unread
+    if (row.as_trainer) out.asTrainer += row.unread
+    else out.asClient += row.unread
+  }
+  return out
+}
+
+/** "N new messages", with the Arabic number agreement (1, 2, 3–10, 11+). */
+export function unreadLabel(count: number, ar: boolean): string {
+  if (!ar) return count === 1 ? '1 new message' : `${count} new messages`
+  if (count === 1) return 'رسالة جديدة'
+  if (count === 2) return 'رسالتان جديدتان'
+  return count <= 10 ? `${count} رسائل جديدة` : `${count} رسالة جديدة`
+}
+
+/** Marks the caller as having read this request's chat up to now (server clock). */
+export async function markServiceChatRead(requestId: string): Promise<void> {
+  await supabase.rpc('mark_service_chat_read', { p_request: requestId })
+}
+
 // ── Service journey steps ("سير الخدمة") ───────────────────────────────────
 export type StepState = 'pending' | 'current' | 'done'
 export interface ServiceStep {

@@ -10,51 +10,46 @@
          web-push notifications only. -->
     <meta name="theme-color" content="#0b1f3a" />
     <!-- Fonts are self-hosted (@fontsource, imported in src/main.tsx). -->
+    <!-- Open the connection to the data API while the bundle downloads. -->
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <meta name="author" content="Pioneers Consulting for Training and Research" />
+    <!-- Plain-text guide to the site for AI assistants (https://llmstxt.org). -->
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 
-    <!-- SEO -->
-    <title>الرواد الاستشارية للتدريب والأبحاث | Pioneers Consulting for Training and Research — تدريب وإشراف على البحث العلمي</title>
+    <!-- SEO. Everything between the seo:start / seo:end markers is replaced per
+         page by scripts/prerender.mjs at build time (title, description,
+         canonical, Open Graph, JSON-LD from src/seo). What is here is the
+         homepage copy used by `vite dev` and by the fallback SPA shell; in the
+         app, SeoSync / useDocumentMeta (src/lib/useDocumentMeta.ts) keep it in
+         step with the route. No hreflang: Arabic and English share URLs. -->
+    <!--seo:start-->
+    <title>الرواد الاستشارية للتدريب والأبحاث | تدريب واستشارات في البحث العلمي والصحي</title>
     <meta
       name="description"
-      content="الرواد الاستشارية للتدريب والأبحاث (Pioneers Consulting for Training and Research) — استشارات وتدريب وإشراف على البحث العلمي: مستشار بحث علمي، مساعدة في رسالة الماجستير والدكتوراه، كتابة خطة البحث والمنهجية والإطار النظري والدراسات السابقة، التحليل الإحصائي SPSS، والنشر في المجلات المحكمة ومجلات سكوبس. خدمات ودورات بحثية وشهادات موثّقة."
-    />
-    <meta
-      name="keywords"
-      content="استشارات بحثية, مستشار بحث علمي, مكتب استشارات بحثية, مركز استشارات أكاديمية, مساعدة في رسالة الماجستير, مساعدة رسالة دكتوراه, خطة بحث ماجستير, كتابة خطة بحث, التحليل الإحصائي SPSS, تحليل بيانات رسالة ماجستير, مستشار SPSS أونلاين, منهجية البحث العلمي, الإطار النظري, الدراسات السابقة, مراجعة وتدقيق رسالة ماجستير, نشر بحث في مجلة محكمة, النشر في مجلات سكوبس, حساب حجم العينة, اختبار ألفا كرونباخ, توثيق APA, كيف أكتب مشكلة البحث, كيف أختار عنوان رسالة الماجستير, research consultant Saudi Arabia, thesis help, dissertation consultant, SPSS data analysis service, research methodology course, الرواد الاستشارية للتدريب والأبحاث, الرواد الاستشارية للبحوث الصحية, Pioneers Consulting for Training and Research, بايونيرز للأبحاث الصحية"
+      content="تدريب وإشراف واستشارات في البحث العلمي والصحي: خطة البحث والمنهجية، التحليل الإحصائي SPSS وR، مساعدة رسائل الماجستير والدكتوراه، والنشر في المجلات المحكمة. شركة سعودية مرخّصة في جدة."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="author" content="Pioneers Consulting for Training and Research" />
-    <!-- Homepage values; SeoSync / useDocumentMeta (src/lib/useDocumentMeta.ts)
-         rewrite canonical, og:url and the title/description per route. No
-         hreflang: Arabic and English share the same URLs. -->
     <link rel="canonical" href="https://pioneersresearch.com/" />
-
-    <!-- Open Graph (Facebook / WhatsApp / LinkedIn) -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="الرواد الاستشارية للتدريب والأبحاث | Pioneers Consulting for Training and Research" />
-    <meta property="og:title" content="الرواد الاستشارية للتدريب والأبحاث | Pioneers Consulting for Training and Research" />
+    <meta property="og:site_name" content="الرواد الاستشارية للتدريب والأبحاث" />
+    <meta property="og:title" content="الرواد الاستشارية للتدريب والأبحاث | تدريب واستشارات في البحث العلمي والصحي" />
     <meta
       property="og:description"
-      content="استشارات وتدريب على البحث العلمي: مستشار بحث، مساعدة رسائل الماجستير والدكتوراه، خطة البحث، التحليل الإحصائي SPSS، والنشر في المجلات المحكمة وسكوبس."
+      content="تدريب وإشراف واستشارات في البحث العلمي والصحي: خطة البحث والمنهجية، التحليل الإحصائي SPSS وR، مساعدة رسائل الماجستير والدكتوراه، والنشر في المجلات المحكمة."
     />
     <meta property="og:url" content="https://pioneersresearch.com/" />
     <meta property="og:image" content="https://pioneersresearch.com/og-image.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="الرواد الاستشارية للتدريب والأبحاث" />
     <meta property="og:locale" content="ar_SA" />
     <meta property="og:locale:alternate" content="en_US" />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="الرواد الاستشارية للتدريب والأبحاث | Pioneers Consulting for Training and Research" />
-    <meta
-      name="twitter:description"
-      content="تدريب وإشراف أكاديمي على البحث العلمي من صياغة السؤال البحثي حتى النشر."
-    />
+    <meta name="twitter:site" content="@Pioneers_hr" />
+    <meta name="twitter:title" content="الرواد الاستشارية للتدريب والأبحاث | تدريب واستشارات في البحث العلمي والصحي" />
+    <meta name="twitter:description" content="تدريب وإشراف واستشارات في البحث العلمي والصحي من صياغة السؤال البحثي حتى النشر." />
     <meta name="twitter:image" content="https://pioneersresearch.com/og-image.png?v=2" />
-
-    <!-- Structured data: helps Google show a rich, branded result and connect
-         the brand name to this site. Add your real social URLs to "sameAs". -->
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="ld-site">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -63,69 +58,33 @@
             "@id": "https://pioneersresearch.com/#organization",
             "name": "Pioneers Consulting for Training and Research",
             "legalName": "Pioneers Health Research Consulting",
-            "alternateName": [
-              "الرواد الاستشارية للتدريب والأبحاث",
-              "الرواد الاستشارية للبحوث الصحية",
-              "الرواد الاستشارية للأبحاث الصحية",
-              "الرواد الاستشارية للأبحاث",
-              "الرواد الاستشارية للبحوث",
-              "الرواد للأبحاث الصحية",
-              "الرواد للبحوث الصحية",
-              "شركة الرواد الاستشارية للبحوث الصحية",
-              "Pioneers Research",
-              "Pioneers Health Research",
-              "Pioneers Health Research Consulting",
-              "بيونيرز للأبحاث الصحية",
-              "بايونيرز للأبحاث الصحية",
-              "بايونيرز هيلث ريسيرتش"
-            ],
+            "alternateName": ["الرواد الاستشارية للتدريب والأبحاث", "الرواد الاستشارية للبحوث الصحية", "بايونيرز للأبحاث الصحية", "Pioneers Health Research", "Pioneers Research"],
             "url": "https://pioneersresearch.com/",
             "logo": "https://pioneersresearch.com/pwa-512.png",
             "image": "https://pioneersresearch.com/og-image.png?v=2",
             "email": "support@pioneersresearch.com",
-            "description": "الرواد الاستشارية للتدريب والأبحاث (Pioneers Consulting for Training and Research) — بايونيرز للأبحاث الصحية — منصة سعودية للتدريب والإشراف والاستشارات في البحث العلمي، ترافق الأفراد والمؤسسات من صياغة السؤال البحثي والمنهجية والتحليل الإحصائي حتى النشر، عبر دورات وبرامج تدريبية وخدمات بحثية وشهادات موثّقة.",
-            "disambiguatingDescription": "A Saudi research training, mentorship and consulting platform for scientific research — not affiliated with any other 'Pioneer' data hub.",
-            "slogan": "من الفكرة إلى النشر — TRAIN · RESEARCH · PUBLISH",
-            "areaServed": ["SA", "Arab world"],
-            "location": { "@type": "Place", "address": { "@type": "PostalAddress", "addressCountry": "SA", "addressLocality": "Jeddah", "addressRegion": "Makkah" } },
-            "address": { "@type": "PostalAddress", "addressCountry": "SA", "addressLocality": "جدة" },
-            "knowsAbout": [
-              "Scientific research methodology",
-              "Research proposal writing",
-              "Statistical data analysis",
-              "Academic writing",
-              "Scientific publishing",
-              "Research mentorship",
-              "منهجية البحث العلمي",
-              "التحليل الإحصائي"
-            ],
-            "makesOffer": [
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "استشارات بحثية ومستشار بحث علمي", "serviceType": "Research consulting" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "مساعدة في رسالة الماجستير والدكتوراه", "serviceType": "Thesis and dissertation support" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "كتابة خطة البحث (البروبوزال)", "serviceType": "Research proposal writing" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "التحليل الإحصائي SPSS وتحليل بيانات الرسائل", "serviceType": "SPSS statistical data analysis" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "منهجية البحث والإطار النظري والدراسات السابقة", "serviceType": "Research methodology" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "النشر في المجلات المحكمة ومجلات سكوبس", "serviceType": "Scientific publishing (Scopus / peer-reviewed)" } }
+            "description": "الرواد الاستشارية للتدريب والأبحاث (Pioneers Consulting for Training and Research) شركة سعودية مرخّصة من وزارة الاستثمار ومقرها جدة، تقدّم التدريب والإشراف والاستشارات في البحث العلمي والصحي للأفراد والمؤسسات.",
+            "address": { "@type": "PostalAddress", "addressLocality": "Jeddah", "addressRegion": "Makkah Province", "addressCountry": "SA" },
+            "identifier": [
+              { "@type": "PropertyValue", "propertyID": "MISA license", "value": "24926274626" },
+              { "@type": "PropertyValue", "propertyID": "Unified Establishment Number", "value": "7055175363" }
             ],
             "knowsLanguage": ["ar", "en"],
-            "sameAs": [
-              "https://www.instagram.com/pioneers.health.research/",
-              "https://x.com/Pioneers_hr",
-              "https://discord.gg/tVspUg5GfR"
-            ]
+            "sameAs": ["https://www.instagram.com/pioneers.health.research/", "https://x.com/Pioneers_hr", "https://discord.gg/tVspUg5GfR"]
           },
           {
             "@type": "WebSite",
             "@id": "https://pioneersresearch.com/#website",
             "url": "https://pioneersresearch.com/",
-            "name": "Pioneers Consulting for Training and Research",
-            "alternateName": ["الرواد الاستشارية للتدريب والأبحاث", "Pioneers Health Research", "الرواد الاستشارية للبحوث الصحية", "الرواد الاستشارية للأبحاث", "Pioneers Research", "بيونيرز للأبحاث الصحية"],
-            "inLanguage": "ar",
+            "name": "الرواد الاستشارية للتدريب والأبحاث",
+            "alternateName": ["Pioneers Consulting for Training and Research", "Pioneers Health Research"],
+            "inLanguage": ["ar", "en"],
             "publisher": { "@id": "https://pioneersresearch.com/#organization" }
           }
         ]
       }
     </script>
+    <!--seo:end-->
 
     <!-- Branded first-paint splash: the logo fills with liquid until the app
          mounts (React replaces #root's contents, removing it). -->
@@ -142,6 +101,24 @@
       @keyframes asp-swirl { to { transform: translate(-50%, -75%) rotate(360deg); } }
       @keyframes asp-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { #app-splash .asp-water, #app-splash .asp-water::before, #app-splash .asp-water::after, #app-splash .asp-box { animation: none; } #app-splash .asp-water { height: 100%; } }
+      /* Prerendered page text (scripts/prerender.mjs): read by crawlers, and
+         shown only if the app bundle never loads. The splash covers it, so the
+         page does not scroll underneath while the app starts. */
+      body:has(#app-splash) { overflow: hidden; }
+      .pr { max-width: 880px; margin: 0 auto; padding: 24px 18px 48px; font: 16px/1.9 "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #24344a; }
+      .pr a { color: #0b1f3a; }
+      .pr h1, .pr h2, .pr h3 { color: #0b1f3a; line-height: 1.5; font-weight: 700; margin: 1.2em 0 .5em; }
+      .pr h1 { font-size: 28px; } .pr h2 { font-size: 22px; } .pr h3 { font-size: 18px; }
+      .pr p, .pr dl { margin: 0 0 .9em; }
+      .pr main ul { list-style: disc; padding-inline-start: 22px; margin: 0 0 1em; }
+      .pr main ol { list-style: decimal; padding-inline-start: 22px; margin: 0 0 1em; }
+      .pr dt { font-weight: 700; } .pr dd { margin: 0 0 .6em; }
+      .pr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid #e3e8ef; padding-bottom: 12px; }
+      .pr-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+      .pr-head ul, .pr-foot ul, .pr-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 8px 0; font-size: 14px; }
+      .pr-crumbs li + li::before { content: "/"; margin-inline-end: 10px; color: #8a96a8; }
+      .pr-en { border-top: 1px solid #e3e8ef; margin-top: 32px; padding-top: 8px; }
+      .pr-foot { border-top: 1px solid #e3e8ef; margin-top: 40px; padding-top: 16px; font-size: 14px; color: #5b6b80; }
     </style>
   </head>
   <body>
@@ -152,6 +129,7 @@
           <div class="asp-jar"><div class="asp-water"></div></div>
         </div>
       </div>
+      <!--pr:body-->
     </div>
     <script type="module" src="/src/main.tsx"></script>
     <script>

@@ -20,7 +20,7 @@ async function count(q: CountQuery): Promise<number | null> {
  */
 export async function getOwnerAttention(): Promise<AttentionItem[]> {
   const head = { count: 'exact' as const, head: true }
-  const [toPrice, unassigned, applications, institutions, consultations, receipts, contact, reviews] = await Promise.all([
+  const [toPrice, unassigned, applications, institutions, consultations, receipts, contact, reviews, consultReceipts, articles] = await Promise.all([
     count(supabase.from('service_requests').select('id', head).eq('status', 'pending')),
     count(supabase.from('service_requests').select('id', head).in('status', ['paid', 'in_progress']).is('assigned_teacher_id', null)),
     count(supabase.from('profiles').select('id', head).eq('role', 'teacher').eq('status', 'pending')),
@@ -29,6 +29,9 @@ export async function getOwnerAttention(): Promise<AttentionItem[]> {
     count(supabase.from('student_invoices').select('id', head).eq('status', 'submitted')),
     count(supabase.from('contact_messages').select('id', head).eq('read', false)),
     count(supabase.from('testimonials').select('id', head).eq('approved', false)),
+    // 0095: institution transfer receipts and trainer articles awaiting review.
+    count(supabase.from('institution_consultations').select('id', head).eq('status', 'awaiting_payment').not('receipt_submitted_at', 'is', null)),
+    count(supabase.from('articles').select('id', head).eq('status', 'pending')),
   ])
   const items: { key: string; count: number | null; to: string }[] = [
     { key: 'toPrice', count: toPrice, to: '/owner/service-requests' },
@@ -39,6 +42,8 @@ export async function getOwnerAttention(): Promise<AttentionItem[]> {
     { key: 'consultations', count: consultations, to: '/owner/institution-consultations' },
     { key: 'contact', count: contact, to: '/owner/contact' },
     { key: 'reviews', count: reviews, to: '/owner/reviews' },
+    { key: 'consultReceipts', count: consultReceipts, to: '/owner/institution-consultations' },
+    { key: 'articles', count: articles, to: '/owner/articles' },
   ]
   return items.filter((i): i is AttentionItem => (i.count ?? 0) > 0)
 }

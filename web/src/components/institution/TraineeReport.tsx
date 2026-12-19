@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { getTraineeReport, type TraineeRow } from '@/lib/institutionTracking'
 import { LoadingState } from '@/components/LoadingState'
+import { Icon } from '@/components/ui/Icon'
 
 type Tx = (a: string, e: string) => string
 
@@ -160,7 +161,7 @@ export function TraineeReport({ courseId, courseTitle, institutionName }: { cour
           disabled={list.length === 0}
           className="rounded-md bg-navy px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
         >
-          🖨️ {tx('طباعة / حفظ PDF', 'Print / save PDF')}
+          <Icon name="printer" className="me-1.5" />{tx('طباعة / حفظ PDF', 'Print / save PDF')}
         </button>
         <button
           onClick={() => downloadCsv(list, tx, locale, fileName)}

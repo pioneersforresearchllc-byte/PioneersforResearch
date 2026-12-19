@@ -77,7 +77,7 @@ export function OwnerContactPage() {
       </div>
 
       {isLoading && <LoadingState />}
-      {data && shown.length === 0 && <EmptyState title={filter === 'unread' ? (ar ? 'لا توجد رسائل غير مقروءة 🎉' : 'No unread messages 🎉') : t('oContact.none')} />}
+      {data && shown.length === 0 && <EmptyState title={filter === 'unread' ? (ar ? 'لا توجد رسائل غير مقروءة' : 'No unread messages') : t('oContact.none')} />}
 
       <div className="flex flex-col gap-2.5">
         {shown.map((m) => {

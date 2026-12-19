@@ -33,3 +33,63 @@
   Cache-Control: public, max-age=604800
 /sw.js
   Cache-Control: no-cache
+# Files for search and AI engines: UTF-8 plain text (Arabic), refreshed hourly.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+# Signed-in areas and one-off flow pages: keep them out of search results. Sent
+# as a header so crawlers that do not run JavaScript see it too (the app sets
+# the same robots meta tag, see src/lib/useDocumentMeta.ts).
+/student
+  X-Robots-Tag: noindex, nofollow
+/student/*
+  X-Robots-Tag: noindex, nofollow
+/teacher
+  X-Robots-Tag: noindex, nofollow
+/teacher/*
+  X-Robots-Tag: noindex, nofollow
+/owner
+  X-Robots-Tag: noindex, nofollow
+/owner/*
+  X-Robots-Tag: noindex, nofollow
+/institution
+  X-Robots-Tag: noindex, nofollow
+/institution/*
+  X-Robots-Tag: noindex, nofollow
+/call/*
+  X-Robots-Tag: noindex, nofollow
+/group-call/*
+  X-Robots-Tag: noindex, nofollow
+/attend/*
+  X-Robots-Tag: noindex, nofollow
+/auth/*
+  X-Robots-Tag: noindex, nofollow
+/verify/*
+  X-Robots-Tag: noindex, nofollow
+/owner-login
+  X-Robots-Tag: noindex, nofollow
+/owner-otp
+  X-Robots-Tag: noindex, nofollow
+/register-otp
+  X-Robots-Tag: noindex, nofollow
+/complete-profile
+  X-Robots-Tag: noindex, nofollow
+/reset-password
+  X-Robots-Tag: noindex, nofollow
+/forgot-password
+  X-Robots-Tag: noindex, nofollow
+/teacher-pending
+  X-Robots-Tag: noindex, nofollow
+/institution-pending
+  X-Robots-Tag: noindex, nofollow
+/my-requests
+  X-Robots-Tag: noindex, nofollow

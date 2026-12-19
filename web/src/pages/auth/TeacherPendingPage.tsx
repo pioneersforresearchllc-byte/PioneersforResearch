@@ -3,6 +3,7 @@ import { AuthCard } from '@/components/AuthCard'
 import { useLanguage } from '@/lib/i18n'
 import { useAuth } from '@/context/AuthContext'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
+import { Icon } from '@/components/ui/Icon'
 
 export function TeacherPendingPage() {
   const { t, lang } = useLanguage()
@@ -21,7 +22,7 @@ export function TeacherPendingPage() {
       {/* Applicants sign the Trainer Agreement while under review, so they can be assigned as soon as they're approved. */}
       {!rejected && <ConsultantAgreementGate />}
       <div className="text-center">
-        <div className="mb-4 text-4xl">{rejected ? '✖' : '⏳'}</div>
+        <div className="mb-4 flex justify-center text-accent"><Icon name={rejected ? 'xCircle' : 'clock'} size={40} stroke={1.5} /></div>
         <div className="font-heading mb-3 text-xl font-bold text-navy">{rejected ? t('login.teacherRejected') : t('teacherPending.title')}</div>
         <p className="mb-6.5 text-[14.5px] leading-8 text-muted">
           {rejected

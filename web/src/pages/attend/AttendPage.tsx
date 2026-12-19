@@ -77,7 +77,7 @@ export function AttendPage() {
   }
 
   const resultText: Record<CheckinStatus, [string, string, boolean]> = {
-    checked_in: ['تم تسجيل حضورك بنجاح ✔', 'Your attendance has been recorded ✔', true],
+    checked_in: ['تم تسجيل حضورك بنجاح ✓', 'Your attendance has been recorded ✓', true],
     already: ['حضورك مسجّل مسبقًا لهذه الجلسة.', 'Your attendance is already recorded for this session.', true],
     not_enrolled: ['أنت غير مسجّل في هذا النشاط، فلا يمكن تسجيل حضورك.', 'You are not enrolled in this activity, so attendance cannot be recorded.', false],
     too_early: ['لم يُفتح تسجيل الحضور بعد. يُفتح قبل بدء الجلسة بـ 30 دقيقة.', 'Check-in is not open yet. It opens 30 minutes before the session starts.', false],
@@ -129,7 +129,7 @@ export function AttendPage() {
           </p>
         ) : alreadyPresent ? (
           <p className="rounded-xl border border-success/30 bg-success/10 p-4 text-[14px] font-semibold text-success">
-            {tx('حضورك مسجّل لهذه الجلسة ✔', 'You are marked present for this session ✔')}
+            {tx('حضورك مسجّل لهذه الجلسة ✓', 'You are marked present for this session ✓')}
           </p>
         ) : !info.enrolled ? (
           <div className="rounded-xl border border-border bg-white p-4 text-[13.5px] text-muted">
@@ -142,7 +142,7 @@ export function AttendPage() {
               <button
                 onClick={() => void enrollHere()}
                 disabled={enrolling}
-                className="w-full rounded-full bg-navy px-6 py-3 text-[14.5px] font-bold text-white disabled:opacity-60"
+                className="w-full rounded-md bg-navy px-6 py-3 text-[14.5px] font-bold text-white disabled:opacity-60"
               >
                 {enrolling ? tx('جارٍ التسجيل…', 'Enrolling…') : tx('سجّل في النشاط', 'Enrol in the activity')}
               </button>
@@ -165,7 +165,7 @@ export function AttendPage() {
           <button
             onClick={() => void checkIn()}
             disabled={busy}
-            className="w-full rounded-full bg-gold px-6 py-3.5 text-[16px] font-bold text-navy disabled:opacity-60"
+            className="w-full rounded-md bg-gold px-6 py-3.5 text-[16px] font-bold text-navy disabled:opacity-60"
           >
             {busy ? tx('جارٍ التسجيل…', 'Recording…') : tx('سجّل حضوري الآن', 'Record my attendance')}
           </button>

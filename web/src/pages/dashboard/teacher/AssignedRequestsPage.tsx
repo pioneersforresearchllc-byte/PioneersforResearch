@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import {
+  isNegotiationPhase,
   isPaidPhase,
   listAssignedRequests,
   signRequestFile,
@@ -13,6 +14,9 @@ import {
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { ServiceWorkspace } from '@/components/ServiceWorkspace'
+import { ServiceChat } from '@/components/ServiceChat'
+import { UnreadBadge } from '@/components/UnreadBadge'
+import { getMyServiceChatUnread, SERVICE_CHAT_UNREAD_KEY } from '@/lib/serviceWorkspace'
 import { DeliverablesBox } from '@/components/DeliverablesBox'
 import { STAGE_STYLES as STATUS_STYLES, stageLabel } from '@/lib/requestStages'
 import { listMyPayouts, type MyPayout } from '@/lib/experts'
@@ -46,6 +50,13 @@ export function TeacherAssignedRequestsPage() {
     queryKey: ['assigned-requests', profile?.id],
     enabled: !!profile,
     queryFn: () => listAssignedRequests(profile!.id),
+  })
+
+  const { data: unread } = useQuery({
+    queryKey: SERVICE_CHAT_UNREAD_KEY,
+    enabled: !!profile,
+    queryFn: getMyServiceChatUnread,
+    refetchInterval: 60_000,
   })
 
   const [actionError, setActionError] = useState('')
@@ -89,8 +100,8 @@ export function TeacherAssignedRequestsPage() {
 
       <div className="mb-4 rounded-lg border border-gold/40 bg-gold/[0.07] px-3.5 py-2.5 text-[12.5px] leading-6 text-navy">
         {lang === 'ar'
-          ? '🔒 كل التواصل مع العملاء يتم داخل المنصة فقط (المحادثة والحصص والملفات). أرقام الجوال والإيميلات والروابط الخارجية تُحجب تلقائيًا، وأي تواصل خارجها مخالف لاتفاقية العمل.'
-          : '🔒 All contact with clients stays on the platform (chat, sessions, files). Phone numbers, emails and outside links are hidden automatically; contact outside it breaches your agreement.'}
+          ? 'كل التواصل مع العملاء يتم داخل المنصة فقط (المحادثة والحصص والملفات). أرقام الجوال والإيميلات والروابط الخارجية تُحجب تلقائيًا، وأي تواصل خارجها مخالف لاتفاقية العمل.'
+          : 'All contact with clients stays on the platform (chat, sessions, files). Phone numbers, emails and outside links are hidden automatically; contact outside it breaches your agreement.'}
       </div>
       {actionError && <div className="mb-3 rounded-lg bg-error-bg px-3.5 py-2.5 text-[13px] text-error">{actionError}</div>}
 
@@ -128,8 +139,11 @@ export function TeacherAssignedRequestsPage() {
                       <span className="block truncate text-[14px] font-bold text-navy">{r.full_name}</span>
                       <span className="block truncate text-[12px] text-muted">{r.serviceTitle}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${STATUS_STYLES[r.status]}`}>
-                      {statusLabel(r.status)}
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${STATUS_STYLES[r.status]}`}>
+                        {statusLabel(r.status)}
+                      </span>
+                      <UnreadBadge count={unread?.byRequest[r.id] ?? 0} />
                     </span>
                   </button>
                 )
@@ -204,7 +218,7 @@ function StudentDetail({
 
       {payout && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-gold/[0.08] px-3 py-2 text-[13px] text-navy">
-          <span>💼 {lang === 'ar' ? 'مستحقاتك من هذا الطلب:' : 'Your payout:'}</span>
+          <span>{lang === 'ar' ? 'مستحقاتك من هذا الطلب:' : 'Your payout:'}</span>
           <Price cents={payout.amount_cents} locale={lang === 'ar' ? 'ar-SA' : 'en-US'} className="font-bold" />
           <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${payout.paid_at ? 'bg-success-bg text-success' : 'bg-gold/20 text-accent'}`}>
             {payout.paid_at ? (lang === 'ar' ? 'تم الصرف' : 'Paid') : lang === 'ar' ? 'تُصرف بعد اكتمال الطلب' : 'Paid after completion'}
@@ -276,8 +290,17 @@ function StudentDetail({
           {t('assignedRequests.markDone')}
         </button>
       )}
-      {(r.status === 'pending' || r.status === 'negotiating' || r.status === 'awaiting_deposit' || r.status === 'awaiting_payment') && (
-        <div className="text-[12.5px] text-muted">{t('assignedRequests.waitingPayment')}</div>
+      {r.status === 'pending' && <div className="text-[12.5px] text-muted">{t('assignedRequests.waitingPayment')}</div>}
+
+      {/* From negotiation on, the trainer can already talk to the client to settle
+          the scope and details. Sessions, tasks and files open after the deposit. */}
+      {isNegotiationPhase(r.status) && (
+        <div className="mt-4 border-t border-border-2 pt-4">
+          <div className="mb-3 rounded-lg border border-border bg-bg-soft px-3.5 py-2.5 text-[12.5px] leading-6 text-navy">
+            {t('assignedRequests.negotiationChat')}
+          </div>
+          <ServiceChat requestId={r.id} />
+        </div>
       )}
 
       {isPaidPhase(r.status) && (

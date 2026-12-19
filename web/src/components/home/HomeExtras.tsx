@@ -8,6 +8,9 @@ import { listTeamMembers } from '@/lib/team'
 import { Reveal } from '@/components/Reveal'
 import { CountUp } from '@/components/ui/motion'
 import { buttonClasses } from '@/components/ui/Button'
+import { Icon as LineIcon } from '@/components/ui/Icon'
+import { FAQ, HOW_STEPS, faqJsonLd } from '@/lib/homeContent'
+import { useJsonLd } from '@/lib/useDocumentMeta'
 
 type L = 'ar' | 'en'
 const pick = <T,>(lang: L, ar: T, en: T) => (lang === 'ar' ? ar : en)
@@ -67,7 +70,7 @@ export function HeroVisual() {
       <div className="absolute inset-x-6 top-6 rounded-3xl border border-white/70 bg-white/90 p-6 shadow-[0_30px_70px_-30px_rgba(11,31,58,0.55)] backdrop-blur">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-[18px]">🔬</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy text-gold"><LineIcon name="flask" size={20} /></span>
             <span className="flex flex-col leading-tight">
               <span className="text-[14px] font-bold text-navy">{ar ? 'رحلة بحثك' : 'Your research journey'}</span>
               <span className="text-[12px] text-muted">{ar ? 'بإشراف مختص' : 'With a specialist mentor'}</span>
@@ -90,7 +93,7 @@ export function HeroVisual() {
       {/* certificate card */}
       <div className="animate-float absolute bottom-6 rounded-2xl bg-gradient-to-br from-navy to-[#14335c] p-4 text-white shadow-[0_24px_50px_-20px_rgba(11,31,58,0.8)] ltr:left-0 rtl:right-0">
         <div className="mb-1 flex items-center gap-2 text-[12px] text-gold">
-          <span>🏅</span>
+          <LineIcon name="award" size={14} />
           {ar ? 'شهادة موثّقة' : 'Verified certificate'}
         </div>
         <div className="text-[14px] font-bold">{ar ? 'منهجية البحث العلمي' : 'Research Methodology'}</div>
@@ -98,7 +101,7 @@ export function HeroVisual() {
       </div>
       {/* rating chip */}
       <div className="absolute bottom-24 flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2.5 shadow-[0_14px_30px_-14px_rgba(11,31,58,0.45)] ltr:right-0 rtl:left-0">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/15 text-[14px]">👤</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/15 text-accent"><LineIcon name="user" size={15} /></span>
         <span className="text-[12.5px] font-semibold text-navy">{ar ? 'إشراف فردي 1:1' : '1:1 mentoring'}</span>
       </div>
     </div>
@@ -133,12 +136,7 @@ export function TrustBadges() {
 // ── 2. How it works ──────────────────────────────────────────────────────
 export function HowItWorks() {
   const { lang } = useLanguage()
-  const steps = [
-    { ar: ['أرسل طلبك', 'اختر الخدمة وأخبرنا بتخصصك ومرحلتك وموعد تسليمك.'], en: ['Send your request', 'Pick a service and tell us your field, stage and deadline.'] },
-    { ar: ['استلم عرض السعر', 'نراجع طلبك ونرسل لك عرضًا مفصّلًا وخطة زمنية خلال وقت قصير.'], en: ['Get your quote', 'We review it and send a tailored quote and timeline quickly.'] },
-    { ar: ['نبدأ العمل معك', 'يتابعك مختص خطوة بخطوة، وتتابع تقدّم طلبك من لوحتك.'], en: ['We start together', 'A specialist works with you step by step; track progress in your dashboard.'] },
-    { ar: ['استلم وراجع', 'تستلم العمل في الموعد المتفق عليه مع شرح، وتطلب تعديلاتك ضمن النطاق.'], en: ['Receive & review', 'Get the work on the agreed date with explanations, and request in-scope revisions.'] },
-  ]
+  const steps = HOW_STEPS
   return (
     <div id="how" className="bg-bg-soft px-4 py-12 md:px-16 md:py-20">
       <SectionHead
@@ -307,11 +305,11 @@ export function ConsultCta() {
           <p className="mt-1.5 text-[15px] text-navy/80">{pick(lang, 'احجز استشارة مجانية لمدة 15 دقيقة، ونرسم معك خطة بحثك.', 'Book a free 15-minute consultation and we’ll map out your research plan.')}</p>
         </div>
         {external ? (
-          <a href={href} target="_blank" rel="noreferrer" className="relative shrink-0 rounded-full bg-navy px-8 py-3.5 text-[15px] font-bold text-white no-underline shadow-[0_12px_28px_-12px_rgba(11,31,58,0.8)] transition-transform hover:-translate-y-0.5">
+          <a href={href} target="_blank" rel="noreferrer" className="relative shrink-0 rounded-md bg-navy px-8 py-3.5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-navy-hover hover:text-white">
             {pick(lang, 'احجز استشارتك المجانية', 'Book your free consultation')}
           </a>
         ) : (
-          <Link to={href} className="relative shrink-0 rounded-full bg-navy px-8 py-3.5 text-[15px] font-bold text-white no-underline shadow-[0_12px_28px_-12px_rgba(11,31,58,0.8)] transition-transform hover:-translate-y-0.5">
+          <Link to={href} className="relative shrink-0 rounded-md bg-navy px-8 py-3.5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-navy-hover hover:text-white">
             {pick(lang, 'احجز استشارتك المجانية', 'Book your free consultation')}
           </Link>
         )}
@@ -321,27 +319,14 @@ export function ConsultCta() {
 }
 
 // ── 7. FAQ (+ FAQPage structured data for search engines) ────────────────
-const FAQ: { ar: [string, string]; en: [string, string] }[] = [
-  { ar: ['لماذا لا تظهر الأسعار على الموقع؟', 'لأن كل طلب يختلف في حجمه وتخصصه وموعد تسليمه. أرسل تفاصيل طلبك عبر «اطلب عرض سعر» أو واتساب، ونرسل لك عرضًا مفصّلًا يناسب عملك تحديدًا.'], en: ['Why aren’t prices shown?', 'Every request differs in size, field and deadline. Send your details via “Get a quote” or WhatsApp and we’ll send a quote tailored to your work.'] },
-  { ar: ['هل بياناتي وبحثي في أمان؟', 'نعم. نتعامل مع ملفاتك وبياناتك بسرية تامة، ولا نشاركها مع أي طرف خارج فريق العمل المكلّف بطلبك، وفق سياسة الخصوصية ونظام حماية البيانات الشخصية.'], en: ['Is my data safe?', 'Yes. Your files and data are handled confidentially and shared only with the team working on your request, per our Privacy Policy and the PDPL.'] },
-  { ar: ['كم يستغرق تنفيذ الطلب؟', 'يعتمد على نوع الخدمة وحجمها. نتفق معك على خطة زمنية واضحة قبل البدء، ونلتزم بها ما دامت المواد المطلوبة منك تصلنا في وقتها.'], en: ['How long does it take?', 'It depends on the service and scope. We agree a clear timeline before starting and keep to it as long as the materials we need from you arrive on time.'] },
-  { ar: ['هل يمكن طلب تعديلات؟', 'نعم، التعديلات ضمن نطاق الطلب المتفق عليه متاحة خلال المدة المحددة في الشروط. أي متطلبات جديدة خارج النطاق تُسعَّر بعرض منفصل.'], en: ['Can I request revisions?', 'Yes — revisions within the agreed scope are available for the period set in our Terms. New requirements outside the scope are quoted separately.'] },
-  { ar: ['هل الخدمة تتعارض مع النزاهة الأكاديمية؟', 'خدماتنا تدريبية وإرشادية واستشارية: نشرح ونوجّه ونراجع ونحلّل معك. وتبقى مسؤولية الالتزام بأنظمة جامعتك وطريقة استخدامك للمخرجات عليك.'], en: ['Does this conflict with academic integrity?', 'Our services are training, mentoring and consulting: we explain, guide, review and analyse with you. You remain responsible for following your institution’s rules and how you use the outputs.'] },
-  { ar: ['ما طرق الدفع؟ وهل يمكن الاسترجاع؟', 'يتم الدفع إلكترونيًا أو بالتحويل البنكي بعد قبول عرض السعر. ولأن خدماتنا مخصّصة لكل عميل وتبدأ فور الدفع، فلا يوجد استرجاع بعد الدفع — التفاصيل في سياسة الاسترجاع.'], en: ['How do I pay? Are refunds possible?', 'Payment is online or by bank transfer after you accept the quote. Because services are customised and start upon payment, there are no refunds after payment — see our Refund Policy.'] },
-  { ar: ['هل تقدّمون شهادات للدورات؟', 'نعم، تحصل على شهادة إتمام لكل دورة، ويمكن لأي جهة التحقق منها عبر رابط التحقق على موقعنا.'], en: ['Do courses include certificates?', 'Yes, you receive a completion certificate that anyone can verify through the verification link on our site.'] },
-]
-
+// The questions live in lib/homeContent, shared with the build-time prerender.
 export function FaqSection() {
   const { lang } = useLanguage()
   const [open, setOpen] = useState<number | null>(0)
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f[lang][0], acceptedAnswer: { '@type': 'Answer', text: f[lang][1] } })),
-  }
+  // Skipped when the prerendered HTML already carries this page's FAQPage.
+  useJsonLd(faqJsonLd(lang))
   return (
     <div id="faq" className="px-4 py-12 md:px-16 md:py-20">
-      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       <SectionHead eyebrow={pick(lang, 'الأسئلة الشائعة', 'FAQ')} title={pick(lang, 'إجابات لأكثر ما يُسأل عنه', 'Answers to common questions')} />
       <div className="mx-auto flex max-w-3xl flex-col gap-3">
         {FAQ.map((f, i) => {

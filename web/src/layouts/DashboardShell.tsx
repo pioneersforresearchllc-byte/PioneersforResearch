@@ -12,6 +12,7 @@ import { PhoneGate } from '@/components/PhoneGate'
 import { TermsGate } from '@/components/TermsGate'
 import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
+import { Icon } from '@/components/ui/Icon'
 
 export interface DashboardTab {
   key: string
@@ -48,7 +49,7 @@ const OWNER_GROUPS: Group[] = [
 const STUDENT_GROUPS: Group[] = [
   { ar: 'عام', en: 'General', keys: ['overview'] },
   { ar: 'التعلّم', en: 'Learning', keys: ['courses', 'assignments', 'grades', 'certificates', 'feedback', 'articles', 'workshops'] },
-  { ar: 'الخدمات', en: 'Services', keys: ['my-services', 'requests'] },
+  { ar: 'الخدمات', en: 'Services', keys: ['requests'] },
   { ar: 'المالية', en: 'Payments', keys: ['billing', 'invoices'] },
   { ar: 'الحساب', en: 'Account', keys: ['chat', 'account'] },
 ]
@@ -136,7 +137,7 @@ function UserGuideLink({ role, onNavigate }: { role?: string; onNavigate?: () =>
       onClick={onNavigate}
       className="mt-2 flex items-center gap-3 rounded-xl border border-border bg-white px-3.5 py-3 text-[13.5px] text-navy no-underline transition-colors hover:border-navy"
     >
-      <span className="text-[17px]" aria-hidden>📘</span>
+      <Icon name="book" size={18} className="text-accent" />
       <span className="flex flex-col leading-tight">
         <span className="font-semibold">{ar ? 'دليل الاستخدام' : 'User guide'}</span>
         <span className="text-[11.5px] text-muted">

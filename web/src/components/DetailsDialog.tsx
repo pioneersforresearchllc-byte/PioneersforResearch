@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
+import { Icon, type IconName } from '@/components/ui/Icon'
 
 /** Gold-check list item used on package / service cards and in the details window. */
 export function CheckItem({ children }: { children: ReactNode }) {
@@ -24,7 +25,7 @@ export function lines(text: string): string[] {
 }
 
 export interface DetailBlock {
-  icon: string
+  icon: IconName
   title: string
   /** One item per line; the block is hidden when empty. */
   text: string
@@ -40,7 +41,7 @@ function Block({ b }: { b: DetailBlock }) {
   return (
     <section className={`rounded-2xl border p-5 ${box} ${b.wide ? 'md:col-span-2' : ''}`}>
       <h4 className="mb-3 flex items-center gap-2 text-[15.5px] font-bold text-navy">
-        <span aria-hidden className="text-[18px]">{b.icon}</span>
+        <Icon name={b.icon} size={18} className="text-accent" />
         {b.title}
       </h4>
       <ul className="flex flex-col gap-2">
@@ -170,7 +171,7 @@ export function DetailsDialog({
         {/* Footer */}
         <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-bg-soft px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <span className="text-[13px] text-muted">{footerText}</span>
-          <Link to={cta.to} className="rounded-full bg-gold px-7 py-2.5 text-center text-[14.5px] font-bold text-navy no-underline hover:bg-gold/85">
+          <Link to={cta.to} className="rounded-md bg-gold px-7 py-2.5 text-center text-[14.5px] font-bold text-navy no-underline hover:bg-gold/85">
             {cta.label}
           </Link>
         </div>

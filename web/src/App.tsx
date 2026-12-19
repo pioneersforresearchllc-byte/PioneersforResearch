@@ -31,9 +31,11 @@ const MarketingContactPage = page(() => import('@/pages/marketing/ContactPage'),
 const CourseDetailPage = page(() => import('@/pages/marketing/CourseDetailPage'), 'CourseDetailPage')
 const ServiceDetailPage = page(() => import('@/pages/marketing/ServiceDetailPage'), 'ServiceDetailPage')
 const ArticleDetailPage = page(() => import('@/pages/marketing/ArticleDetailPage'), 'ArticleDetailPage')
+const ArticlesPage = page(() => import('@/pages/marketing/ArticlesPage'), 'ArticlesPage')
 const TermsPage = page(() => import('@/pages/marketing/LegalPages'), 'TermsPage')
 const PrivacyPage = page(() => import('@/pages/marketing/LegalPages'), 'PrivacyPage')
 const RefundPage = page(() => import('@/pages/marketing/LegalPages'), 'RefundPage')
+const PaymentReturnPage = page(() => import('@/pages/marketing/PaymentReturnPage'), 'PaymentReturnPage')
 const ConsultantAgreementPage = page(() => import('@/pages/marketing/LegalPages'), 'ConsultantAgreementPage')
 const CpdPolicyPage = page(() => import('@/pages/marketing/LegalPages'), 'CpdPolicyPage')
 const CpdPage = page(() => import('@/pages/marketing/CpdPage'), 'CpdPage')
@@ -75,7 +77,7 @@ const StudentCourseDetailPage = page(() => import('@/pages/dashboard/student/Cou
 const StudentAssignmentsPage = page(() => import('@/pages/dashboard/student/AssignmentsPage'), 'StudentAssignmentsPage')
 const StudentGradesPage = page(() => import('@/pages/dashboard/student/GradesPage'), 'StudentGradesPage')
 const StudentInvoicesPage = page(() => import('@/pages/dashboard/student/InvoicesPage'), 'StudentInvoicesPage')
-const StudentServicesPage = page(() => import('@/pages/dashboard/student/ServicesPage'), 'StudentServicesPage')
+const StudentServicesRedirect = page(() => import('@/pages/dashboard/shared/MyRequestsPage'), 'StudentServicesRedirect')
 const StudentBillingPage = page(() => import('@/pages/dashboard/student/BillingPage'), 'StudentBillingPage')
 const StudentCertificatesPage = page(() => import('@/pages/dashboard/student/CertificatesPage'), 'StudentCertificatesPage')
 const StudentFeedbackPage = page(() => import('@/pages/dashboard/student/FeedbackPage'), 'StudentFeedbackPage')
@@ -137,10 +139,12 @@ export default function App() {
           <Route path="/contact" element={<MarketingContactPage />} />
           <Route path="/course/:id" element={<CourseDetailPage />} />
           <Route path="/service/:slug" element={<ServiceDetailPage />} />
+          <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/article/:id" element={<ArticleDetailPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund" element={<RefundPage />} />
+        <Route path="/payment/return" element={<PaymentReturnPage />} />
         <Route path="/consultant-agreement" element={<ConsultantAgreementPage />} />
         <Route path="/disclosure-policy" element={<CpdPolicyPage />} />
         <Route path="/cpd" element={<CpdPage />} />
@@ -177,7 +181,7 @@ export default function App() {
             <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
             <Route path="/student/grades" element={<StudentGradesPage />} />
             <Route path="/student/invoices" element={<StudentInvoicesPage />} />
-            <Route path="/student/services" element={<StudentServicesPage />} />
+            <Route path="/student/services" element={<StudentServicesRedirect />} />
             <Route path="/student/workshops" element={<WorkshopsPage />} />
             <Route path="/student/billing" element={<StudentBillingPage />} />
             <Route path="/student/certificates" element={<StudentCertificatesPage />} />

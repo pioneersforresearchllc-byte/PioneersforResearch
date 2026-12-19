@@ -14,6 +14,7 @@ import {
   type CourseAnnouncement,
 } from '@/lib/courseMaterials'
 import { NotMigratedNote } from './CourseMaterials'
+import { Icon } from '@/components/ui/Icon'
 
 function when(iso: string, ar: boolean) {
   return new Date(iso).toLocaleString(ar ? 'ar' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
@@ -37,9 +38,7 @@ export function AnnouncementBanner({ courseId, onOpen }: { courseId: string; onO
       onClick={onOpen}
       className="mb-5 flex w-full items-center gap-3 rounded-2xl border border-gold/40 bg-gold/[0.08] px-4 py-3 text-start hover:bg-gold/[0.12]"
     >
-      <span className="text-[20px]" aria-hidden>
-        📣
-      </span>
+      <span className="text-accent"><Icon name="megaphone" size={20} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[11.5px] font-bold text-accent">{top.pinned ? (ar ? 'إعلان مثبّت' : 'Pinned') : ar ? 'إعلان جديد' : 'New announcement'}</span>
         <span className="block truncate text-[14px] font-semibold text-navy">{top.title}</span>
@@ -102,7 +101,7 @@ export function CourseAnnouncements({ courseId, manage = false }: { courseId: st
           <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                {a.pinned && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10.5px] font-bold text-accent">📌 {ar ? 'مثبّت' : 'Pinned'}</span>}
+                {a.pinned && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10.5px] font-bold text-accent"><Icon name="pin" size={11} className="me-1" />{ar ? 'مثبّت' : 'Pinned'}</span>}
                 <h3 className="text-[15.5px] font-bold text-navy">{a.title}</h3>
               </div>
               <div className="mt-0.5 text-[12px] text-muted">

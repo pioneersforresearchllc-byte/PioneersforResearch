@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { countMyReferrals, referralLink } from '@/lib/referral'
+import { Icon } from '@/components/ui/Icon'
 
 /** "Invite a colleague" — personal link; the team rewards successful referrals. */
 export function ReferralCard() {
@@ -36,7 +37,7 @@ export function ReferralCard() {
     <div className="mb-6 rounded-2xl border border-border bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[16px] font-bold text-navy">🎁 {tx('ادعُ زميلك: خصم 10% لك و5% له', 'Invite a colleague: 10% off for you, 5% for them')}</div>
+          <div className="text-[16px] font-bold text-navy"><Icon name="gift" className="me-2 text-accent" />{tx('ادعُ زميلك: خصم 10% لك و5% له', 'Invite a colleague: 10% off for you, 5% for them')}</div>
           <div className="mt-1 text-[13px] leading-6 text-muted">
             {tx(
               'شارك رابطك. عندما يسجّل زميلك من الرابط في دورة ويدفع الدفعة المقدمة، تحصل على خصم 10% ويحصل هو على 5%. الحد الأقصى 20% لكل طرف.',

@@ -7,6 +7,7 @@ import { DashboardShell, type DashboardTab } from '@/layouts/DashboardShell'
 import { countMyUnseenRequests } from '@/lib/services'
 import { countMyStudentUnseen, countMyTeacherUnseen } from '@/lib/assignments'
 import { countMyDueInvoices } from '@/lib/billing'
+import { getMyServiceChatUnread, SERVICE_CHAT_UNREAD_KEY } from '@/lib/serviceWorkspace'
 import { useAuth } from '@/context/AuthContext'
 
 const studentTabs: DashboardTab[] = [
@@ -17,7 +18,6 @@ const studentTabs: DashboardTab[] = [
   { key: 'certificates', labelKey: 'tab.certificates', to: '/student/certificates' },
   { key: 'feedback', labelKey: 'tab.feedback', to: '/student/feedback' },
   { key: 'articles', labelKey: 'tab.articles', to: '/student/articles' },
-  { key: 'my-services', labelKey: 'tab.myServices', to: '/student/services' },
   { key: 'workshops', labelKey: 'tab.workshops', to: '/student/workshops' },
   { key: 'requests', labelKey: 'tab.myRequests', to: '/student/requests' },
   { key: 'billing', labelKey: 'tab.billing', to: '/student/billing' },
@@ -76,7 +76,9 @@ const institutionTabs: DashboardTab[] = [
 ]
 
 /** Unseen-requests count for the "My Requests" tab badge, kept fresh so a new
- *  development (owner priced/updated a request) shows up without a reload. */
+ *  development (owner priced/updated a request) shows up without a reload.
+ *  Unread chat messages on the user's own requests add to it, and those on
+ *  requests they work on as the trainer go to the "Assigned" tab. */
 function useRequestsBadge(userId: string | undefined): Record<string, number> {
   const { data } = useQuery({
     queryKey: ['my-requests-unseen', userId],
@@ -84,7 +86,13 @@ function useRequestsBadge(userId: string | undefined): Record<string, number> {
     queryFn: () => countMyUnseenRequests(userId!),
     refetchInterval: 60_000,
   })
-  return { requests: data ?? 0 }
+  const { data: unread } = useQuery({
+    queryKey: SERVICE_CHAT_UNREAD_KEY,
+    enabled: !!userId,
+    queryFn: getMyServiceChatUnread,
+    refetchInterval: 60_000,
+  })
+  return { requests: (data ?? 0) + (unread?.asClient ?? 0), assigned: unread?.asTrainer ?? 0 }
 }
 
 export function StudentDashboard() {

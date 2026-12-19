@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import * as pdfjsLib from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { useLanguage } from '@/lib/i18n'
+import { Icon } from '@/components/ui/Icon'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -71,7 +72,7 @@ export default function DeliverablePreview({
     <div className="fixed inset-0 z-[80] flex flex-col bg-black/85" onContextMenu={block}>
       <div className="flex items-center justify-between gap-3 bg-navy px-4 py-3 text-white">
         <div className="min-w-0 truncate text-[14px] font-semibold">
-          👁 {fileName} — {ar ? 'معاينة محمية' : 'Protected preview'}
+          <Icon name="eye" className="me-1.5 text-accent" />{fileName} — {ar ? 'معاينة محمية' : 'Protected preview'}
         </div>
         <button onClick={onClose} className="shrink-0 rounded-md bg-white/15 px-3.5 py-1.5 text-[13px] hover:bg-white/25">
           {ar ? 'إغلاق' : 'Close'}
@@ -79,8 +80,8 @@ export default function DeliverablePreview({
       </div>
       <div className="flex items-center justify-center gap-2 bg-gold/20 px-4 py-1.5 text-center text-[11.5px] text-accent">
         {ar
-          ? '🔒 نسخة معاينة بعلامة مائية — التحميل يُفتح بعد سداد المبلغ كامل.'
-          : '🔒 Watermarked preview — download unlocks after full payment.'}
+          ? 'نسخة معاينة بعلامة مائية — التحميل يُفتح بعد سداد المبلغ كامل.'
+          : 'Watermarked preview — download unlocks after full payment.'}
       </div>
       {loading && !err && (
         <div className="py-6 text-center text-[13px] text-white/80">{ar ? 'جارٍ التحميل…' : 'Loading…'}</div>

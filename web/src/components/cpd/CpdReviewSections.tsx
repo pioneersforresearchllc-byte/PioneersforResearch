@@ -6,6 +6,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Reveal } from '@/components/Reveal'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { demoLinks } from '@/lib/cpdDemo'
 import { getPublicIndicators, pct } from '@/lib/cpdActivity'
 
@@ -19,19 +20,19 @@ const lead = 'mb-5 text-[14.5px] leading-8 text-muted-2'
 export const SPEAKER_REVIEW_THRESHOLD = 3.5
 
 export function DirectLinks({ tx }: { tx: Tx }) {
-  const links: [string, string, string, string][] = [
-    ['📘', tx('دليل المستخدم: المدرّب والمتدرّب والمنسّق', 'User guide: trainer, learner & coordinator'), tx('خطوات استخدام المنصة لكل دور، كل خطوة برابط مباشر داخل المنصة.', 'Step-by-step platform use for each role, each step a direct in-platform link.'), '/cpd/guide'],
-    ['🧪', tx('النشاط التجريبي', 'Demo activity'), tx('صفحة النشاط العامة: الأهداف والمحاور والمتحدثون والإفصاح، والتسجيل.', 'Public page: objectives, topics, speakers, disclosure, enrolment.'), demoLinks.activity],
-    ['📂', tx('محاور النشاط وتحميل المحتوى العلمي', 'Topics & download content'), tx('المحاور، والمواد العلمية (PDF، عروض، فيديو، صوت، روابط) مع زر تنزيل لكل مادة.', 'Topics and materials (PDF, slides, video, audio, links), each downloadable.'), demoLinks.content],
-    ['🎥', tx('الجلسات المباشرة', 'Live sessions'), tx('مواعيد المحاضرات المباشرة وزر الدخول إلى المؤتمر المرئي لكل محاضرة.', 'Live lecture schedule with a join button to each lecture’s video conference.'), demoLinks.lectures],
-    ['🎦', tx('غرفة المؤتمر المرئي والصوتي', 'Video & audio conference room'), tx('مؤتمر داخل المنصة بالصوت والصورة ومشاركة الشاشة والدردشة. المسؤول أو المحاضر يفتح الغرفة كمضيف، والمتعلم يدخل بعد قبول المضيف.', 'In-platform conference with audio, video, screen sharing and chat. Admin or lecturer opens it as host; learners join once admitted.'), demoLinks.videoRoom],
-    ['🕒', tx('رابط تسجيل الحضور المباشر', 'Direct attendance link'), tx('يسجّل المتدرب حضوره بنقرة (أو برمز QR) — هذه جلسة تجريبية مفتوحة دائمًا.', 'Learner checks in with one tap (or QR) — an always-open demo session.'), demoLinks.checkin],
-    ['📝', tx('الاختبار الإلكتروني', 'Online assessment'), tx('اختبار يُصحَّح آليًا بنسبة نجاح محددة.', 'Auto-graded test with a stated pass mark.'), demoLinks.quiz],
-    ['⭐', tx('نموذج تقييم النشاط والمتحدثين', 'Activity & speaker evaluation'), tx('تقييم إلزامي للنشاط والمتحدثين والرضا عن المنصة.', 'Mandatory evaluation of activity, speakers and the LMS.'), demoLinks.evaluation],
-    ['📋', tx('سجل حضور المتدرب', 'Learner attendance record'), tx('يعرض للمتدرب حضوره في كل جلسة وطريقة تسجيله.', 'Shows the learner’s attendance per session and method.'), demoLinks.attendance],
-    ['💬', tx('الأسئلة والنقاش الجماعي', 'Q&A & group discussion'), tx('منتدى نقاش لكل نشاط بين المتدربين والمحاضر.', 'A discussion forum per activity for learners and lecturer.'), demoLinks.discussion],
-    ['🗂️', tx('نماذج التقييم والإفصاح (عرض وطباعة)', 'Evaluation & disclosure forms'), tx('جميع النماذج المستخدمة، مع رابط النسخة الإلكترونية لكل نموذج.', 'Every form used, each linked to its live in-platform version.'), demoLinks.forms],
-    ['📊', tx('تقارير ومؤشرات التعليم المستمر', 'CPD reports & indicators'), tx('للإدارة: تقرير كل نشاط، وتقييم المتحدثين، والمؤشرات.', 'Admin: per-activity report, speaker ratings, indicators.'), demoLinks.ownerReports],
+  const links: [IconName, string, string, string][] = [
+    ['book', tx('دليل المستخدم: المدرّب والمتدرّب والمنسّق', 'User guide: trainer, learner & coordinator'), tx('خطوات استخدام المنصة لكل دور، كل خطوة برابط مباشر داخل المنصة.', 'Step-by-step platform use for each role, each step a direct in-platform link.'), '/cpd/guide'],
+    ['flask', tx('النشاط التجريبي', 'Demo activity'), tx('صفحة النشاط العامة: الأهداف والمحاور والمتحدثون والإفصاح، والتسجيل.', 'Public page: objectives, topics, speakers, disclosure, enrolment.'), demoLinks.activity],
+    ['folder', tx('محاور النشاط وتحميل المحتوى العلمي', 'Topics & download content'), tx('المحاور، والمواد العلمية (PDF، عروض، فيديو، صوت، روابط) مع زر تنزيل لكل مادة.', 'Topics and materials (PDF, slides, video, audio, links), each downloadable.'), demoLinks.content],
+    ['video', tx('الجلسات المباشرة', 'Live sessions'), tx('مواعيد المحاضرات المباشرة وزر الدخول إلى المؤتمر المرئي لكل محاضرة.', 'Live lecture schedule with a join button to each lecture’s video conference.'), demoLinks.lectures],
+    ['monitor', tx('غرفة المؤتمر المرئي والصوتي', 'Video & audio conference room'), tx('مؤتمر داخل المنصة بالصوت والصورة ومشاركة الشاشة والدردشة. المسؤول أو المحاضر يفتح الغرفة كمضيف، والمتعلم يدخل بعد قبول المضيف.', 'In-platform conference with audio, video, screen sharing and chat. Admin or lecturer opens it as host; learners join once admitted.'), demoLinks.videoRoom],
+    ['clock', tx('رابط تسجيل الحضور المباشر', 'Direct attendance link'), tx('يسجّل المتدرب حضوره بنقرة (أو برمز QR) — هذه جلسة تجريبية مفتوحة دائمًا.', 'Learner checks in with one tap (or QR) — an always-open demo session.'), demoLinks.checkin],
+    ['clipboard', tx('الاختبار الإلكتروني', 'Online assessment'), tx('اختبار يُصحَّح آليًا بنسبة نجاح محددة.', 'Auto-graded test with a stated pass mark.'), demoLinks.quiz],
+    ['star', tx('نموذج تقييم النشاط والمتحدثين', 'Activity & speaker evaluation'), tx('تقييم إلزامي للنشاط والمتحدثين والرضا عن المنصة.', 'Mandatory evaluation of activity, speakers and the LMS.'), demoLinks.evaluation],
+    ['steps', tx('سجل حضور المتدرب', 'Learner attendance record'), tx('يعرض للمتدرب حضوره في كل جلسة وطريقة تسجيله.', 'Shows the learner’s attendance per session and method.'), demoLinks.attendance],
+    ['message', tx('الأسئلة والنقاش الجماعي', 'Q&A & group discussion'), tx('منتدى نقاش لكل نشاط بين المتدربين والمحاضر.', 'A discussion forum per activity for learners and lecturer.'), demoLinks.discussion],
+    ['file', tx('نماذج التقييم والإفصاح (عرض وطباعة)', 'Evaluation & disclosure forms'), tx('جميع النماذج المستخدمة، مع رابط النسخة الإلكترونية لكل نموذج.', 'Every form used, each linked to its live in-platform version.'), demoLinks.forms],
+    ['chart', tx('تقارير ومؤشرات التعليم المستمر', 'CPD reports & indicators'), tx('للإدارة: تقرير كل نشاط، وتقييم المتحدثين، والمؤشرات.', 'Admin: per-activity report, speaker ratings, indicators.'), demoLinks.ownerReports],
   ]
   return (
     <Reveal className="mb-12 rounded-3xl border-2 border-gold/50 bg-gold/5 p-6 md:p-8">
@@ -49,7 +50,7 @@ export function DirectLinks({ tx }: { tx: Tx }) {
             to={to}
             className="flex gap-3 rounded-xl border border-border bg-white p-3.5 no-underline transition-colors hover:border-navy"
           >
-            <span className="text-[22px] leading-none" aria-hidden>{icon}</span>
+            <span className="mt-0.5 text-accent"><Icon name={icon} size={20} /></span>
             <span>
               <span className="block text-[14px] font-bold text-navy">{title}</span>
               <span className="mt-0.5 block text-[12.5px] leading-6 text-muted">{desc}</span>
@@ -59,7 +60,7 @@ export function DirectLinks({ tx }: { tx: Tx }) {
         ))}
       </div>
       <div className="mt-4 text-center">
-        <Link to={demoLinks.login} className="inline-block rounded-full bg-navy px-6 py-2.5 text-[14px] font-bold text-white no-underline">
+        <Link to={demoLinks.login} className="inline-block rounded-md bg-navy px-6 py-2.5 text-[14px] font-bold text-white no-underline">
           {tx('الدخول إلى المنصة (لجميع الأدوار)', 'Sign in (all roles)')}
         </Link>
       </div>

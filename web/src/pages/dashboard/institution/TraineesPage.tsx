@@ -5,6 +5,7 @@ import { getMyInstitution } from '@/lib/institutions'
 import { listInstitutionCourses } from '@/lib/institutionTracking'
 import { LoadingState } from '@/components/LoadingState'
 import { TraineeReport } from '@/components/institution/TraineeReport'
+import { Icon } from '@/components/ui/Icon'
 
 /** Institution dashboard → Trainees: the programs linked to this institution and each trainee's progress. */
 export function InstitutionTraineesPage() {
@@ -30,7 +31,7 @@ export function InstitutionTraineesPage() {
 
       {!isLoading && list.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-white px-5 py-10 text-center">
-          <div className="mb-2 text-[28px]">📊</div>
+          <div className="mb-2 flex justify-center text-faint"><Icon name="chart" size={28} /></div>
           <div className="mb-1 text-[15px] font-semibold text-navy">{tx('لا توجد برامج مرتبطة بجهتكم بعد', 'No programs linked to your organization yet')}</div>
           <div className="mx-auto max-w-md text-[13px] leading-6 text-muted">
             {tx('بعد التعاقد، نربط برنامجكم بحساب الجهة وتظهر هنا بيانات متدربيكم تلقائيًا.', 'Once contracted, we link your program to this account and your trainees’ data appears here automatically.')}

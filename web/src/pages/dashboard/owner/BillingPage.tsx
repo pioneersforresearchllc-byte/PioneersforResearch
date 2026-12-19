@@ -16,6 +16,7 @@ import {
 } from '@/lib/billing'
 import { Price } from '@/components/Riyal'
 import { LoadingState } from '@/components/LoadingState'
+import { Icon } from '@/components/ui/Icon'
 
 const field = 'w-full rounded-md border border-border px-3 py-2 text-[13.5px]'
 
@@ -150,7 +151,7 @@ function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => 
           <div className="text-[14px] font-bold text-navy">{inv.title}</div>
           {inv.studentName && (
             <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-accent">
-              <span aria-hidden>👤</span>
+              <Icon name="user" />
               {inv.studentName}
               {inv.studentUsername && <span className="font-normal text-faint">@{inv.studentUsername}</span>}
             </div>
@@ -183,7 +184,7 @@ function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => 
               title={lang === 'ar' ? 'حذف نهائي' : 'Delete permanently'}
               className="rounded-md px-2 py-1 text-[11.5px] text-faint hover:bg-error-bg hover:text-error disabled:opacity-50"
             >
-              🗑 {lang === 'ar' ? 'حذف' : 'Delete'}
+              {lang === 'ar' ? 'حذف' : 'Delete'}
             </button>
           )}
           {inv.receipt_path && (
@@ -197,7 +198,7 @@ function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => 
               disabled={remind.isPending}
               className="rounded-md border border-gold bg-gold/10 px-2.5 py-1 text-[11.5px] font-semibold text-navy hover:bg-gold/20 disabled:opacity-50"
             >
-              🔔 {remind.isPending ? '...' : lang === 'ar' ? 'تذكير الآن' : 'Remind now'}
+              {remind.isPending ? '...' : lang === 'ar' ? 'تذكير الآن' : 'Remind now'}
             </button>
           )}
           {inv.status !== 'paid' && inv.status !== 'cancelled' && (

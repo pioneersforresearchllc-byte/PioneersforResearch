@@ -18,6 +18,7 @@ import { formatAmount } from '@/components/invoiceBits'
 import { Button } from '@/components/ui/Button'
 import { RiyalIcon } from '@/components/Riyal'
 import { IDENTITY } from '@/lib/identity'
+import { Icon } from '@/components/ui/Icon'
 
 const inputCls = 'w-full box-border rounded-lg border border-border px-3 py-2 text-[13.5px]'
 type Period = 'all' | 'month' | 'range'
@@ -118,7 +119,7 @@ export function OwnerInvoicesPage() {
             {showForm ? t('adminServices.cancel') : `+ ${t('finance.recordCash')}`}
           </Button>
           <Button variant="primary" size="sm" onClick={() => window.print()}>
-            🖨 {t('finance.print')}
+            <Icon name="printer" />{t('finance.print')}
           </Button>
         </div>
       </div>
@@ -224,7 +225,7 @@ export function OwnerInvoicesPage() {
                         </span>
                       ) : (
                         <button onClick={() => setConfirmId(e.id)} className="rounded px-1.5 text-[13px] text-faint hover:text-error" title={t('finance.delete')}>
-                          🗑
+                          <Icon name="trash" size={15} />
                         </button>
                       )}
                     </td>

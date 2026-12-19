@@ -250,7 +250,7 @@ export function CourseMaterials({
           </div>
           <div className="min-w-40 flex-1">
             <div className="text-[15px] font-bold text-navy">
-              {pct === 100 ? (ar ? 'أحسنت! أنهيت كل المحتوى 🎉' : 'Great job — all content done 🎉') : ar ? 'تقدّمك في المحتوى' : 'Your content progress'}
+              {pct === 100 ? (ar ? 'أنهيت جميع المحتوى' : 'All content completed') : ar ? 'تقدّمك في المحتوى' : 'Your content progress'}
             </div>
             <div className="mt-0.5 text-[13px] text-muted">
               {ar ? `أنجزت ${completed} من ${total} عنصرًا` : `${completed} of ${total} items completed`}
@@ -259,7 +259,7 @@ export function CourseMaterials({
           {nextUp && (
             <button
               onClick={() => openMaterial(nextUp)}
-              className="rounded-full bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white hover:bg-navy-hover"
+              className="rounded-md bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white hover:bg-navy-hover"
             >
               {completed === 0 ? (ar ? 'ابدأ التعلّم' : 'Start learning') : ar ? 'تابع من حيث توقفت' : 'Continue'}
               <span className="block max-w-56 truncate text-[11.5px] font-normal text-white/70">{nextUp.title}</span>

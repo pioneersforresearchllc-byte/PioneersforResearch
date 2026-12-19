@@ -68,7 +68,7 @@ function chatPathForRole(role: string): string {
 function servicePathForRole(role: string): string {
   if (role === 'teacher') return '/teacher/assigned'
   if (role === 'owner') return '/owner/service-requests'
-  return '/student/services'
+  return '/student/requests'
 }
 
 interface Resolved {
@@ -210,7 +210,7 @@ async function resolve(
     if (!iss?.student_id) return null
     return {
       userIds: [iss.student_id as string],
-      title: '🎉 حصلت على شهادة — Pioneers',
+      title: 'حصلت على شهادة — Pioneers',
       body: 'تم إصدار شهادة جديدة باسمك. اضغط لعرضها وتنزيلها.',
       urlFor: () => '/student/certificates',
     }
@@ -242,7 +242,7 @@ async function resolve(
     const isTask = type === 'service_task'
     return {
       userIds: [reqRow.user_id as string],
-      title: isTask ? '✓ مهمة جديدة — Pioneers' : '📅 حصة جديدة — Pioneers',
+      title: isTask ? 'مهمة جديدة — Pioneers' : 'حصة جديدة — Pioneers',
       body: isTask
         ? 'أضاف مشرفك مهمة جديدة في خدمتك. اضغط للعرض.'
         : 'أضاف مشرفك حصة جديدة إلى جدولك. اضغط للعرض.',
@@ -281,7 +281,7 @@ async function resolve(
     if (recipients.length === 0) return null
     return {
       userIds: recipients,
-      title: '💬 رسالة جديدة في الخدمة — Pioneers',
+      title: 'رسالة جديدة في الخدمة — Pioneers',
       body: `${caller.name}: أرسل لك رسالة في محادثة الخدمة.`,
       urlFor: servicePathForRole,
     }
@@ -306,7 +306,7 @@ async function resolve(
       if (!teacherId) return null
       return {
         userIds: [teacherId],
-        title: '📎 تسليم جديد — Pioneers',
+        title: 'تسليم جديد — Pioneers',
         body: `${caller.name}: سلّم ملف المهمة «${task.title ?? ''}». بانتظار تصحيحك.`,
         urlFor: servicePathForRole,
       }
@@ -316,7 +316,7 @@ async function resolve(
     if (!callerIsManager) return null
     return {
       userIds: [studentId],
-      title: '💯 تم تصحيح مهمتك — Pioneers',
+      title: 'تم تصحيح مهمتك — Pioneers',
       body: `حصلت على ${task.grade ?? ''}/100 في «${task.title ?? ''}». اضغط لعرض الملاحظات.`,
       urlFor: servicePathForRole,
     }

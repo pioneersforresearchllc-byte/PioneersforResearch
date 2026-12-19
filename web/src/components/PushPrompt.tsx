@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { enablePush, getPushState } from '@/lib/push'
+import { Icon } from '@/components/ui/Icon'
 
 const DISMISS_KEY = 'pioneers.pushPromptDismissed'
 
@@ -64,7 +65,7 @@ export function PushPrompt() {
 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-navy/15 bg-white px-4 py-3.5 shadow-[0_8px_24px_-16px_rgba(11,31,58,0.5)]">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[20px]">🔔</span>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name="bell" size={20} /></span>
       <div className="min-w-0 flex-1 text-[13.5px] leading-6 text-navy">
         {denied
           ? ar

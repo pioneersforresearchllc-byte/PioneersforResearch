@@ -140,9 +140,9 @@ async function handle(): Promise<Response> {
           await admin.from('notifications').insert({
             user_id: reqRow.user_id,
             kind: 'session_reminder',
-            title: '⏰ حصتك تبدأ بعد قليل — Pioneers',
+            title: 'حصتك تبدأ بعد قليل — Pioneers',
             body: bodyAr,
-            url: '/student/services',
+            url: '/student/requests',
           })
         } catch (err) {
           console.error('reminder notification insert failed', err)
@@ -158,10 +158,10 @@ async function handle(): Promise<Response> {
             subject: 'Pioneers for Research - Your session starts soon',
             content:
               `Reminder: your session "${s.title}" (${serviceTitle}) starts at ${timeStr} (KSA time).\n` +
-              `Open "My Services" and click "Join session": ${SITE_URL}/student/services\n\n` +
+              `Open "My Requests", open the request and click "Join session": ${SITE_URL}/student/requests\n\n` +
               `مرحبًا ${reqRow.full_name ?? ''},\n` +
               `تذكير: تبدأ حصتك «${s.title}»${serviceTitle ? ` (${serviceTitle})` : ''} الساعة ${timeStr} بتوقيت السعودية.\n` +
-              `افتح صفحة «خدماتي» واضغط «انضم للحصة»: ${SITE_URL}/student/services\n` +
+              `افتح صفحة «طلباتي» ثم الطلب، واضغط «انضم للحصة»: ${SITE_URL}/student/requests\n` +
               `نراك في الحصة!`,
           })
         } catch (err) {
@@ -176,9 +176,9 @@ async function handle(): Promise<Response> {
           .select('id, endpoint, p256dh, auth')
           .eq('user_id', reqRow.user_id)
         const payload = JSON.stringify({
-          title: '⏰ حصتك تبدأ بعد قليل — Pioneers',
+          title: 'حصتك تبدأ بعد قليل — Pioneers',
           body: bodyAr,
-          url: '/student/services',
+          url: '/student/requests',
           tag: `session_reminder:${s.id}`,
         })
         for (const sub of subs ?? []) {

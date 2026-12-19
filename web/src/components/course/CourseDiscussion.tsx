@@ -108,7 +108,7 @@ export function CourseDiscussion({ courseId, staff = false }: { courseId: string
           <button
             onClick={() => void ask()}
             disabled={busy || !draft.trim()}
-            className="rounded-full bg-navy px-5 py-2 text-[13px] font-bold text-white hover:bg-navy-hover disabled:opacity-40"
+            className="rounded-md bg-navy px-5 py-2 text-[13px] font-bold text-white hover:bg-navy-hover disabled:opacity-40"
           >
             {busy ? '…' : staff ? (ar ? 'نشر' : 'Post') : ar ? 'إرسال السؤال' : 'Ask'}
           </button>

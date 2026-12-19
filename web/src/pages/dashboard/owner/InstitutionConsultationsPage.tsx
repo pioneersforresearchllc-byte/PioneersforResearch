@@ -10,6 +10,7 @@ import {
   type ConsultationStatus,
 } from '@/lib/institutions'
 import { EmptyState } from '@/components/EmptyState'
+import { receiptUrl } from '@/lib/billing'
 import { LoadingState } from '@/components/LoadingState'
 
 const STATUS_STYLES: Record<ConsultationStatus, string> = {
@@ -123,6 +124,8 @@ export function OwnerInstitutionConsultationsPage() {
 
             {c.status !== 'done' && c.status !== 'cancelled' && <PriceControl c={c} onSaved={refresh} />}
 
+            {c.receipt_path && <ReceiptNote path={c.receipt_path} at={c.receipt_submitted_at ?? null} />}
+
             {c.status === 'awaiting_payment' && c.final_price_cents != null && (
               <button
                 onClick={() => void confirmBankPaid(c)}
@@ -149,6 +152,27 @@ export function OwnerInstitutionConsultationsPage() {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+/** The institution's uploaded transfer receipt (migration 0095), opened through a short-lived link. */
+function ReceiptNote({ path, at }: { path: string; at: string | null }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const open = async () => {
+    const url = await receiptUrl(path)
+    if (url) window.open(url, '_blank', 'noopener')
+  }
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-gold/10 px-3 py-2 text-[12.5px] text-navy">
+      <span>
+        {ar ? 'رفعت الجهة إيصال التحويل' : 'The institution uploaded a transfer receipt'}
+        {at ? ` · ${new Date(at).toLocaleDateString(ar ? 'ar-SA' : 'en-GB')}` : ''}
+      </span>
+      <button onClick={() => void open()} className="rounded-md border border-navy px-3 py-1 text-[12px] font-semibold text-navy hover:bg-white">
+        {ar ? 'عرض الإيصال' : 'View receipt'}
+      </button>
     </div>
   )
 }

@@ -4,9 +4,10 @@ import { useLanguage } from '@/lib/i18n'
 import { fetchSiteContent } from '@/lib/content'
 import { parseCpdTeam } from '@/lib/cpd'
 import { resolveMission, resolveSlogan, resolveVision } from '@/lib/visionMission'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import {
   AttendanceMechanism,
   DirectLinks,
@@ -27,12 +28,7 @@ export function CpdPage() {
   const tx = (a: string, e: string) => (ar ? a : e)
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const team = parseCpdTeam(content)
-  useDocumentMeta(
-    ar ? 'التعليم الطبي المستمر (CPD) | الرواد الاستشارية للتدريب والأبحاث' : 'Continuing Professional Development (CPD) | Pioneers Consulting for Training and Research',
-    ar
-      ? 'إدارة التطوير المهني المستمر في الرواد: الرسالة، والهيكل التنظيمي، واللجنة العلمية، وآلية تخطيط الأنشطة وتقييمها والتحقق من الحضور.'
-      : 'CPD at Pioneers Consulting for Training and Research: mission, structure, scientific committee, and how activities are planned, evaluated and attendance verified.',
-  )
+  useStaticPageMeta('/cpd')
 
   const steps = ar
     ? [
@@ -54,16 +50,16 @@ export function CpdPage() {
 
   const assurance = ar
     ? [
-        ['🪪', 'التسجيل برقم التصنيف المهني', 'يُسجَّل رقم تسجيل الممارس في الهيئة لاحتساب الساعات، ويُحفظ بسرية.'],
-        ['⏱️', 'التحقق من الحضور', 'تتحقق المنصة إلكترونيًا من الدخول وإكمال المحتوى وحضور الجلسات المباشرة.'],
-        ['📝', 'تقييم واختبار', 'استبانة تقييم إلزامية، واختبار بنسبة نجاح محددة في صفحة النشاط.'],
-        ['🏅', 'شهادة قابلة للتحقق', 'تصدر بعد استيفاء المتطلبات، وتحمل رقمًا ورمز QR للتحقق منها.'],
+        ['idCard', 'التسجيل برقم التصنيف المهني', 'يُسجَّل رقم تسجيل الممارس في الهيئة لاحتساب الساعات، ويُحفظ بسرية.'],
+        ['clock', 'التحقق من الحضور', 'تتحقق المنصة إلكترونيًا من الدخول وإكمال المحتوى وحضور الجلسات المباشرة.'],
+        ['clipboard', 'تقييم واختبار', 'استبانة تقييم إلزامية، واختبار بنسبة نجاح محددة في صفحة النشاط.'],
+        ['award', 'شهادة قابلة للتحقق', 'تصدر بعد استيفاء المتطلبات، وتحمل رقمًا ورمز QR للتحقق منها.'],
       ]
     : [
-        ['🪪', 'Registration with SCFHS number', 'The practitioner’s SCFHS registration number is recorded for hours and kept confidential.'],
-        ['⏱️', 'Attendance verification', 'The platform verifies sign-in, content completion and live-session attendance electronically.'],
-        ['📝', 'Evaluation & assessment', 'A mandatory evaluation form and a test with the pass mark stated on the activity page.'],
-        ['🏅', 'Verifiable certificate', 'Issued once requirements are met, with a number and QR code for verification.'],
+        ['idCard', 'Registration with SCFHS number', 'The practitioner’s SCFHS registration number is recorded for hours and kept confidential.'],
+        ['clock', 'Attendance verification', 'The platform verifies sign-in, content completion and live-session attendance electronically.'],
+        ['clipboard', 'Evaluation & assessment', 'A mandatory evaluation form and a test with the pass mark stated on the activity page.'],
+        ['award', 'Verifiable certificate', 'Issued once requirements are met, with a number and QR code for verification.'],
       ]
 
   const roleCard = (role: string, name?: string, extra?: string) => (
@@ -111,14 +107,14 @@ export function CpdPage() {
         <Reveal className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-3xl border border-border bg-white p-7 shadow-[0_18px_40px_-30px_rgba(11,31,58,0.5)]">
             <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold tracking-[1px] text-accent">
-              <span aria-hidden>🌟</span>
+              <Icon name="eye" />
               {ar ? 'رؤيتنا' : 'Our vision'}
             </div>
             <p className="text-[15.5px] leading-[2] text-muted-2">{resolveVision(content, lang)}</p>
           </div>
           <div className="rounded-3xl bg-gradient-to-br from-navy to-[#14335c] p-7 text-white">
             <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold tracking-[1px] text-gold">
-              <span aria-hidden>🎯</span>
+              <Icon name="target" />
               {ar ? 'رسالتنا' : 'Our mission'}
             </div>
             <p className="text-[15.5px] leading-[2] text-white/90">{resolveMission(content, lang)}</p>
@@ -161,18 +157,18 @@ export function CpdPage() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {(ar
               ? [
-                  ['🎥', 'تعلّم افتراضي متزامن', 'محاضرات وورش مباشرة بالفيديو داخل المنصة، مع نقاش وأسئلة، وتسجيل حضور إلكتروني برابط مباشر.'],
-                  ['📚', 'تعلّم ذاتي غير متزامن', 'وحدات ومحتوى مسجّل يتقدّم فيه المتدرب بحسب وقته، مع تتبّع إكمال كل مادة.'],
-                  ['🧩', 'تعلّم مدمج وتطبيقي', 'دراسات حالة، وتمارين وواجبات تطبيقية، ونقاش جماعي، واختبار قبلي وبعدي.'],
+                  ['video', 'تعلّم افتراضي متزامن', 'محاضرات وورش مباشرة بالفيديو داخل المنصة، مع نقاش وأسئلة، وتسجيل حضور إلكتروني برابط مباشر.'],
+                  ['book', 'تعلّم ذاتي غير متزامن', 'وحدات ومحتوى مسجّل يتقدّم فيه المتدرب بحسب وقته، مع تتبّع إكمال كل مادة.'],
+                  ['layers', 'تعلّم مدمج وتطبيقي', 'دراسات حالة، وتمارين وواجبات تطبيقية، ونقاش جماعي، واختبار قبلي وبعدي.'],
                 ]
               : [
-                  ['🎥', 'Synchronous virtual learning', 'Live video lectures and workshops inside the platform with discussion and Q&A, and electronic check-in by direct link.'],
-                  ['📚', 'Asynchronous self-paced learning', 'Modules and recorded content learners progress through at their own pace, with per-item completion tracking.'],
-                  ['🧩', 'Blended & applied learning', 'Case studies, practical exercises and assignments, group discussion, and pre/post assessment.'],
+                  ['video', 'Synchronous virtual learning', 'Live video lectures and workshops inside the platform with discussion and Q&A, and electronic check-in by direct link.'],
+                  ['book', 'Asynchronous self-paced learning', 'Modules and recorded content learners progress through at their own pace, with per-item completion tracking.'],
+                  ['layers', 'Blended & applied learning', 'Case studies, practical exercises and assignments, group discussion, and pre/post assessment.'],
                 ]
             ).map(([icon, h, p]) => (
               <div key={h} className="rounded-xl border border-border bg-white p-4">
-                <div className="mb-2 text-[22px]" aria-hidden>{icon}</div>
+                <div className="mb-2.5 text-accent"><Icon name={icon as IconName} size={22} /></div>
                 <div className="mb-1 text-[14.5px] font-bold text-navy">{h}</div>
                 <div className="text-[13px] leading-7 text-muted">{p}</div>
               </div>
@@ -311,7 +307,7 @@ export function CpdPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
             {assurance.map(([icon, h, p]) => (
               <div key={h} className="rounded-xl border border-border bg-white p-4 text-center">
-                <div className="mb-2 text-[24px]" aria-hidden>{icon}</div>
+                <div className="mb-2.5 flex justify-center text-accent"><Icon name={icon as IconName} size={24} /></div>
                 <div className="mb-1 text-[14px] font-bold text-navy">{h}</div>
                 <div className="text-[12.5px] leading-6 text-muted">{p}</div>
               </div>
@@ -343,7 +339,7 @@ export function CpdPage() {
       </div>
 
       <div className="px-4 pb-14 text-center md:px-16">
-        <Link to="/courses" className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+        <Link to="/courses" className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
           {ar ? 'تصفّح الأنشطة والدورات' : 'Browse activities & courses'}
         </Link>
       </div>

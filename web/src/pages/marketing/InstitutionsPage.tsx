@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { fetchSiteContent, resolveWhatsapp } from '@/lib/content'
 import { Reveal } from '@/components/Reveal'
 import { featureLines, pkgText, resolveOrgPackages, type OrgPackage } from '@/lib/orgPackages'
 import { CheckItem, DetailsDialog } from '@/components/DetailsDialog'
 import { Price } from '@/components/Riyal'
+import { Icon, type IconName } from '@/components/ui/Icon'
+import { INST_AUDIENCES, INST_HEALTH_NOTES, INST_HEALTH_TOPICS, INST_OFFERINGS, INST_STEPS } from '@/lib/institutionsContent'
 
 type Tx = (a: string, e: string) => string
 
@@ -69,59 +71,14 @@ export function InstitutionsPage() {
   const wa = resolveWhatsapp(content)
   const packages = resolveOrgPackages(content).filter((p) => p.active)
   const [openPkg, setOpenPkg] = useState<OrgPackage | null>(null)
-  useDocumentMeta(
-    'للمؤسسات والجهات الصحية | Pioneers Consulting for Training and Research',
-    'برامج تدريب واستشارات في البحث العلمي الصحي مصمّمة للمستشفيات ومراكز الأبحاث والجامعات ومراكز التدريب في المملكة.',
-  )
+  useStaticPageMeta('/institutions')
 
-  const audiences = [
-    { icon: '🏥', h: tx('المستشفيات ومراكز البحث الطبي', 'Hospitals & medical research centers'), p: tx('رفع كفاءة الأطباء والممارسين الصحيين في إجراء الأبحاث ونشرها.', 'Build clinicians’ capacity to run and publish research.') },
-    { icon: '🎓', h: tx('الجامعات والكليات الصحية', 'Universities & health colleges'), p: tx('دعم طلاب الدراسات العليا وأعضاء هيئة التدريس في مشاريعهم البحثية.', 'Support graduate students and faculty in their research projects.') },
-    { icon: '🏫', h: tx('مراكز التدريب', 'Training centers'), p: tx('برامج بحثية جاهزة يقدّمها المركز لمتدربيه بالشراكة معنا.', 'Ready-made research programs your center delivers in partnership with us.') },
-    { icon: '🏛️', h: tx('الجهات الحكومية والشركات', 'Government bodies & companies'), p: tx('استشارات ودراسات وتقارير بحثية حسب احتياج الجهة.', 'Research consulting, studies and reports tailored to your needs.') },
-  ]
-
-  const offerings = [
-    { icon: '👥', h: tx('تدريب داخلي لمنسوبيكم', 'In-house training for your staff'), p: tx('ورش وبرامج تدريبية تُقدَّم حضوريًا في مقر جهتكم أو عن بُعد، بمحتوى وجدول يناسب فريقكم.', 'Workshops and programs delivered on-site or remotely, with content and schedule fitted to your team.') },
-    { icon: '🧩', h: tx('برامج مخصّصة', 'Custom programs'), p: tx('نصمّم البرنامج من الصفر حسب مستوى المتدربين وأهداف الجهة ومخرجاتها المطلوبة.', 'Built from scratch around your trainees’ level, your goals and the outcomes you need.') },
-    { icon: '🤝', h: tx('شراكة مع مراكز التدريب', 'Training-center partnership'), p: tx('نوفّر المحتوى والمدرّبين، ويقدّم المركز البرنامج تحت مظلته لمتدربيه.', 'We provide content and trainers; your center offers the program to its trainees under its own umbrella.') },
-    { icon: '📊', h: tx('استشارات بحثية مؤسسية', 'Institutional research consulting'), p: tx('مراجعة المقترحات، والتحليل الإحصائي، ودعم النشر العلمي لفرق البحث لديكم.', 'Proposal review, statistical analysis and publication support for your research teams.') },
-  ]
-
-  const healthTopics = ar
-    ? [
-        'منهجية البحث السريري وأنواع الدراسات (Cohort / RCT / Case-control)',
-        'الإحصاء الحيوي وتحليل البيانات (SPSS / R)',
-        'المراجعات المنهجية والتحليل التجميعي (Systematic Review / Meta-analysis)',
-        'أخلاقيات البحث ولجان المراجعة المؤسسية (IRB)',
-        'الممارسة السريرية الجيدة (GCP)',
-        'كتابة الأوراق العلمية والنشر في المجلات المحكّمة',
-        'كتابة المقترحات البحثية وطلبات المنح',
-        'تحويل الأسئلة السريرية إلى مشاريع بحثية قابلة للتنفيذ',
-      ]
-    : [
-        'Clinical research methodology & study designs (Cohort / RCT / Case-control)',
-        'Biostatistics & data analysis (SPSS / R)',
-        'Systematic reviews & meta-analysis',
-        'Research ethics & Institutional Review Boards (IRB)',
-        'Good Clinical Practice (GCP)',
-        'Scientific writing & publishing in peer-reviewed journals',
-        'Research proposals & grant writing',
-        'Turning clinical questions into feasible research projects',
-      ]
-
-  const healthNotes = [
-    { h: tx('ساعات التعليم المستمر', 'CME / CPD hours'), p: tx('نُنسّق مع قسم التعليم الطبي لديكم لاحتساب ساعات التعليم المستمر للبرنامج.', 'We coordinate with your medical-education department to have the program counted for CME/CPD hours.') },
-    { h: tx('السرية وحماية البيانات', 'Confidentiality & data protection'), p: tx('التدريب على بيانات افتراضية دون أي بيانات مرضى، مع استعدادنا لتوقيع اتفاقية عدم إفصاح.', 'Training uses simulated data — never patient records — and we are ready to sign an NDA.') },
-    { h: tx('حضوري داخل المنشأة', 'On-site delivery'), p: tx('نقدّم البرامج داخل منشأتكم وفق أنظمة الدخول والتصاريح المعتمدة لديكم.', 'Programs delivered inside your facility, following your access and permit procedures.') },
-  ]
-
-  const steps = [
-    { h: tx('الطلب', 'Request'), p: tx('ترسلون احتياجكم عبر نموذج عرض السعر أو واتساب.', 'Send your needs via the quote form or WhatsApp.') },
-    { h: tx('اجتماع تعريفي', 'Discovery meeting'), p: tx('نجتمع مع فريقكم لفهم الأهداف ومستوى المتدربين.', 'We meet your team to understand goals and trainee level.') },
-    { h: tx('عرض فني ومالي', 'Proposal & quote'), p: tx('نرسل محاور البرنامج والجدول وعرض السعر الرسمي.', 'We send the program outline, schedule and an official quote.') },
-    { h: tx('التنفيذ والتقرير', 'Delivery & report'), p: tx('ننفّذ البرنامج ونسلّم الشهادات وتقريرًا ختاميًا بالمخرجات.', 'We deliver, issue certificates and hand over a final outcomes report.') },
-  ]
+  const pair = (x: { ar: [string, string]; en: [string, string] }) => ({ h: ar ? x.ar[0] : x.en[0], p: ar ? x.ar[1] : x.en[1] })
+  const audiences = INST_AUDIENCES.map((x) => ({ icon: x.icon as IconName, ...pair(x) }))
+  const offerings = INST_OFFERINGS.map((x) => ({ icon: x.icon as IconName, ...pair(x) }))
+  const healthTopics = ar ? INST_HEALTH_TOPICS.ar : INST_HEALTH_TOPICS.en
+  const healthNotes = INST_HEALTH_NOTES.map(pair)
+  const steps = INST_STEPS.map(pair)
 
   const credentials = ar
     ? [
@@ -161,7 +118,7 @@ export function InstitutionsPage() {
             )}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline shadow-[0_10px_24px_-12px_rgba(201,162,75,0.9)]">
+            <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
               {tx('اطلب عرض سعر لجهتك', 'Request a quote for your organization')}
             </Link>
             {wa && (
@@ -181,7 +138,7 @@ export function InstitutionsPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {audiences.map((a) => (
             <Reveal key={a.h} className="rounded-2xl border border-border bg-white p-6 text-center shadow-[0_10px_30px_-20px_rgba(11,31,58,0.35)]">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-[26px]">{a.icon}</div>
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name={a.icon} size={26} /></div>
               <h3 className="mb-2 text-[16px] font-bold text-navy">{a.h}</h3>
               <p className="text-[13.5px] leading-7 text-muted">{a.p}</p>
             </Reveal>
@@ -201,7 +158,7 @@ export function InstitutionsPage() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {offerings.map((o) => (
               <Reveal key={o.h} className="flex gap-4 rounded-2xl border border-border bg-white p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy/5 text-[22px]">{o.icon}</div>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-navy/5 text-navy"><Icon name={o.icon} size={22} /></div>
                 <div>
                   <h3 className="mb-1.5 text-[17px] font-bold text-navy">{o.h}</h3>
                   <p className="text-[14px] leading-7 text-muted-2">{o.p}</p>
@@ -287,11 +244,11 @@ export function InstitutionsPage() {
           overviewLabel={tx('نبذة عن الباقة', 'OVERVIEW')}
           description={pkgText(openPkg, 'description', ar)}
           blocks={[
-            { icon: '📚', title: tx('ما يشمله البرنامج', 'What’s included'), text: pkgText(openPkg, 'features', ar) },
-            { icon: '📦', title: tx('المخرجات والتسليمات', 'Deliverables'), text: pkgText(openPkg, 'deliverables', ar) },
-            { icon: '🤝', title: tx('التزاماتنا', 'Our commitments'), text: pkgText(openPkg, 'our_commitments', ar), tone: 'navy' },
-            { icon: '🏥', title: tx('التزامات الجهة', 'Your commitments'), text: pkgText(openPkg, 'client_commitments', ar), tone: 'navy' },
-            { icon: '📄', title: tx('الشروط والأحكام', 'Terms & conditions'), text: pkgText(openPkg, 'terms', ar), tone: 'gold', wide: true },
+            { icon: 'book', title: tx('ما يشمله البرنامج', 'What’s included'), text: pkgText(openPkg, 'features', ar) },
+            { icon: 'package', title: tx('المخرجات والتسليمات', 'Deliverables'), text: pkgText(openPkg, 'deliverables', ar) },
+            { icon: 'shield', title: tx('التزاماتنا', 'Our commitments'), text: pkgText(openPkg, 'our_commitments', ar), tone: 'navy' },
+            { icon: 'building', title: tx('التزامات الجهة', 'Your commitments'), text: pkgText(openPkg, 'client_commitments', ar), tone: 'navy' },
+            { icon: 'file', title: tx('الشروط والأحكام', 'Terms & conditions'), text: pkgText(openPkg, 'terms', ar), tone: 'gold', wide: true },
           ]}
           footerText={tx('يمكن تخصيص الباقة بالكامل حسب احتياجكم.', 'This package can be fully tailored to your needs.')}
           cta={{ label: tx('اطلب عرض سعر لهذه الباقة', 'Request a quote for this package'), to: `${quoteLink}&package=${encodeURIComponent(openPkg.id)}` }}
@@ -382,7 +339,7 @@ export function InstitutionsPage() {
           {tx('أرسلوا احتياجكم ونعود إليكم بمقترح برنامج وعرض سعر رسمي خلال أيام عمل قليلة.', 'Send us your needs and we’ll return a program proposal and official quote within a few business days.')}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+          <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
             {tx('اطلب عرض سعر', 'Request a quote')}
           </Link>
           <Link to="/register-institution" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">

@@ -106,6 +106,9 @@ export interface Consultation {
   final_price_cents: number | null
   status: ConsultationStatus
   created_at: string
+  /** Bank-transfer receipt (payment-receipts bucket), from migration 0095. */
+  receipt_path?: string | null
+  receipt_submitted_at?: string | null
   institutionName?: string
 }
 
@@ -148,6 +151,23 @@ export async function listAllConsultations(): Promise<Consultation[]> {
       institutionName: (row.institution as { name: string } | null)?.name ?? '',
     }
   })
+}
+
+/**
+ * Institution uploads its bank-transfer receipt for a priced consultation.
+ * The file goes into the uploader's own folder of payment-receipts (the same
+ * bucket as student receipts); the admin then confirms the transfer.
+ */
+export async function submitConsultationReceipt(consultationId: string, file: File): Promise<void> {
+  const { data: auth } = await supabase.auth.getUser()
+  const uid = auth.user?.id
+  if (!uid) throw new Error('not signed in')
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${uid}/consultation-${consultationId}-${Date.now()}.${ext}`
+  const { error: upErr } = await supabase.storage.from('payment-receipts').upload(path, file, { upsert: true })
+  if (upErr) throw upErr
+  const { error } = await supabase.rpc('submit_consultation_receipt', { p_consultation: consultationId, p_path: path })
+  if (error) throw error
 }
 
 /** Starts Stripe Checkout for a priced consultation; returns the hosted URL. */

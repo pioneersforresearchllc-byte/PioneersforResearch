@@ -8,8 +8,8 @@ import { CONSULTANT_AGREEMENT, CONSULTANT_AGREEMENT_VERSION, consultantAgreement
 import { CPD_POLICY, CPD_POLICY_VERSION } from '@/lib/cpdPolicy'
 
 const effective = (version: string) => ({
-  ar: `تاريخ السريان وآخر تحديث: 15 أكتوبر 2026 — الإصدار ${version}`,
-  en: `Effective & last updated: 15 October 2026 — version ${version}`,
+  ar: `تاريخ السريان وآخر تحديث: 16 ديسمبر 2026 — الإصدار ${version}`,
+  en: `Effective & last updated: 16 December 2026 — version ${version}`,
 })
 const EFFECTIVE = effective(TERMS_VERSION)
 

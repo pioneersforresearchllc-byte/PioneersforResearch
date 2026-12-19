@@ -31,6 +31,7 @@ import {
 import { triggerPush } from '@/lib/push'
 import { ServiceChat } from '@/components/ServiceChat'
 import { ServiceAttachmentView } from '@/components/ServiceAttachmentView'
+import { Icon } from '@/components/ui/Icon'
 
 const field = 'w-full box-border rounded-md border border-border px-3 py-2 text-[13px]'
 
@@ -103,13 +104,13 @@ function SessionJoin({
     if (isVideo) {
       return (
         <Link to={`/call/${session.id}`} className={btnClass}>
-          🎥 {t('workspace.join')}
+          <Icon name="video" size={15} />{t('workspace.join')}
         </Link>
       )
     }
     return (
       <a href={session.link!} target="_blank" rel="noreferrer" className={btnClass}>
-        ▶ {t('workspace.join')}
+        <Icon name="video" size={15} />{t('workspace.join')}
       </a>
     )
   }
@@ -122,7 +123,7 @@ function SessionJoin({
 
   return (
     <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-[12px] font-semibold text-muted">
-      🔒 {t('workspace.join')} <span className="font-normal text-faint">— {msg}</span>
+      <Icon name="lock" size={14} />{t('workspace.join')} <span className="font-normal text-faint">— {msg}</span>
     </div>
   )
 }
@@ -248,7 +249,7 @@ function StepsPanel({ requestId, manage, t }: { requestId: string; manage: boole
 
   return (
     <div className="rounded-xl border border-border-2 bg-white p-4">
-      <div className="mb-2.5 text-[14px] font-bold text-navy">🧭 {t('workspace.steps')}</div>
+      <div className="mb-2.5 flex items-center gap-1.5 text-[14px] font-bold text-navy"><Icon name="steps" className="text-accent" />{t('workspace.steps')}</div>
       {stepsQ.isLoading && steps.length === 0 && <div className="py-2 text-[13px] text-faint">…</div>}
       <div className="flex flex-col">
         {steps.map((s, i) => (
@@ -355,7 +356,7 @@ function SessionsPanel({
   return (
     <div className="rounded-xl border border-border bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
-        <div className="text-[14px] font-bold text-navy">📅 {t('workspace.sessions')}</div>
+        <div className="flex items-center gap-1.5 text-[14px] font-bold text-navy"><Icon name="calendar" className="text-accent" />{t('workspace.sessions')}</div>
         {manage && (
           <button onClick={() => setOpen((v) => !v)} className="rounded-md border border-navy px-3 py-1 text-[12px] font-semibold text-navy hover:bg-bg-soft">
             {open ? t('workspace.cancel') : `+ ${t('workspace.addSession')}`}
@@ -372,7 +373,7 @@ function SessionsPanel({
           </div>
           <label className="flex items-center gap-2 text-[12.5px] font-medium text-navy">
             <input type="checkbox" checked={isVideo} onChange={(e) => setIsVideo(e.target.checked)} className="h-4 w-4" />
-            🎥 {t('workspace.videoSession')}
+            {t('workspace.videoSession')}
           </label>
           {!isVideo && (
             <input value={link} onChange={(e) => setLink(e.target.value)} dir="ltr" placeholder={t('workspace.linkPh')} className={field} />
@@ -413,7 +414,7 @@ function SessionsPanel({
                 </div>
                 {manage && (
                   <button onClick={() => del.mutate(s.id)} className="shrink-0 rounded px-1.5 text-[13px] text-faint hover:text-error" title={t('workspace.delete')}>
-                    🗑
+                    <Icon name="trash" size={15} />
                   </button>
                 )}
               </div>
@@ -468,7 +469,7 @@ function TasksPanel({
     <div className="rounded-xl border border-border bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="text-[14px] font-bold text-navy">
-          ✓ {t('workspace.tasks')}{' '}
+          <Icon name="clipboard" className="me-1.5 text-accent" />{t('workspace.tasks')}{' '}
           {tasks.length > 0 && <span className="text-[12px] font-normal text-muted">({doneCount}/{tasks.length})</span>}
         </div>
         {manage && (
@@ -592,7 +593,7 @@ function TaskCard({
         </div>
         {manage && (
           <button onClick={onDelete} className="shrink-0 rounded px-1.5 text-[13px] text-faint hover:text-error" title={t('workspace.delete')}>
-            🗑
+            <Icon name="trash" size={15} />
           </button>
         )}
       </div>
@@ -616,7 +617,7 @@ function TaskCard({
             <span className={`rounded-lg px-2.5 py-1 text-[13px] font-bold ${(task.grade ?? 0) >= 50 ? 'bg-success/15 text-success' : 'bg-error-bg text-error'}`}>
               {task.grade}/100
             </span>
-            {task.feedback && <span className="text-[12.5px] text-muted-2">💬 {task.feedback}</span>}
+            {task.feedback && <span className="text-[12.5px] text-muted-2"><Icon name="message" className="me-1" />{task.feedback}</span>}
           </div>
         )}
 
@@ -626,7 +627,7 @@ function TaskCard({
             <input ref={fileRef} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) submit.mutate(f); e.target.value = '' }} />
             {state === 'open' && (
               <button onClick={() => fileRef.current?.click()} disabled={submit.isPending} className="rounded-md bg-navy px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50">
-                {submit.isPending ? t('task.uploading') : `📎 ${t('task.submit')}`}
+                {submit.isPending ? t('task.uploading') : t('task.submit')}
               </button>
             )}
             {state === 'submitted' && (

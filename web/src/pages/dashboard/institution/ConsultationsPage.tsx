@@ -6,13 +6,14 @@ import { Price } from '@/components/Riyal'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { useSearchParams } from 'react-router-dom'
-import { fetchSiteContent } from '@/lib/content'
+import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
+import { cardPaymentError, startCardPayment } from '@/lib/payments'
 import {
   createConsultation,
   getMyInstitution,
   listMyConsultations,
   listMyInvoices,
-  startConsultationCheckout,
+  submitConsultationReceipt,
   type ConsultationStatus,
 } from '@/lib/institutions'
 import { EmptyState } from '@/components/EmptyState'
@@ -37,8 +38,13 @@ export function InstitutionConsultationsPage() {
   const [payingId, setPayingId] = useState<string | null>(null)
   const [payError, setPayError] = useState('')
   const [payAck, setPayAck] = useState<Record<string, boolean>>({})
+  const [receiptFile, setReceiptFile] = useState<Record<string, File | null>>({})
+  const [sendingReceiptId, setSendingReceiptId] = useState<string | null>(null)
+  const ar = lang === 'ar'
+  const tx = (a: string, e: string) => (ar ? a : e)
 
   const bankDetails = (lang === 'ar' ? siteContent?.['bank.details']?.ar : siteContent?.['bank.details']?.en) ?? ''
+  const PAYMENTS_ENABLED = cardPaymentsOn(siteContent)
   const paymentSuccess = searchParams.get('payment') === 'success'
 
   const pay = async (id: string) => {
@@ -47,11 +53,28 @@ export function InstitutionConsultationsPage() {
     setPayError('')
     try {
       await recordConsent('payment_no_refund', { userId: profile?.id, ref: `consultation:${id}` })
-      const url = await startConsultationCheckout(id)
+      const url = await startCardPayment({ kind: 'consultation', consultationId: id })
       window.location.href = url
     } catch (e) {
-      setPayError(e instanceof Error ? e.message : t('instPay.error'))
+      setPayError(cardPaymentError(e instanceof Error ? e.message : '', ar))
       setPayingId(null)
+    }
+  }
+
+  const sendReceipt = async (id: string) => {
+    const file = receiptFile[id]
+    if (!file || !payAck[id]) return
+    setSendingReceiptId(id)
+    setPayError('')
+    try {
+      await recordConsent('payment_no_refund', { userId: profile?.id, ref: `consultation:${id}` })
+      await submitConsultationReceipt(id, file)
+      setReceiptFile((m) => ({ ...m, [id]: null }))
+      await queryClient.invalidateQueries({ queryKey: ['my-consultations'] })
+    } catch {
+      setPayError(tx('تعذّر رفع الإيصال. حاول مرة أخرى.', 'Could not upload the receipt. Please try again.'))
+    } finally {
+      setSendingReceiptId(null)
     }
   }
 
@@ -169,20 +192,58 @@ export function InstitutionConsultationsPage() {
                 <div className="mb-2.5">
                   <PaymentAck checked={!!payAck[c.id]} onChange={(v) => setPayAck((m) => ({ ...m, [c.id]: v }))} />
                 </div>
-                <button
-                  onClick={() => void pay(c.id)}
-                  disabled={payingId === c.id || !payAck[c.id]}
-                  className="rounded-md bg-navy px-5 py-2.25 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
-                >
-                  {payingId === c.id ? t('instPay.redirecting') : t('instPay.payCard')}
-                </button>
-                {bankDetails.trim() && (
-                  <div className="mt-3 border-t border-gold/30 pt-3">
-                    <div className="mb-1 text-[12.5px] font-semibold text-navy">{t('instPay.bankTransfer')}</div>
-                    <div className="whitespace-pre-wrap text-[12.5px] leading-6 text-muted-2">{bankDetails}</div>
-                    <div className="mt-1.5 text-[12px] text-muted">{t('instPay.bankHint')}</div>
-                  </div>
+                {/* Card checkout only when online payments are switched on. */}
+                {PAYMENTS_ENABLED && (
+                  <button
+                    onClick={() => void pay(c.id)}
+                    disabled={payingId === c.id || !payAck[c.id]}
+                    className="rounded-md bg-navy px-5 py-2.25 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
+                  >
+                    {payingId === c.id ? t('instPay.redirecting') : t('instPay.payCard')}
+                  </button>
                 )}
+                <div className={PAYMENTS_ENABLED ? 'mt-3 border-t border-gold/30 pt-3' : ''}>
+                  <div className="mb-1 text-[12.5px] font-semibold text-navy">
+                    {PAYMENTS_ENABLED ? t('instPay.bankTransfer') : tx('الدفع بالتحويل البنكي', 'Pay by bank transfer')}
+                  </div>
+                  <div className="whitespace-pre-wrap text-[12.5px] leading-6 text-muted-2">
+                    {bankDetails.trim() || tx('لم تُضف بيانات التحويل بعد. تواصلوا معنا للحصول عليها.', 'Bank details have not been added yet. Please contact us for them.')}
+                  </div>
+
+                  {c.receipt_submitted_at ? (
+                    <div className="mt-2.5 rounded-md bg-white px-3 py-2 text-[12.5px] leading-6 text-navy">
+                      {tx(
+                        `استلمنا إيصال التحويل بتاريخ ${new Date(c.receipt_submitted_at).toLocaleDateString('ar-SA')}، وسيُفعَّل الطلب بعد التأكد من وصول المبلغ.`,
+                        `We received your transfer receipt on ${new Date(c.receipt_submitted_at).toLocaleDateString('en-GB')}. The request starts once the transfer is confirmed.`,
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-1.5 text-[12px] text-muted">
+                      {tx('بعد التحويل ارفعوا صورة الإيصال هنا، ونفعّل الطلب فور التأكد من وصول المبلغ.', 'After transferring, upload the receipt here and we start the request once the transfer is confirmed.')}
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={(e) => setReceiptFile((m) => ({ ...m, [c.id]: e.target.files?.[0] ?? null }))}
+                      className="max-w-full text-[12.5px]"
+                      aria-label={tx('صورة إيصال التحويل', 'Transfer receipt')}
+                    />
+                    <button
+                      onClick={() => void sendReceipt(c.id)}
+                      disabled={!receiptFile[c.id] || !payAck[c.id] || sendingReceiptId === c.id}
+                      className="rounded-md border border-navy bg-white px-4 py-2 text-[13px] font-semibold text-navy hover:bg-bg-soft disabled:opacity-50"
+                    >
+                      {sendingReceiptId === c.id
+                        ? tx('جارٍ الرفع…', 'Uploading…')
+                        : c.receipt_submitted_at
+                          ? tx('إعادة رفع الإيصال', 'Upload again')
+                          : tx('إرسال الإيصال', 'Send receipt')}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>

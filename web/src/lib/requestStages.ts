@@ -23,18 +23,6 @@ const LABELS: Record<RequestStatus, [string, string]> = {
   cancelled: ['ملغي', 'Cancelled'],
 }
 
-export const STAGE_ICONS: Record<RequestStatus, string> = {
-  pending: '🆕',
-  negotiating: '💬',
-  awaiting_deposit: '💳',
-  awaiting_payment: '💳',
-  paid: '✅',
-  in_progress: '⚙️',
-  awaiting_final: '💰',
-  done: '✅',
-  cancelled: '✖',
-}
-
 export const STAGE_STYLES: Record<RequestStatus, string> = {
   pending: 'bg-gold/15 text-accent',
   negotiating: 'bg-accent/10 text-accent',

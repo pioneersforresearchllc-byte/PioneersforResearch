@@ -240,7 +240,7 @@ function Fallback({ material, ar, message }: { material: CourseMaterial; ar: boo
           {material.kind === 'file' ? (
             <button
               onClick={() => void downloadMaterial(material)}
-              className="rounded-full bg-navy px-6 py-2.5 text-[13.5px] font-bold text-white hover:bg-navy-hover"
+              className="rounded-md bg-navy px-6 py-2.5 text-[13.5px] font-bold text-white hover:bg-navy-hover"
             >
               {ar ? 'تنزيل الملف' : 'Download file'}
             </button>
@@ -250,7 +250,7 @@ function Fallback({ material, ar, message }: { material: CourseMaterial; ar: boo
                 href={material.url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full bg-navy px-6 py-2.5 text-[13.5px] font-bold text-white no-underline hover:bg-navy-hover"
+                className="rounded-md bg-navy px-6 py-2.5 text-[13.5px] font-bold text-white no-underline hover:bg-navy-hover"
               >
                 {ar ? 'فتح الرابط' : 'Open link'}
               </a>

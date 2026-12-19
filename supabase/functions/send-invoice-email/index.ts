@@ -92,6 +92,7 @@ function invoiceHtml(inv: {
           <span style="font-weight:bold;font-size:15px;color:#0b1f3a;margin-inline-start:8px">${IDENTITY.nameAr}</span>
           <div style="font-size:11px;color:#6b7787;margin-top:6px">الرقم الموحّد: ${IDENTITY.unified} · الرقم الضريبي: ${IDENTITY.tax}</div>
           <div style="font-size:11px;color:#6b7787">رخصة الاستثمار: ${IDENTITY.misa} · العنوان الوطني: ${IDENTITY.address}</div>
+          <div style="font-size:11px;color:#6b7787" dir="ltr">support@pioneersresearch.com</div>
         </td>
         <td style="vertical-align:top;text-align:left;white-space:nowrap">
           <div style="font-weight:bold;font-size:14px;color:#0b1f3a">فاتورة</div>
@@ -107,16 +108,18 @@ function invoiceHtml(inv: {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">
         <tr style="background:#f6f8fb;color:#6b7787">
           <th style="text-align:right;padding:8px 10px;border:1px solid #e6ebf2">البند</th>
+          <th style="text-align:center;padding:8px 10px;border:1px solid #e6ebf2">الكمية</th>
           <th style="text-align:left;padding:8px 10px;border:1px solid #e6ebf2">المبلغ</th>
         </tr>
         <tr>
           <td style="padding:10px;border:1px solid #e6ebf2;color:#0b1f3a">
             <b>${esc(inv.title)}</b>${inv.description ? `<div style="color:#6b7787;font-size:12px;margin-top:3px">${esc(inv.description)}</div>` : ''}
           </td>
+          <td style="padding:10px;border:1px solid #e6ebf2;text-align:center;color:#6b7787">1</td>
           <td style="padding:10px;border:1px solid #e6ebf2;text-align:left;white-space:nowrap;color:#0b1f3a">${sar(inv.amount_cents)}</td>
         </tr>
         <tr>
-          <td style="padding:10px;border:1px solid #e6ebf2;font-weight:bold">الإجمالي المستحق</td>
+          <td colspan="2" style="padding:10px;border:1px solid #e6ebf2;font-weight:bold">الإجمالي المستحق</td>
           <td style="padding:10px;border:1px solid #e6ebf2;text-align:left;white-space:nowrap;font-weight:bold;font-size:15px">${sar(inv.amount_cents)}</td>
         </tr>
       </table>
@@ -126,7 +129,8 @@ function invoiceHtml(inv: {
     </td></tr>
     <tr><td style="padding:14px 22px 0;font-size:13px;font-weight:bold">طريقة الدفع — تحويل بنكي</td></tr>
     ${bankBlock}
-    <tr><td style="padding:14px 22px 22px;color:#8a94a3;font-size:11.5px;text-align:center">بعد التحويل، افتح الرابط أعلاه (سجّل الدخول إن لزم) وارفع صورة الإيصال في «الفواتير المستحقة» لتأكيد الدفع.</td></tr>
+    <tr><td style="padding:14px 22px 6px;color:#8a94a3;font-size:11.5px;text-align:center">بعد التحويل، افتح الرابط أعلاه (سجّل الدخول إن لزم) وارفع صورة الإيصال في «الفواتير المستحقة» لتأكيد الدفع.</td></tr>
+    <tr><td style="padding:0 22px 22px;color:#8a94a3;font-size:11px;text-align:center">تخضع هذه الفاتورة لسياسة الاسترجاع والإلغاء المنشورة في pioneersresearch.com/refund، وما دُفع بالبطاقة يُرد إلى البطاقة نفسها فقط.</td></tr>
   </table>
   </td></tr></table>
 </body>

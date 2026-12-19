@@ -8,6 +8,7 @@ import { listServiceRequests, type RequestStatus } from '@/lib/services'
 import { listContactMessages } from '@/lib/owner'
 import { LoadingState } from '@/components/LoadingState'
 import { Price } from '@/components/Riyal'
+import { Icon, IconTile, type IconName } from '@/components/ui/Icon'
 
 type TFn = ReturnType<typeof useLanguage>['t']
 
@@ -29,15 +30,17 @@ function Delta({ cur, prev, t }: { cur: number; prev: number; t: TFn }) {
   )
 }
 
-const ATTENTION_LABELS: Record<string, { ar: string; en: string; icon: string }> = {
-  toPrice: { ar: 'طلبات خدمات جديدة تنتظر التسعير', en: 'New service requests to price', icon: '🗂️' },
-  unassigned: { ar: 'طلبات مدفوعة بلا مدرّب مكلّف', en: 'Paid requests without an assignee', icon: '👤' },
-  receipts: { ar: 'إيصالات دفع تنتظر التأكيد', en: 'Payment receipts to confirm', icon: '🧾' },
-  applications: { ar: 'طلبات انضمام مدرّبين', en: 'Trainer applications', icon: '🧑‍🏫' },
-  institutions: { ar: 'مؤسسات تنتظر التفعيل', en: 'Institutions awaiting approval', icon: '🏛️' },
-  consultations: { ar: 'استشارات مؤسسات جديدة', en: 'New institution consultations', icon: '📋' },
-  contact: { ar: 'رسائل تواصل غير مقروءة', en: 'Unread contact messages', icon: '✉️' },
-  reviews: { ar: 'آراء عملاء تنتظر الموافقة', en: 'Reviews awaiting approval', icon: '⭐' },
+const ATTENTION_LABELS: Record<string, { ar: string; en: string; icon: IconName }> = {
+  toPrice: { ar: 'طلبات خدمات جديدة تنتظر التسعير', en: 'New service requests to price', icon: 'folder' },
+  unassigned: { ar: 'طلبات مدفوعة بلا مدرّب مكلّف', en: 'Paid requests without an assignee', icon: 'user' },
+  receipts: { ar: 'إيصالات دفع تنتظر التأكيد', en: 'Payment receipts to confirm', icon: 'receipt' },
+  applications: { ar: 'طلبات انضمام مدرّبين', en: 'Trainer applications', icon: 'trainer' },
+  institutions: { ar: 'مؤسسات تنتظر التفعيل', en: 'Institutions awaiting approval', icon: 'landmark' },
+  consultations: { ar: 'استشارات مؤسسات جديدة', en: 'New institution consultations', icon: 'clipboard' },
+  contact: { ar: 'رسائل تواصل غير مقروءة', en: 'Unread contact messages', icon: 'mail' },
+  reviews: { ar: 'آراء عملاء تنتظر الموافقة', en: 'Reviews awaiting approval', icon: 'star' },
+  consultReceipts: { ar: 'إيصالات تحويل من المؤسسات تنتظر التأكيد', en: 'Institution transfer receipts to confirm', icon: 'receipt' },
+  articles: { ar: 'مقالات مدرّبين تنتظر المراجعة', en: 'Trainer articles awaiting review', icon: 'file' },
 }
 
 
@@ -54,33 +57,33 @@ export function OwnerOverviewPage() {
 
   const weekly = data
     ? [
-        { icon: '🎓', accent: 'from-navy to-navy-hover', label: t('oOverview.newStudents'), cur: data.students_this_week, prev: data.students_last_week, display: String(data.students_this_week) },
-        { icon: '📚', accent: 'from-[#1c4577] to-[#0d2748]', label: t('oOverview.newEnrollments'), cur: data.enrollments_this_week, prev: data.enrollments_last_week, display: String(data.enrollments_this_week) },
-        { icon: '🗂️', accent: 'from-[#8a6d2f] to-[#6b5426]', label: t('oOverview.newRequests'), cur: data.requests_this_week, prev: data.requests_last_week, display: String(data.requests_this_week) },
-        { icon: '💰', accent: 'from-[#1f8a5b] to-[#146341]', label: t('oOverview.weekRevenue'), cur: data.revenue_this_week_cents, prev: data.revenue_last_week_cents, display: fmtSar(data.revenue_this_week_cents) },
+        { icon: 'graduation' as IconName, accent: 'from-navy to-navy-hover', label: t('oOverview.newStudents'), cur: data.students_this_week, prev: data.students_last_week, display: String(data.students_this_week) },
+        { icon: 'book' as IconName, accent: 'from-[#1c4577] to-[#0d2748]', label: t('oOverview.newEnrollments'), cur: data.enrollments_this_week, prev: data.enrollments_last_week, display: String(data.enrollments_this_week) },
+        { icon: 'folder' as IconName, accent: 'from-[#8a6d2f] to-[#6b5426]', label: t('oOverview.newRequests'), cur: data.requests_this_week, prev: data.requests_last_week, display: String(data.requests_this_week) },
+        { icon: 'wallet' as IconName, accent: 'from-[#1f8a5b] to-[#146341]', label: t('oOverview.weekRevenue'), cur: data.revenue_this_week_cents, prev: data.revenue_last_week_cents, display: fmtSar(data.revenue_this_week_cents) },
       ]
     : []
 
   const totals = data
     ? [
-        { icon: '👥', label: t('oOverview.students'), value: data.students_count, to: '/owner/accounts' },
-        { icon: '🧑‍🏫', label: t('oOverview.activeTeachers'), value: data.approved_teacher_count, to: '/owner/teachers' },
-        { icon: '⏳', label: t('oOverview.pendingTeachers'), value: data.pending_teacher_count, to: '/owner/applications' },
-        { icon: '📘', label: t('oOverview.courses'), value: data.courses_count, to: '/owner/courses' },
-        { icon: '📝', label: t('oOverview.enrollments'), value: data.enrollments_count, to: '/owner/courses' },
-        { icon: '🗂️', label: t('oOverview.requests'), value: data.requests_count, to: '/owner/service-requests' },
-        { icon: '💵', label: t('oOverview.revenue'), value: fmtSar(data.total_revenue_cents), to: '/owner/invoices' },
-        { icon: '⭐', label: t('oOverview.avgRating'), value: data.overall_avg_rating.toFixed(1), to: '/owner/reviews' },
+        { icon: 'users' as IconName, label: t('oOverview.students'), value: data.students_count, to: '/owner/accounts' },
+        { icon: 'trainer' as IconName, label: t('oOverview.activeTeachers'), value: data.approved_teacher_count, to: '/owner/teachers' },
+        { icon: 'clock' as IconName, label: t('oOverview.pendingTeachers'), value: data.pending_teacher_count, to: '/owner/applications' },
+        { icon: 'book' as IconName, label: t('oOverview.courses'), value: data.courses_count, to: '/owner/courses' },
+        { icon: 'clipboard' as IconName, label: t('oOverview.enrollments'), value: data.enrollments_count, to: '/owner/courses' },
+        { icon: 'folder' as IconName, label: t('oOverview.requests'), value: data.requests_count, to: '/owner/service-requests' },
+        { icon: 'banknote' as IconName, label: t('oOverview.revenue'), value: fmtSar(data.total_revenue_cents), to: '/owner/invoices' },
+        { icon: 'star' as IconName, label: t('oOverview.avgRating'), value: data.overall_avg_rating.toFixed(1), to: '/owner/reviews' },
       ]
     : []
 
   const quick = [
-    { to: '/owner/billing', ar: 'إصدار فاتورة', en: 'Issue invoice', icon: '🧾' },
-    { to: '/owner/services', ar: 'إدارة الخدمات', en: 'Manage services', icon: '🧩' },
-    { to: '/owner/courses', ar: 'دورة جديدة', en: 'New course', icon: '📘' },
-    { to: '/owner/broadcast', ar: 'رسالة جماعية', en: 'Broadcast', icon: '📣' },
-    { to: '/owner/discounts', ar: 'كود خصم', en: 'Discount code', icon: '🏷️' },
-    { to: '/owner/home-content', ar: 'محتوى الرئيسية', en: 'Homepage content', icon: '🖥️' },
+    { to: '/owner/billing', ar: 'إصدار فاتورة', en: 'Issue invoice', icon: 'receipt' as IconName },
+    { to: '/owner/services', ar: 'إدارة الخدمات', en: 'Manage services', icon: 'layers' as IconName },
+    { to: '/owner/courses', ar: 'دورة جديدة', en: 'New course', icon: 'book' as IconName },
+    { to: '/owner/broadcast', ar: 'رسالة جماعية', en: 'Broadcast', icon: 'megaphone' as IconName },
+    { to: '/owner/discounts', ar: 'كود خصم', en: 'Discount code', icon: 'tag' as IconName },
+    { to: '/owner/home-content', ar: 'محتوى الرئيسية', en: 'Homepage content', icon: 'monitor' as IconName },
   ]
 
   const latest = (requests ?? []).slice(0, 5)
@@ -95,7 +98,7 @@ export function OwnerOverviewPage() {
       {/* NEEDS ATTENTION */}
       <div className="mb-7 rounded-2xl border border-border bg-white p-5">
         <div className="mb-3 flex items-center justify-between">
-          <div className="text-[15px] font-bold text-navy">🔔 {ar ? 'يحتاج انتباهك الآن' : 'Needs your attention'}</div>
+          <div className="flex items-center gap-2 text-[15px] font-bold text-navy"><Icon name="bell" className="text-accent" />{ar ? 'يحتاج انتباهك الآن' : 'Needs your attention'}</div>
           {attention && attention.length > 0 && (
             <span className="rounded-full bg-error px-2.5 py-0.5 text-[12px] font-bold text-white">
               {attention.reduce((a, i) => a + i.count, 0)}
@@ -106,7 +109,7 @@ export function OwnerOverviewPage() {
           <div className="text-[13px] text-muted">…</div>
         ) : attention.length === 0 ? (
           <div className="flex items-center gap-2 rounded-xl bg-success/10 px-4 py-3 text-[14px] text-success">
-            ✓ {ar ? 'كل شيء تحت السيطرة — لا يوجد ما ينتظرك.' : 'All caught up — nothing is waiting on you.'}
+            <Icon name="checkCircle" size={18} />{ar ? 'كل شيء تحت السيطرة — لا يوجد ما ينتظرك.' : 'All caught up — nothing is waiting on you.'}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,7 +121,7 @@ export function OwnerOverviewPage() {
                   to={a.to}
                   className="group flex items-center gap-3 rounded-xl border border-gold/40 bg-gold/[0.06] px-4 py-3 no-underline transition-all hover:-translate-y-0.5 hover:border-gold hover:bg-gold/10"
                 >
-                  <span className="text-[20px]">{l.icon}</span>
+                  <IconTile name={l.icon} className="h-9 w-9 bg-white text-accent" size={18} />
                   <span className="flex-1 text-[13.5px] font-semibold leading-6 text-navy">{ar ? l.ar : l.en}</span>
                   <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-navy px-2 text-[13px] font-bold text-gold">{a.count}</span>
                 </Link>
@@ -139,7 +142,7 @@ export function OwnerOverviewPage() {
                 key={c.label}
                 className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${c.accent} p-5 text-white shadow-[0_10px_30px_-12px_rgba(11,31,58,0.4)]`}
               >
-                <div className="mb-3 text-[22px]">{c.icon}</div>
+                <div className="mb-3 text-white/85"><Icon name={c.icon} size={22} /></div>
                 <div className="font-heading text-[28px] font-bold leading-none">{c.display}</div>
                 <div className="mt-1.5 text-[12.5px] text-white/80">{c.label}</div>
                 <div className="mt-3">
@@ -209,7 +212,7 @@ export function OwnerOverviewPage() {
             to={q.to}
             className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-4 text-center no-underline transition-all hover:-translate-y-0.5 hover:border-navy"
           >
-            <span className="text-[22px]">{q.icon}</span>
+            <Icon name={q.icon} size={22} className="text-accent" />
             <span className="text-[12.5px] font-semibold text-navy">{ar ? q.ar : q.en}</span>
           </Link>
         ))}
@@ -221,7 +224,7 @@ export function OwnerOverviewPage() {
           <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
             {totals.map((c) => (
               <Link key={c.label} to={c.to} className="rounded-xl border border-border bg-white p-4 text-center no-underline transition-colors hover:border-navy">
-                <div className="mb-1 text-[18px]">{c.icon}</div>
+                <div className="mb-1.5 flex justify-center text-accent"><Icon name={c.icon} size={20} /></div>
                 <div className="font-heading text-[22px] font-bold text-navy">{c.value}</div>
                 <div className="mt-1 text-[12px] text-muted">{c.label}</div>
               </Link>

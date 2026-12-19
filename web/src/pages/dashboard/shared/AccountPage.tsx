@@ -9,6 +9,7 @@ import { PhoneField } from '@/components/PhoneField'
 import { MarketingCard } from '@/components/Consent'
 import { NATIONAL_ID_ENABLED } from '@/lib/config'
 import { getMyPractitionerInfo, savePractitionerInfo } from '@/lib/cpd'
+import { formatIban, getMyPayoutAccount, normalizeIban, saveMyPayoutAccount } from '@/lib/experts'
 
 function initials(name: string) {
   return name.trim().slice(0, 2) || '?'
@@ -516,6 +517,8 @@ export function AccountPage() {
 
       {profile.role === 'student' && <PractitionerCard userId={profile.id} />}
 
+      {profile.role === 'teacher' && <PayoutAccountCard userId={profile.id} />}
+
       {NATIONAL_ID_ENABLED && profile.role === 'student' && <NationalIdCard />}
 
       <div className="rounded-xl border border-border bg-white p-5 md:p-6">
@@ -542,6 +545,107 @@ export function AccountPage() {
       <NotificationsCard userId={profile.id} />
       {profile.role !== 'owner' && <MarketingCard userId={profile.id} />}
       </div>
+    </div>
+  )
+}
+
+/** Where the trainer's earnings are transferred. Seen only by the trainer and
+ *  the platform admin (migration 0095). */
+function PayoutAccountCard({ userId }: { userId: string }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const tx = (a: string, e: string) => (ar ? a : e)
+  const queryClient = useQueryClient()
+  const { data: account } = useQuery({ queryKey: ['my-payout-account', userId], queryFn: () => getMyPayoutAccount(userId) })
+  const [editing, setEditing] = useState(false)
+  const [holder, setHolder] = useState('')
+  const [bank, setBank] = useState('')
+  const [iban, setIban] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (account === undefined) return null // migration 0095 not applied yet
+
+  const startEdit = () => {
+    setHolder(account?.account_holder ?? '')
+    setBank(account?.bank_name ?? '')
+    setIban(account?.iban ? formatIban(account.iban) : '')
+    setMsg('')
+    setEditing(true)
+  }
+
+  const save = async () => {
+    setMsg('')
+    const clean = normalizeIban(iban)
+    if (!holder.trim() || !bank.trim()) return setMsg(tx('أكمل اسم صاحب الحساب واسم البنك.', 'Enter the account holder and the bank name.'))
+    if (!clean) return setMsg(tx('رقم الآيبان غير صحيح. الآيبان السعودي يبدأ بـ SA ويتكون من 24 خانة.', 'The IBAN is not valid. A Saudi IBAN starts with SA and has 24 characters.'))
+    setBusy(true)
+    try {
+      await saveMyPayoutAccount(userId, { account_holder: holder.trim(), bank_name: bank.trim(), iban: clean })
+      await queryClient.invalidateQueries({ queryKey: ['my-payout-account', userId] })
+      setEditing(false)
+      setMsg(tx('تم الحفظ.', 'Saved.'))
+    } catch {
+      setMsg(tx('تعذّر الحفظ. حاول مرة أخرى.', 'Could not save. Please try again.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const input = 'mt-1 block w-full rounded-md border border-border px-3.5 py-2.5 text-[14px] font-normal text-navy'
+  return (
+    <div className="rounded-xl border border-border bg-white p-5 md:p-6">
+      <div className="mb-1 text-[14px] font-semibold text-navy">{tx('بيانات صرف المستحقات', 'Payout details')}</div>
+      <div className="mb-3 text-[12px] leading-6 text-muted">
+        {tx(
+          'الحساب البنكي الذي تُحوَّل إليه مستحقاتك من الطلبات المكتملة. لا يراه إلا أنت وإدارة المنصة.',
+          'The bank account your earnings from completed requests are paid into. Only you and the platform admin can see it.',
+        )}
+      </div>
+      {!editing ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {account ? (
+            <div className="text-[13px] leading-6 text-navy">
+              <div className="font-semibold">{account.account_holder}</div>
+              <div className="text-muted">{account.bank_name}</div>
+              <div dir="ltr" className="font-mono text-[13px]">{formatIban(account.iban)}</div>
+            </div>
+          ) : (
+            <span className="text-[13px] text-accent">{tx('لم تُضف حسابًا بنكيًا بعد.', 'No bank account added yet.')}</span>
+          )}
+          <button onClick={startEdit} className="rounded-md border border-border px-4 py-2 text-[12.5px] text-navy hover:border-navy">
+            {account ? tx('تعديل', 'Edit') : tx('إضافة الحساب', 'Add account')}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <label className="text-[12.5px] font-semibold text-muted">
+            {tx('اسم صاحب الحساب (كما في البنك)', 'Account holder (as registered at the bank)')}
+            <input value={holder} onChange={(e) => setHolder(e.target.value)} className={input} />
+          </label>
+          <label className="text-[12.5px] font-semibold text-muted">
+            {tx('اسم البنك', 'Bank name')}
+            <input value={bank} onChange={(e) => setBank(e.target.value)} className={input} />
+          </label>
+          <label className="text-[12.5px] font-semibold text-muted">
+            {tx('رقم الآيبان (IBAN)', 'IBAN')}
+            <input value={iban} onChange={(e) => setIban(e.target.value)} dir="ltr" placeholder="SA00 0000 0000 0000 0000 0000" className={`${input} font-mono`} />
+          </label>
+          <div className="flex gap-2">
+            <button
+              onClick={() => void save()}
+              disabled={busy}
+              className="rounded-md bg-navy px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+            >
+              {tx('حفظ', 'Save')}
+            </button>
+            <button onClick={() => setEditing(false)} className="rounded-md border border-border px-4 py-2.5 text-[13px] text-navy">
+              {tx('إلغاء', 'Cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+      {msg && <div className="mt-2 text-[12.5px] text-navy">{msg}</div>}
     </div>
   )
 }

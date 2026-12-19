@@ -28,6 +28,7 @@ import { buttonClasses } from '@/components/ui/Button'
 import { Magnetic } from '@/components/ui/motion'
 import { GatedPrice } from '@/components/GatedPrice'
 import { stripMarkdown } from '@/components/Markdown'
+import { Icon } from '@/components/ui/Icon'
 
 type TeamEntry = { name: string; role: string; bio: string }
 
@@ -194,7 +195,7 @@ export function OfferingSection({
                 <img src={c.image_url} className="aspect-[1.9] w-full object-cover transition-transform duration-500 group-hover:scale-105" alt="" />
               ) : (
                 <div className="flex aspect-[1.9] w-full items-center justify-center bg-gradient-to-br from-navy via-[#14335c] to-[#1c4577] text-[38px] transition-transform duration-500 group-hover:scale-105">
-                  {c.kind === 'program' ? '🎓' : '📘'}
+                  <Icon name={c.kind === 'program' ? 'graduation' : 'book'} size={40} stroke={1.5} className="text-white/75" />
                 </div>
               )}
               <div className="flex flex-1 flex-col p-7">
@@ -429,11 +430,11 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
           overviewLabel={tx('نبذة عن الخدمة', 'OVERVIEW')}
           description={sdText(openDetails, 'overview', ar) || (ar ? open.description : open.description_en || open.description)}
           blocks={[
-            { icon: '📚', title: tx('ما تشمله الخدمة', 'What’s included'), text: sdText(openDetails, 'features', ar) },
-            { icon: '📦', title: tx('المخرجات والتسليمات', 'Deliverables'), text: sdText(openDetails, 'deliverables', ar) },
-            { icon: '🤝', title: tx('التزاماتنا', 'Our commitments'), text: sdText(openDetails, 'our_commitments', ar), tone: 'navy' },
-            { icon: '🎓', title: tx('التزاماتك', 'Your commitments'), text: sdText(openDetails, 'client_commitments', ar), tone: 'navy' },
-            { icon: '📄', title: tx('الشروط والأحكام', 'Terms & conditions'), text: sdText(openDetails, 'terms', ar), tone: 'gold', wide: true },
+            { icon: 'book', title: tx('ما تشمله الخدمة', 'What’s included'), text: sdText(openDetails, 'features', ar) },
+            { icon: 'package', title: tx('المخرجات والتسليمات', 'Deliverables'), text: sdText(openDetails, 'deliverables', ar) },
+            { icon: 'shield', title: tx('التزاماتنا', 'Our commitments'), text: sdText(openDetails, 'our_commitments', ar), tone: 'navy' },
+            { icon: 'user', title: tx('التزاماتك', 'Your commitments'), text: sdText(openDetails, 'client_commitments', ar), tone: 'navy' },
+            { icon: 'file', title: tx('الشروط والأحكام', 'Terms & conditions'), text: sdText(openDetails, 'terms', ar), tone: 'gold', wide: true },
           ]}
           footerText={tx('نرسل لك عرض سعر وخطة زمنية تناسب طلبك قبل البدء.', 'We send you a quote and timeline for your request before starting.')}
           cta={{ label: tx('اطلب هذه الخدمة', 'Request this service'), to: `/service/${open.slug}` }}
@@ -643,6 +644,13 @@ export function MarketingHome() {
           </div>
         ) : (
           <div className="text-center text-[14.5px] text-faint">{t('home.resources.empty')}</div>
+        )}
+        {articles && articles.length > 0 && (
+          <div className="mt-10 text-center">
+            <Link to="/articles" className={buttonClasses('outline', 'md')}>
+              {lang === 'en' ? 'View all articles' : 'عرض كل المقالات'}
+            </Link>
+          </div>
         )}
       </div>
 

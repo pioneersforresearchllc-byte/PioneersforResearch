@@ -132,7 +132,7 @@ export function OwnerReviewsPage() {
       <div className="rounded-xl border border-border bg-white p-4">
         <div className="mb-1 text-[14px] font-bold text-navy">{tx('الإحالات', 'Referrals')}</div>
         <div className="mb-3 text-[12.5px] text-muted">
-          {tx('من جاب مين — كافئ أصحاب الإحالات الناجحة بكود خصم من صفحة التخفيضات.', 'Who brought whom — reward successful referrers with a discount code from the Discounts page.')}
+          {tx('سجل الإحالات: من دعا من. يمكنك مكافأة أصحاب الإحالات الناجحة بكود خصم من صفحة أكواد التخفيض.', 'Referral log: who invited whom. Reward successful referrers with a discount code from the Discounts page.')}
         </div>
         {(referrals ?? []).length === 0 ? (
           <div className="text-[13px] text-muted">{tx('لا توجد إحالات بعد.', 'No referrals yet.')}</div>

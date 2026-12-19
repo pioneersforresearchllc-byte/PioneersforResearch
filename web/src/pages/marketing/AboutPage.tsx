@@ -3,26 +3,24 @@ import { useLanguage } from '@/lib/i18n'
 import { useQuery } from '@tanstack/react-query'
 import { fetchSiteContent, useContentText } from '@/lib/content'
 import { resolveMission, resolveSlogan, resolveVision } from '@/lib/visionMission'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { ExpertTeam, HowItWorks, TrustBadges } from '@/components/home/HomeExtras'
 
 export function AboutPage() {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
   const ct = useContentText()
-  useDocumentMeta(
-    'نبذة عنا | Pioneers Consulting for Training and Research',
-    'تعرّف على منصة بيونيرز للأبحاث الصحية: رؤيتنا في تدريب وإشراف الباحثين، وفريقنا المتخصص.',
-  )
+  useStaticPageMeta('/about')
 
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const pillars = [
-    { icon: '🔭', h: ar ? 'رؤيتنا' : 'Our vision', p: resolveVision(content, lang) },
-    { icon: '🎯', h: ar ? 'رسالتنا' : 'Our mission', p: resolveMission(content, lang) },
+    { icon: 'eye' as IconName, h: ar ? 'رؤيتنا' : 'Our vision', p: resolveVision(content, lang) },
+    { icon: 'target' as IconName, h: ar ? 'رسالتنا' : 'Our mission', p: resolveMission(content, lang) },
     {
-      icon: '🤝',
+      icon: 'shield' as IconName,
       h: ar ? 'قيمنا' : 'Our values',
       p: ar
         ? 'النزاهة العلمية، والسرية، والالتزام بالمواعيد، والشفافية مع كل عميل.'
@@ -57,7 +55,7 @@ export function AboutPage() {
         <div className="mb-14 grid grid-cols-1 gap-5 md:grid-cols-3">
           {pillars.map((p) => (
             <Reveal key={p.h} className="rounded-2xl border border-border bg-white p-6 text-center shadow-[0_10px_30px_-20px_rgba(11,31,58,0.35)]">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-[26px]">{p.icon}</div>
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name={p.icon} size={26} /></div>
               <h3 className="mb-2 text-[17px] font-bold text-navy">{p.h}</h3>
               <p className="text-[14px] leading-7 text-muted">{p.p}</p>
             </Reveal>
@@ -100,7 +98,7 @@ export function AboutPage() {
         <h2 className="font-heading mb-3 text-[24px] font-bold text-navy md:text-[28px]">{ar ? 'جاهز تبدأ بحثك معنا؟' : 'Ready to start your research with us?'}</h2>
         <p className="mb-6 text-[15px] text-muted">{ar ? 'أرسل تفاصيل طلبك ونرسل لك عرضًا وخطة تناسبك.' : 'Send your request details and we’ll send a tailored quote and plan.'}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to="/quote" className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+          <Link to="/quote" className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
             {ar ? 'اطلب عرض سعر' : 'Get a quote'}
           </Link>
           <Link to="/services" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">

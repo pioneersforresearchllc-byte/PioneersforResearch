@@ -10,6 +10,7 @@ import { WhatsAppFab } from '@/components/WhatsAppFab'
 import { NationalDayCelebration } from '@/components/NationalDayCelebration'
 import { PageTransition } from '@/components/ui/motion'
 import { buttonClasses } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 
 const dashboardPathFor = (role: string) =>
   role === 'student'
@@ -81,9 +82,9 @@ export function MarketingLayout() {
           </Link>
         </>
       )}
-      <a href="/#resources" className="nav-underline text-navy no-underline" onClick={() => setMenuOpen(false)}>
+      <Link to="/articles" className="nav-underline text-navy no-underline" onClick={() => setMenuOpen(false)}>
         {t('nav.resources')}
-      </a>
+      </Link>
       <Link to="/contact" className="nav-underline text-navy no-underline" onClick={() => setMenuOpen(false)}>
         {t('nav.contact')}
       </Link>
@@ -108,7 +109,7 @@ export function MarketingLayout() {
         <Link
           to={dashboardPathFor(profile.role)}
           onClick={() => setMenuOpen(false)}
-          className="group flex items-center gap-2.5 rounded-full border border-navy/15 bg-navy py-1 pe-4 ps-1 text-[13.5px] font-semibold text-white no-underline shadow-[0_8px_20px_-10px_rgba(11,31,58,0.7)] transition-all hover:-translate-y-0.5 hover:bg-navy-hover"
+          className="group flex items-center gap-2.5 rounded-full border border-navy/15 bg-navy py-1 pe-4 ps-1 text-[13.5px] font-semibold text-white no-underline transition-colors hover:bg-navy-hover hover:text-white"
         >
           {profile.avatar_url ? (
             <img src={profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover ring-2 ring-gold/70" />
@@ -161,7 +162,7 @@ export function MarketingLayout() {
             aria-label="Menu"
             className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-navy xl:hidden"
           >
-            {menuOpen ? '✕' : '☰'}
+            <Icon name={menuOpen ? 'x' : 'menu'} size={18} />
           </button>
         </div>
         {menuOpen && (
@@ -223,7 +224,7 @@ export function MarketingLayout() {
               <li><Link to="/institutions" className="text-white/70 no-underline hover:text-white">{t('nav.institutions')}</Link></li>
               <li><Link to="/quote" className="text-white/70 no-underline hover:text-white">{t('quote.cta')}</Link></li>
               <li><Link to="/about" className="text-white/70 no-underline hover:text-white">{t('nav.about')}</Link></li>
-              <li><a href="/#resources" className="text-white/70 no-underline hover:text-white">{t('nav.resources')}</a></li>
+              <li><Link to="/articles" className="text-white/70 no-underline hover:text-white">{t('nav.resources')}</Link></li>
             </ul>
           </div>
           {/* Legal & trust */}
@@ -243,18 +244,18 @@ export function MarketingLayout() {
             <ul className="flex flex-col gap-3 text-[13.5px]">
               <li>
                 <a href="mailto:support@pioneersresearch.com" className="flex items-center gap-2 text-white/75 no-underline hover:text-white">
-                  <span aria-hidden>✉️</span> support@pioneersresearch.com
+                  <Icon name="mail" className="text-gold" /> support@pioneersresearch.com
                 </a>
               </li>
               {whatsapp && (
                 <li>
                   <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" dir="ltr" className="flex items-center gap-2 text-white/75 no-underline hover:text-white">
-                    <span aria-hidden>💬</span> +{whatsapp}
+                    <Icon name="phone" className="text-gold" /> +{whatsapp}
                   </a>
                 </li>
               )}
               <li className="flex items-center gap-2 text-white/75">
-                <span aria-hidden>📍</span> {t('footer.city')}
+                <Icon name="mapPin" className="text-gold" /> {t('footer.city')}
               </li>
             </ul>
             <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-2.5 text-[12.5px] text-white/90">

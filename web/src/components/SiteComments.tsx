@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { addSiteComment, deleteSiteComment, listSiteComments, type SiteComment } from '@/lib/siteComments'
 import { Reveal } from '@/components/Reveal'
+import { Icon } from '@/components/ui/Icon'
 
 function initials(name: string) {
   return name.trim().slice(0, 2) || '؟'
@@ -176,7 +177,7 @@ export function SiteComments() {
                         title={t('comments.delete')}
                         className="shrink-0 rounded-md px-2 py-1 text-[13px] text-faint hover:bg-error-bg hover:text-error"
                       >
-                        🗑
+                        <Icon name="trash" size={15} />
                       </button>
                     )}
                   </div>

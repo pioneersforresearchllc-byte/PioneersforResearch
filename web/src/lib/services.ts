@@ -219,6 +219,15 @@ export function isPaidPhase(status: RequestStatus): boolean {
   return status === 'paid' || status === 'in_progress' || status === 'awaiting_final' || status === 'done'
 }
 
+/**
+ * Agreed-on but not yet paid: negotiating the scope/price, or waiting for the
+ * deposit. The assigned trainer can already chat with the client here (the
+ * chat's RLS only checks who is on the request, not its status).
+ */
+export function isNegotiationPhase(status: RequestStatus): boolean {
+  return status === 'negotiating' || status === 'awaiting_deposit' || status === 'awaiting_payment'
+}
+
 // ── Deal, deposit & final payment (migration 0075) ─────────────────────────
 
 /** A bank-transfer invoice issued against a request. */

@@ -13,6 +13,7 @@ import {
   type GroupSession,
   type SignupResult,
 } from '@/lib/groupSessions'
+import { Icon } from '@/components/ui/Icon'
 
 function useDateFmt() {
   const { lang } = useLanguage()
@@ -70,13 +71,13 @@ function WorkshopCard({
       {ws.description && <p className="mb-2.5 text-[13px] leading-relaxed text-muted">{ws.description}</p>}
 
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-navy">
-        <span>🗓️ {fmt(ws.scheduled_at)}</span>
-        <span>⏱️ {t('workshops.minutes', { n: String(ws.duration_min) })}</span>
+        <span className="inline-flex items-center gap-1"><Icon name="calendar" />{fmt(ws.scheduled_at)}</span>
+        <span className="inline-flex items-center gap-1"><Icon name="clock" />{t('workshops.minutes', { n: String(ws.duration_min) })}</span>
         {ws.is_private ? (
-          <span className="font-semibold text-accent">🔒 {lang === 'ar' ? 'ورشة خاصة — أنت مدعو' : 'Private workshop — you’re invited'}</span>
+          <span className="font-semibold text-accent"><Icon name="lock" className="me-1" />{lang === 'ar' ? 'ورشة خاصة — أنت مدعو' : 'Private workshop — you’re invited'}</span>
         ) : (
           <span className={full && !registered ? 'text-error' : 'text-success'}>
-            👥 {t('workshops.seatsLeft', { n: String(seatsLeft), cap: String(ws.capacity) })}
+            <Icon name="users" className="me-1" />{t('workshops.seatsLeft', { n: String(seatsLeft), cap: String(ws.capacity) })}
           </span>
         )}
       </div>

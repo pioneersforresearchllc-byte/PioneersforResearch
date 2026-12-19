@@ -6,13 +6,16 @@ import {
   deleteServiceMessage,
   editServiceMessage,
   listServiceMessages,
+  markServiceChatRead,
   sendServiceMessage,
+  SERVICE_CHAT_UNREAD_KEY,
   subscribeServiceMessages,
   uploadServiceAttachment,
   type ServiceMessage,
 } from '@/lib/serviceWorkspace'
 import { triggerPush } from '@/lib/push'
 import { ServiceAttachmentView } from '@/components/ServiceAttachmentView'
+import { Icon } from '@/components/ui/Icon'
 
 function fmtWhen(iso: string, locale: string): string {
   const d = new Date(iso)
@@ -50,6 +53,17 @@ export function ServiceChat({ requestId }: { requestId: string }) {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
   }, [messages])
 
+  // Seeing the thread counts as reading it: stamp it on first load and again
+  // whenever a new message shows up while it is open, then refresh the badges.
+  const lastMarked = useRef<string | null>(null)
+  useEffect(() => {
+    if (!myId || !messages) return
+    const newest = messages.length ? messages[messages.length - 1].id : 'empty'
+    if (lastMarked.current === newest) return
+    lastMarked.current = newest
+    void markServiceChatRead(requestId).then(() => qc.invalidateQueries({ queryKey: SERVICE_CHAT_UNREAD_KEY }))
+  }, [messages, myId, requestId, qc])
+
   const send = useMutation({
     mutationFn: async () => {
       const attachment = file ? await uploadServiceAttachment(requestId, file, 'chat') : null
@@ -78,13 +92,13 @@ export function ServiceChat({ requestId }: { requestId: string }) {
     ? ar ? 'مع فريق Pioneers — مدرّبك والإدارة' : 'With the Pioneers team — your trainer and the admin'
     : ar ? 'بين العميل والمدرّب والإدارة' : 'Client, trainer and admin'
   const emptyText = isStudent
-    ? ar ? 'اكتب سؤالك أو ملاحظتك هنا 👋' : 'Write your question or note here 👋'
-    : ar ? 'ابدأ المحادثة مع العميل 👋' : 'Start the conversation with the client 👋'
+    ? ar ? 'اكتب استفسارك أو ملاحظتك هنا.' : 'Write your question or note here.'
+    : ar ? 'ابدأ المحادثة مع العميل.' : 'Start the conversation with the client.'
 
   return (
     <div className="rounded-xl border border-border bg-white">
       <div className="flex items-center gap-2 border-b border-border-2 px-4 py-2.5">
-        <span className="text-[14px] font-bold text-navy">💬 {t('workspace.chat')}</span>
+        <span className="flex items-center gap-1.5 text-[14px] font-bold text-navy"><Icon name="message" className="text-accent" />{t('workspace.chat')}</span>
         <span className="text-[11.5px] text-faint">{hint}</span>
       </div>
 
@@ -107,7 +121,7 @@ export function ServiceChat({ requestId }: { requestId: string }) {
 
       {file && (
         <div className="mx-2.5 flex items-center gap-2 rounded-lg border border-border-2 bg-bg-soft px-3 py-1.5 text-[12px] text-navy">
-          <span aria-hidden>📎</span>
+          <Icon name="paperclip" />
           <span className="flex-1 truncate">{file.name}</span>
           <button onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = '' }} className="text-faint hover:text-error" aria-label={t('workspace.cancel')}>
             ✕
@@ -128,7 +142,7 @@ export function ServiceChat({ requestId }: { requestId: string }) {
           aria-label={t('workspace.attach')}
           title={t('workspace.attach')}
         >
-          📎
+          <Icon name="paperclip" size={17} />
         </button>
         <textarea
           value={text}

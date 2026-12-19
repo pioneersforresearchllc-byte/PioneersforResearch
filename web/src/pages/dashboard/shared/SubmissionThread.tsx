@@ -79,7 +79,7 @@ export function SubmissionThread({ submissionId, myUserId }: { submissionId: str
                     <div className="mt-1.5">
                       <SignedFileLink
                         sign={() => signSubmissionFile(m.file_url!)}
-                        label={`📎 ${m.file_name ?? t('subThread.file')}`}
+                        label={m.file_name ?? t('subThread.file')}
                         className={`inline-block cursor-pointer bg-transparent p-0 text-[12.5px] underline disabled:opacity-60 ${
                           mine ? 'text-white' : 'text-navy'
                         }`}

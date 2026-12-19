@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { useAuth } from '@/context/AuthContext'
-import { fetchSiteContent } from '@/lib/content'
+import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
+import { cardPaymentError, startCardPayment } from '@/lib/payments'
+import { getMyPhone } from '@/lib/phone'
 import { listMyInvoices, submitReceipt, type StudentInvoice } from '@/lib/billing'
 import { InvoiceDocument } from '@/components/InvoiceDocument'
 import { PaymentAck } from '@/components/Consent'
@@ -27,8 +29,24 @@ function StatusPill({ status }: { status: StudentInvoice['status'] }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${map[status]}`}>{t(STATUS_KEY[status])}</span>
 }
 
-function InvoiceCard({ inv, studentName, bankDetails, onChanged }: { inv: StudentInvoice; studentName: string; bankDetails: string; onChanged: () => void }) {
-  const { t } = useLanguage()
+function InvoiceCard({
+  inv,
+  studentName,
+  clientEmail,
+  clientPhone,
+  bankDetails,
+  cardOn,
+  onChanged,
+}: {
+  inv: StudentInvoice
+  studentName: string
+  clientEmail: string | null
+  clientPhone: string | null
+  bankDetails: string
+  cardOn: boolean
+  onChanged: () => void
+}) {
+  const { t, lang } = useLanguage()
   const fileRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [ack, setAck] = useState(inv.status === 'submitted')
@@ -46,6 +64,20 @@ function InvoiceCard({ inv, studentName, bankDetails, onChanged }: { inv: Studen
   })
 
   const payable = inv.status === 'unpaid' || inv.status === 'submitted'
+  const [cardBusy, setCardBusy] = useState(false)
+  const [cardError, setCardError] = useState('')
+  const payByCard = async () => {
+    if (!ack) return
+    setCardBusy(true)
+    setCardError('')
+    try {
+      await recordConsent('payment_no_refund', { ref: `invoice:${inv.id}` })
+      window.location.href = await startCardPayment({ kind: 'invoice', invoiceId: inv.id })
+    } catch (e) {
+      setCardError(cardPaymentError(e instanceof Error ? e.message : '', lang === 'ar'))
+      setCardBusy(false)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border-2 bg-white p-3.5 shadow-sm">
@@ -60,6 +92,8 @@ function InvoiceCard({ inv, studentName, bankDetails, onChanged }: { inv: Studen
         amountCents={inv.amount_cents}
         createdAt={inv.created_at}
         studentName={studentName}
+        clientEmail={clientEmail}
+        clientPhone={clientPhone}
       />
 
       {inv.status === 'paid' && (
@@ -90,6 +124,21 @@ function InvoiceCard({ inv, studentName, bankDetails, onChanged }: { inv: Studen
               <PaymentAck checked={ack} onChange={setAck} />
             </div>
           )}
+          {cardOn && inv.status === 'unpaid' && (
+            <div className="mb-3.5 border-b border-border-2 pb-3.5">
+              <button
+                onClick={() => void payByCard()}
+                disabled={!ack || cardBusy}
+                className="rounded-md bg-navy px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+              >
+                {cardBusy ? (lang === 'ar' ? 'جارٍ التحويل لصفحة الدفع...' : 'Redirecting to payment…') : lang === 'ar' ? 'ادفع بالبطاقة' : 'Pay by card'}
+              </button>
+              <div className="mt-1.5 text-[11.5px] text-muted">
+                {lang === 'ar' ? 'مدى، فيزا، ماستركارد، Apple Pay، عبر بوابة بيلينك المرخّصة من البنك المركزي السعودي. أو ادفع بالتحويل البنكي أدناه.' : 'mada, Visa, Mastercard or Apple Pay through Paylink, licensed by the Saudi Central Bank. Or pay by bank transfer below.'}
+              </div>
+              {cardError && <div className="mt-1.5 text-[12.5px] text-error">{cardError}</div>}
+            </div>
+          )}
           <div className="text-[12.5px] font-semibold text-navy">{t('billing.uploadReceipt')}</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <input
@@ -116,8 +165,14 @@ function InvoiceCard({ inv, studentName, bankDetails, onChanged }: { inv: Studen
 
 export function StudentBillingPage() {
   const { t, lang } = useLanguage()
-  const { profile } = useAuth()
+  const { profile, session } = useAuth()
   const qc = useQueryClient()
+  const { data: myPhone } = useQuery({
+    queryKey: ['my-phone', profile?.id],
+    enabled: !!profile,
+    queryFn: () => getMyPhone(profile!.id),
+    staleTime: Infinity,
+  })
   const { data: invoices, isLoading } = useQuery({ queryKey: ['my-invoices'], queryFn: listMyInvoices, refetchInterval: 60_000 })
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const bankDetails = content?.['bank.details']?.[lang] ?? content?.['bank.details']?.en ?? ''
@@ -137,7 +192,16 @@ export function StudentBillingPage() {
 
       <div className="flex flex-col gap-3">
         {(invoices ?? []).map((inv) => (
-          <InvoiceCard key={inv.id} inv={inv} studentName={profile?.name ?? ''} bankDetails={bankDetails} onChanged={refresh} />
+          <InvoiceCard
+            key={inv.id}
+            inv={inv}
+            studentName={profile?.name ?? ''}
+            clientEmail={session?.user.email ?? null}
+            clientPhone={myPhone ?? null}
+            bankDetails={bankDetails}
+            cardOn={cardPaymentsOn(content)}
+            onChanged={refresh}
+          />
         ))}
       </div>
     </div>

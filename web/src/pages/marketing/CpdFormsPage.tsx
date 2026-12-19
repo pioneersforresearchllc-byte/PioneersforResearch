@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/lib/i18n'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
 import { EVAL_ASPECTS } from '@/lib/cpdActivity'
 import { demoLinks } from '@/lib/cpdDemo'
@@ -14,13 +14,7 @@ export function CpdFormsPage() {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
   const tx = (a: string, e: string) => (ar ? a : e)
-  useDocumentMeta(
-    tx('نماذج التقييم والإفصاح والحضور | الرواد الاستشارية للتدريب والأبحاث', 'CPD forms | Pioneers Consulting for Training and Research'),
-    tx(
-      'النماذج المستخدمة في أنشطة التعليم المستمر: تقييم النشاط، وتقييم المتحدث، والإفصاح وتضارب المصالح، وسجل الحضور، والاختبار.',
-      'Forms used in CPD activities: activity evaluation, speaker evaluation, disclosure and conflict of interest, attendance record and assessment.',
-    ),
-  )
+  useStaticPageMeta('/cpd/forms')
 
   const scale = [1, 2, 3, 4, 5]
   const cell = 'border border-border p-2'
@@ -59,7 +53,7 @@ export function CpdFormsPage() {
             ))}
           </ul>
           <div className="flex flex-col gap-2">
-            <button onClick={() => window.print()} className="rounded-full bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white">
+            <button onClick={() => window.print()} className="rounded-md bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white">
               {tx('طباعة / حفظ PDF', 'Print / save PDF')}
             </button>
             <Link to="/cpd" className="text-center text-[12.5px] text-muted no-underline">{tx('العودة إلى صفحة التعليم المستمر', 'Back to the CPD page')}</Link>

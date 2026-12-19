@@ -6,12 +6,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { enrollFree, redeemCourseCode } from '@/lib/courses'
+import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
+import { cardPaymentError, startCardPayment } from '@/lib/payments'
 import { validateDiscount, type DiscountPreview } from '@/lib/discounts'
 import { useLanguage } from '@/lib/i18n'
 import { money } from '@/components/Riyal'
 import { GatedPrice } from '@/components/GatedPrice'
 import { canonicalUrl, SITE_URL, useDocumentMeta, useJsonLd } from '@/lib/useDocumentMeta'
+import { titleWithBrand } from '@/seo/meta'
 import { hasCpd, lines, parseCpd } from '@/lib/cpd'
+import { Icon, type IconName } from '@/components/ui/Icon'
 
 /** SCFHS-required activity details: audience, objectives, outcomes, methods,
  *  assessment, sponsorship and speaker disclosures (shown before enrolment). */
@@ -22,22 +26,22 @@ function CpdDetails({ raw, ar, courseId }: { raw: unknown; ar: boolean; courseId
   // icon that opens the activity topics and downloads the scientific content).
   // Not signed in → login, then straight back to the chosen tab.
   const space = `/student/courses/${courseId}`
-  const tools: [string, string, string][] = ar
+  const tools: [IconName, string, string][] = ar
     ? [
-        ['📂', 'محاور النشاط وتحميل المحتوى العلمي', `${space}?tab=content`],
-        ['🎥', 'الجلسات المباشرة', `${space}?tab=lectures`],
-        ['📝', 'الاختبار', `${space}?tab=quiz`],
-        ['⭐', 'نموذج تقييم النشاط والمتحدثين', `${space}?tab=evaluation`],
-        ['🕒', 'سجل حضوري', `${space}?tab=attendance`],
-        ['💬', 'الأسئلة والنقاش', `${space}?tab=qa`],
+        ['folder', 'محاور النشاط وتحميل المحتوى العلمي', `${space}?tab=content`],
+        ['video', 'الجلسات المباشرة', `${space}?tab=lectures`],
+        ['clipboard', 'الاختبار', `${space}?tab=quiz`],
+        ['star', 'نموذج تقييم النشاط والمتحدثين', `${space}?tab=evaluation`],
+        ['clock', 'سجل حضوري', `${space}?tab=attendance`],
+        ['message', 'الأسئلة والنقاش', `${space}?tab=qa`],
       ]
     : [
-        ['📂', 'Activity topics & download content', `${space}?tab=content`],
-        ['🎥', 'Live sessions', `${space}?tab=lectures`],
-        ['📝', 'Assessment', `${space}?tab=quiz`],
-        ['⭐', 'Activity & speaker evaluation', `${space}?tab=evaluation`],
-        ['🕒', 'My attendance', `${space}?tab=attendance`],
-        ['💬', 'Q&A & discussion', `${space}?tab=qa`],
+        ['folder', 'Activity topics & download content', `${space}?tab=content`],
+        ['video', 'Live sessions', `${space}?tab=lectures`],
+        ['clipboard', 'Assessment', `${space}?tab=quiz`],
+        ['star', 'Activity & speaker evaluation', `${space}?tab=evaluation`],
+        ['clock', 'My attendance', `${space}?tab=attendance`],
+        ['message', 'Q&A & discussion', `${space}?tab=qa`],
       ]
   const h = 'mb-1.5 text-[15px] font-bold text-navy'
   const p = 'text-[14px] leading-7 text-muted-2 whitespace-pre-line'
@@ -70,7 +74,7 @@ function CpdDetails({ raw, ar, courseId }: { raw: unknown; ar: boolean; courseId
               to={to}
               className="flex items-center gap-2 rounded-md border border-border bg-white px-3 py-2.5 text-[13px] font-semibold text-navy no-underline hover:border-navy"
             >
-              <span className="text-[18px]" aria-hidden>{icon}</span>
+              <Icon name={icon} size={18} className="text-accent" />
               <span>{label}</span>
             </Link>
           ))}
@@ -247,6 +251,8 @@ export function CourseDetailPage() {
   const { data: myRating } = useMyRating(id, profile?.role === 'student' ? profile.id : undefined)
   const { data: alreadyEnrolled } = useMyEnrollment(id, profile?.role === 'student' ? profile.id : undefined)
   const [enrollBusy, setEnrollBusy] = useState(false)
+  const { data: siteContent } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
+  const cardOn = cardPaymentsOn(siteContent)
   const [enrollError, setEnrollError] = useState('')
   const [promoCode, setPromoCode] = useState('')
   const [applied, setApplied] = useState<DiscountPreview | null>(null)
@@ -265,7 +271,7 @@ export function CourseDetailPage() {
   const metaDesc = course
     ? (lang === 'en' ? course.description_en || course.description : course.description).replace(/\s+/g, ' ').trim().slice(0, 155)
     : undefined
-  useDocumentMeta(`${metaTitle} | الرواد الاستشارية للتدريب والأبحاث`, metaDesc || undefined, { image: course?.image_url })
+  useDocumentMeta(titleWithBrand(metaTitle, lang), metaDesc || undefined, { image: course?.image_url })
   useJsonLd(
     course && {
       '@context': 'https://schema.org',
@@ -343,6 +349,15 @@ export function CourseDetailPage() {
     setEnrollError('')
     try {
       await recordConsent('payment_no_refund', { userId: profile.id, ref: `course:${course.id}` })
+      if (cardOn) {
+        try {
+          window.location.href = await startCardPayment({ kind: 'course', courseId: course.id, code: promoCode.trim() || undefined })
+        } catch (e) {
+          setEnrollError(cardPaymentError(e instanceof Error ? e.message : '', lang === 'ar'))
+          setEnrollBusy(false)
+        }
+        return
+      }
       const { data, error } = await supabase.functions.invoke('create-checkout-session', {
         body: { courseId: course.id, code: promoCode.trim() || undefined },
       })
@@ -533,7 +548,7 @@ export function CourseDetailPage() {
                   <button
                     onClick={() => void subscribe()}
                     disabled={enrollBusy || isFull || (course.price_cents > 0 && !payAck)}
-                    className="btn-sheen w-full rounded-xl bg-navy py-4 text-[15px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(11,31,58,0.6)] transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
+                    className="btn-sheen w-full rounded-md bg-navy py-4 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     {isFull
                       ? t('course.full')

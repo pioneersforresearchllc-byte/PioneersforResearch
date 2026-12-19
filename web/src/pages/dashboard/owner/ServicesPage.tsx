@@ -19,6 +19,7 @@ import {
 } from '@/lib/services'
 import { LoadingState } from '@/components/LoadingState'
 import { ServiceDetailsEditor } from './ServiceDetailsEditor'
+import { Icon } from '@/components/ui/Icon'
 
 const QUESTION_TYPES: QuestionType[] = ['short', 'long', 'number', 'select', 'date', 'file']
 
@@ -126,7 +127,7 @@ function QuestionsEditor({ value, onChange }: { value: ServiceQuestion[]; onChan
               <div className="ms-auto flex items-center gap-1">
                 <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded px-1.5 text-[13px] text-muted hover:text-navy disabled:opacity-30">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === value.length - 1} className="rounded px-1.5 text-[13px] text-muted hover:text-navy disabled:opacity-30">↓</button>
-                <button onClick={() => remove(i)} className="rounded px-1.5 text-[13px] text-faint hover:text-error">🗑</button>
+                <button onClick={() => remove(i)} className="rounded px-1.5 text-[13px] text-faint hover:text-error"><Icon name="trash" size={14} label="حذف" /></button>
               </div>
             </div>
             {q.type === 'select' && (
@@ -261,7 +262,7 @@ function ServiceHeader({ service, onSaved }: { service: Service; onSaved: () => 
           {imageUrl ? (
             <img src={imageUrl} alt="" className="h-16 w-28 shrink-0 rounded-lg border border-border object-cover" />
           ) : (
-            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg border border-dashed border-border-2 bg-bg-soft text-[22px]">🧩</div>
+            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg border border-dashed border-border-2 bg-bg-soft text-faint"><Icon name="layers" size={24} /></div>
           )}
           <div className="flex flex-col gap-1.5">
             <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && void onImage(e.target.files[0])} className="text-[12px]" />

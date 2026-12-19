@@ -95,7 +95,7 @@ const SOURCES: Record<string, Source> = {
     // A re-assignment to someone else is a new alert for them.
     ledger: (r) => `assigned:${r.assigned_teacher_id}`,
     build: (r) => ({
-      title: '🗂️ طلب جديد مُسند إليك',
+      title: 'طلب جديد مُسند إليك',
       body: `${r.subject || r.full_name || ''}`.trim() || 'افتح الطلب لمعرفة التفاصيل',
       path: '/teacher/assigned',
     }),
@@ -106,7 +106,7 @@ const SOURCES: Record<string, Source> = {
     build: (r) =>
       r.assigned_teacher_id
         ? {
-            title: '✅ المستشار أنهى العمل — أصدر الفاتورة النهائية',
+            title: 'المستشار أنهى العمل — أصدر الفاتورة النهائية',
             body: `${r.full_name || ''} — ${r.subject || ''}`.trim(),
             path: '/owner/service-requests',
           }
@@ -116,7 +116,7 @@ const SOURCES: Record<string, Source> = {
     table: 'contact_flags',
     freshCol: 'created_at',
     build: (r) => ({
-      title: r.masked ? '🚫 محاولة مشاركة وسيلة تواصل في المحادثة (تم حجبها)' : '⚠️ كلام عن التواصل خارج المنصة',
+      title: r.masked ? 'محاولة مشاركة وسيلة تواصل في المحادثة (تم حجبها)' : 'كلام عن التواصل خارج المنصة',
       body: `${r._sender_name || 'مستخدم'}: ${String(r.original || '').replace(/\s+/g, ' ').slice(0, 160)}`,
       path: r.source === 'service_messages' ? '/owner/service-requests' : '/owner/messages',
     }),
@@ -125,7 +125,7 @@ const SOURCES: Record<string, Source> = {
     table: 'service_requests',
     freshCol: 'created_at',
     build: (r) => ({
-      title: '🗂️ طلب خدمة جديد',
+      title: 'طلب خدمة جديد',
       body: `${r.full_name || 'عميل'} — ${r.subject || ''}`.trim(),
       path: '/owner/service-requests',
     }),
@@ -137,7 +137,7 @@ const SOURCES: Record<string, Source> = {
       const msg = String(r.message || '')
       const quote = msg.startsWith('طلب عرض سعر') || msg.startsWith('Quote request')
       return {
-        title: quote ? '💬 طلب عرض سعر جديد' : '✉️ رسالة تواصل جديدة',
+        title: quote ? 'طلب عرض سعر جديد' : 'رسالة تواصل جديدة',
         body: `${r.name || ''}: ${msg.replace(/\s+/g, ' ').slice(0, 140)}`,
         path: '/owner/contact',
       }
@@ -146,33 +146,33 @@ const SOURCES: Record<string, Source> = {
   consultation: {
     table: 'institution_consultations',
     freshCol: 'created_at',
-    build: (r) => ({ title: '📋 استشارة مؤسسة جديدة', body: String(r.title || ''), path: '/owner/institution-consultations' }),
+    build: (r) => ({ title: 'استشارة مؤسسة جديدة', body: String(r.title || ''), path: '/owner/institution-consultations' }),
   },
   application: {
     table: 'profiles',
     freshCol: 'created_at',
     build: (r) =>
       r.role === 'teacher'
-        ? { title: '🧑‍🏫 طلب انضمام مدرّب', body: String(r.name || ''), path: '/owner/applications' }
+        ? { title: 'طلب انضمام مدرّب', body: String(r.name || ''), path: '/owner/applications' }
         : r.role === 'institution'
-          ? { title: '🏛️ تسجيل مؤسسة جديدة', body: String(r.name || ''), path: '/owner/institutions' }
+          ? { title: 'تسجيل مؤسسة جديدة', body: String(r.name || ''), path: '/owner/institutions' }
           : null,
   },
   receipt: {
     table: 'student_invoices',
     freshCol: 'receipt_submitted_at',
-    build: (r) => ({ title: '🧾 إيصال دفع بانتظار التأكيد', body: String(r.title || ''), path: '/owner/billing' }),
+    build: (r) => ({ title: 'إيصال دفع بانتظار التأكيد', body: String(r.title || ''), path: '/owner/billing' }),
   },
   review: {
     table: 'testimonials',
     freshCol: 'created_at',
-    build: (r) => ({ title: '⭐ رأي عميل بانتظار الموافقة', body: `${r.name || ''}: ${String(r.body || '').slice(0, 120)}`, path: '/owner/reviews' }),
+    build: (r) => ({ title: 'رأي عميل بانتظار الموافقة', body: `${r.name || ''}: ${String(r.body || '').slice(0, 120)}`, path: '/owner/reviews' }),
   },
   site_error: {
     table: 'site_errors',
     freshCol: 'created_at',
     build: (r) => ({
-      title: '🚨 عميل واجه خطأ في الموقع',
+      title: 'عميل واجه خطأ في الموقع',
       body:
         `${SITE_ERROR_AREAS[String(r.area)] || String(r.area)}` +
         `${r.email ? ` — ${r.email}` : ''}` +

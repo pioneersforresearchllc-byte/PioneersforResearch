@@ -99,7 +99,7 @@ export function CompleteProfilePage() {
         <button
           type="submit"
           disabled={busy}
-          className="btn-sheen rounded-xl bg-navy py-3.25 text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(11,31,58,0.6)] transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-60"
+          className="btn-sheen rounded-md bg-navy py-3.25 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-60"
         >
           {busy ? '...' : t('completeProfile.submit')}
         </button>
@@ -111,7 +111,7 @@ export function CompleteProfilePage() {
         to="/teacher-apply"
         className="mt-4 block rounded-xl border border-gold/60 bg-gold/[0.07] px-4 py-3 text-center text-[13.5px] font-semibold text-navy no-underline hover:bg-gold/15"
       >
-        {lang === 'ar' ? '🧑‍🏫 أنا مدرّب — قدّم طلب انضمام بنفس حساب Google' : '🧑‍🏫 I’m a trainer — apply with this Google account'}
+        {lang === 'ar' ? 'أنا مدرّب — قدّم طلب انضمام بنفس حساب Google' : 'I’m a trainer — apply with this Google account'}
       </Link>    </AuthCard>
   )
 }

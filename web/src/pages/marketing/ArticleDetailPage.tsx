@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { canonicalUrl, SITE_URL, useDocumentMeta, useJsonLd } from '@/lib/useDocumentMeta'
+import { titleWithBrand } from '@/seo/meta'
 import { Markdown, stripMarkdown } from '@/components/Markdown'
 
 interface ArticleDetail {
@@ -124,7 +125,7 @@ export function ArticleDetailPage() {
   const metaDesc = article
     ? stripMarkdown(lang === 'en' ? article.content_en || article.content : article.content).slice(0, 155)
     : undefined
-  useDocumentMeta(`${metaTitle} | الرواد الاستشارية للتدريب والأبحاث`, metaDesc, {
+  useDocumentMeta(titleWithBrand(metaTitle, lang), metaDesc, {
     image: article?.image_url,
     type: 'article',
   })
@@ -185,7 +186,7 @@ export function ArticleDetailPage() {
 
   return (
     <div className="px-4 py-12 md:px-16 md:py-20">
-      <Link to="/#resources" className="mb-5 inline-block text-[13px] text-muted no-underline">
+      <Link to="/articles" className="mb-5 inline-block text-[13px] text-muted no-underline">
         {t('article.back')}
       </Link>
       <div className="mx-auto max-w-170 overflow-hidden rounded-[10px] border border-border bg-white">

@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { Price } from '@/components/Riyal'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import {
+  isPaidPhase,
   listMyServiceRequests,
   listRequestInvoices,
   markMyRequestsSeen,
   moneySummary,
   startServiceCheckout,
   type RequestStatus,
+  type ServiceRequestRow,
 } from '@/lib/services'
+import { getMyServiceChatUnread, getServicesActivity, SERVICE_CHAT_UNREAD_KEY, type ServiceActivity } from '@/lib/serviceWorkspace'
+import { ServiceWorkspace } from '@/components/ServiceWorkspace'
+import { ServiceChat } from '@/components/ServiceChat'
+import { UnreadBadge } from '@/components/UnreadBadge'
+import { buttonClasses } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { STAGE_STYLES, stageLabel } from '@/lib/requestStages'
 import { DeliverablesBox } from '@/components/DeliverablesBox'
 import { PAYMENTS_ENABLED } from '@/lib/config'
@@ -39,6 +47,15 @@ export function MyRequestsRedirect() {
   return <Navigate to={`${base}/requests`} replace />
 }
 
+/**
+ * "My Services" was folded into this page: old links (notifications, emails,
+ * bookmarks) land here, keeping any ?open=<request id>.
+ */
+export function StudentServicesRedirect() {
+  const { search } = useLocation()
+  return <Navigate to={`/student/requests${search}`} replace />
+}
+
 export function MyRequestsPage() {
   const { profile } = useAuth()
   const { t, lang } = useLanguage()
@@ -54,6 +71,10 @@ export function MyRequestsPage() {
   const [checkingId, setCheckingId] = useState<string | null>(null)
   const [codeMsg, setCodeMsg] = useState<Record<string, string>>({})
   const seenCleared = useRef(false)
+  // The request whose chat/workspace is unfolded; ?open=<id> picks it.
+  const [searchParams] = useSearchParams()
+  const [openId, setOpenId] = useState<string | null>(searchParams.get('open'))
+  const autoOpened = useRef(false)
 
   const { data: requests, isLoading } = useQuery({
     queryKey: ['my-service-requests', profile?.id],
@@ -66,6 +87,26 @@ export function MyRequestsPage() {
     enabled: ids.length > 0,
     queryFn: () => listRequestInvoices(ids),
   })
+  const { data: unread } = useQuery({
+    queryKey: SERVICE_CHAT_UNREAD_KEY,
+    enabled: !!profile,
+    queryFn: getMyServiceChatUnread,
+    refetchInterval: 60_000,
+  })
+  const { data: activity } = useQuery({
+    queryKey: ['my-service-activity', ids.join(',')],
+    enabled: ids.length > 0,
+    queryFn: () => getServicesActivity(ids),
+  })
+
+  // With a single live request there is nothing to choose: unfold it.
+  useEffect(() => {
+    if (!requests || autoOpened.current) return
+    autoOpened.current = true
+    if (openId) return
+    const live = requests.filter((r) => r.status !== 'cancelled')
+    if (live.length === 1) setOpenId(live[0].id)
+  }, [requests, openId])
 
   // Opening the list counts as seeing every development in it: remember which
   // rows were new (for the highlight), then clear the flags so the tab badge
@@ -126,7 +167,20 @@ export function MyRequestsPage() {
 
   return (
     <div>
-      <div className="mb-5 font-heading text-xl font-bold text-navy">{t('myRequests.title')}</div>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="mb-1 font-heading text-xl font-bold text-navy">{t('myRequests.title')}</div>
+          <p className="text-[13px] leading-6 text-muted">
+            {tx(
+              'تابع مراحل كل طلب ودفعاته، وتواصل مع مدرّبك، واحضر الحصص واستلم الملفات من مكان واحد.',
+              'Follow each request’s stages and payments, talk to your trainer, join sessions and get your files, all in one place.',
+            )}
+          </p>
+        </div>
+        <Link to="/services" className={buttonClasses(requests && requests.length > 0 ? 'outline' : 'primary', 'sm')}>
+          {tx('اطلب خدمة جديدة', 'Request a new service')}
+        </Link>
+      </div>
 
       {isLoading && <LoadingState />}
       {requests && requests.length === 0 && (
@@ -282,9 +336,90 @@ export function MyRequestsPage() {
             {(r.status === 'paid' || r.status === 'in_progress') && (
               <div className="text-[13px] text-muted">{t('myRequests.paidNote')}</div>
             )}
+
+            {r.status !== 'cancelled' && (
+              <RequestWorkArea
+                r={r}
+                open={openId === r.id}
+                onToggle={() => setOpenId(openId === r.id ? null : r.id)}
+                unread={unread?.byRequest[r.id] ?? 0}
+                activity={activity?.[r.id]}
+              />
+            )}
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+/**
+ * A request's chat and, once the deposit is paid, its full workspace
+ * (journey steps, sessions, tasks, files and chat), folded under the request
+ * so its whole journey lives on one page.
+ */
+function RequestWorkArea({
+  r,
+  open,
+  onToggle,
+  unread,
+  activity,
+}: {
+  r: ServiceRequestRow
+  open: boolean
+  onToggle: () => void
+  unread: number
+  activity: ServiceActivity | undefined
+}) {
+  const { t, lang } = useLanguage()
+  const tx = (a: string, e: string) => (lang === 'ar' ? a : e)
+  const paid = isPaidPhase(r.status)
+  return (
+    <div className="mt-4 border-t border-border-2 pt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={onToggle} aria-expanded={open} className={buttonClasses(open ? 'primary' : 'outline', 'sm')}>
+          <Icon name={paid ? 'folder' : 'message'} />
+          {paid ? tx('مساحة العمل والمحادثة', 'Workspace and chat') : tx('المحادثة', 'Chat')}
+        </button>
+        <UnreadBadge count={unread} />
+        {activity && activity.sessions > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-medium text-accent">
+            <Icon name="calendar" />
+            {activity.sessions} {t('workspace.sessions')}
+          </span>
+        )}
+        {activity && activity.tasks > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-navy/10 px-2 py-0.5 text-[11px] font-medium text-navy">
+            <Icon name="clipboard" />
+            {activity.tasks} {t('workspace.tasks')}
+          </span>
+        )}
+      </div>
+
+      {open && (
+        <div className="mt-3">
+          {paid ? (
+            <ServiceWorkspace requestId={r.id} manage={false} isStudent />
+          ) : (
+            <>
+              {/* Before payment the chat is with the admin, and with the
+                  assigned trainer too once one is set during negotiation. */}
+              <div className="mb-3 rounded-lg border border-border bg-bg-soft px-3.5 py-2.5 text-[12.5px] leading-6 text-navy">
+                {r.assigneeName
+                  ? tx(
+                      `طلبك في مرحلة الاتفاق. يمكنك التواصل هنا مع المدرّب (${r.assigneeName}) والإدارة بخصوص المتطلبات والتفاصيل والسعر، وتُفتح مساحة العمل كاملة بعد سداد الدفعة المقدمة.`,
+                      `Your request is in the agreement stage. You can talk here with your trainer (${r.assigneeName}) and the admin about requirements, details and price. The full workspace opens once the deposit is paid.`,
+                    )
+                  : tx(
+                      'طلبك قيد المراجعة. يمكنك التواصل مع الإدارة هنا بخصوص التفاصيل والسعر، وبعد الاتفاق يُسند إليك مدرّب وتُفتح مساحة العمل كاملة بعد سداد الدفعة المقدمة.',
+                      'Your request is under review. You can talk to the admin here about details and price. A trainer is then assigned, and the full workspace opens once the deposit is paid.',
+                    )}
+              </div>
+              <ServiceChat requestId={r.id} />
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -3,15 +3,16 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listMyConsultations } from '@/lib/institutions'
+import { Icon, IconTile, type IconName } from '@/components/ui/Icon'
 import type { translations } from '@/lib/translations'
 
 type Key = keyof typeof translations
 
-const CARDS: { to: string; titleKey: Key; descKey: Key; icon: string }[] = [
-  { to: '/institution/trainees', titleKey: 'tab.instTrainees', descKey: 'inst.traineesCardDesc', icon: '📊' },
-  { to: '/institution/consultations', titleKey: 'tab.instConsult', descKey: 'inst.consultCardDesc', icon: '📋' },
-  { to: '/institution/team', titleKey: 'tab.instTeam', descKey: 'inst.teamCardDesc', icon: '👥' },
-  { to: '/institution/account', titleKey: 'tab.myAccount', descKey: 'inst.accountCardDesc', icon: '⚙️' },
+const CARDS: { to: string; titleKey: Key; descKey: Key; icon: IconName }[] = [
+  { to: '/institution/trainees', titleKey: 'tab.instTrainees', descKey: 'inst.traineesCardDesc', icon: 'chart' },
+  { to: '/institution/consultations', titleKey: 'tab.instConsult', descKey: 'inst.consultCardDesc', icon: 'clipboard' },
+  { to: '/institution/team', titleKey: 'tab.instTeam', descKey: 'inst.teamCardDesc', icon: 'users' },
+  { to: '/institution/account', titleKey: 'tab.myAccount', descKey: 'inst.accountCardDesc', icon: 'settings' },
 ]
 
 export function InstitutionOverviewPage() {
@@ -40,7 +41,7 @@ export function InstitutionOverviewPage() {
           className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-gold bg-gold/10 px-5 py-4 no-underline"
         >
           <span className="text-[14.5px] font-semibold text-navy">
-            💳 {ar ? `لديكم ${awaitingPayment} استشارة جاهزة للدفع لبدء التنفيذ` : `${awaitingPayment} consultation(s) ready for payment to start`}
+            <Icon name="card" className="me-1.5 text-accent" />{ar ? `لديكم ${awaitingPayment} استشارة جاهزة للدفع لبدء التنفيذ` : `${awaitingPayment} consultation(s) ready for payment to start`}
           </span>
           <span className="shrink-0 rounded-lg bg-navy px-4 py-2 text-[13px] font-semibold text-white">{ar ? 'عرض' : 'View'}</span>
         </Link>
@@ -63,7 +64,7 @@ export function InstitutionOverviewPage() {
             to={c.to}
             className="group rounded-xl border border-border bg-white p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-navy"
           >
-            <div className="mb-2 text-[22px]">{c.icon}</div>
+            <div className="mb-3"><IconTile name={c.icon} /></div>
             <div className="mb-1.5 text-[15.5px] font-semibold text-navy">{t(c.titleKey)}</div>
             <div className="text-[13px] leading-6 text-muted">{t(c.descKey)}</div>
             <div className="mt-3 text-[13px] font-semibold text-gold group-hover:text-gold-hover">{ar ? '←' : '→'}</div>

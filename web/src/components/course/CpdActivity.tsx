@@ -87,7 +87,7 @@ export function CpdQuiz({ courseId, studentId }: { courseId: string; studentId: 
           >
             {result ? tx('نتيجتك: ', 'Your score: ') : tx('أفضل محاولة سابقة: ', 'Best previous attempt: ')}
             <span dir="ltr">{banner.score}%</span>{' · '}
-            {banner.passed ? tx('ناجح ✔', 'Passed ✔') : tx('لم تجتز نسبة النجاح', 'Below the pass mark')}
+            {banner.passed ? tx('ناجح ✓', 'Passed ✓') : tx('لم تجتز نسبة النجاح', 'Below the pass mark')}
             {result && (
               <span className="font-normal">
                 {' '}
@@ -99,7 +99,7 @@ export function CpdQuiz({ courseId, studentId }: { courseId: string; studentId: 
       </div>
 
       {!started && !result ? (
-        <button onClick={() => setStarted(true)} className="rounded-full bg-navy px-6 py-2.5 text-[14px] font-bold text-white">
+        <button onClick={() => setStarted(true)} className="rounded-md bg-navy px-6 py-2.5 text-[14px] font-bold text-white">
           {best ? tx('إعادة المحاولة', 'Retake the assessment') : tx('ابدأ الاختبار', 'Start the assessment')}
         </button>
       ) : (
@@ -142,7 +142,7 @@ export function CpdQuiz({ courseId, studentId }: { courseId: string; studentId: 
               <button
                 onClick={() => void submit()}
                 disabled={!allAnswered || busy}
-                className="rounded-full bg-gold px-6 py-2.5 text-[14px] font-bold text-navy disabled:opacity-50"
+                className="rounded-md bg-gold px-6 py-2.5 text-[14px] font-bold text-navy disabled:opacity-50"
               >
                 {busy ? tx('جارٍ التصحيح…', 'Grading…') : tx('إرسال الإجابات', 'Submit answers')}
               </button>
@@ -334,7 +334,7 @@ export function CpdEvaluation({
         <button
           onClick={() => void save()}
           disabled={!complete || busy}
-          className="rounded-full bg-gold px-6 py-2.5 text-[14px] font-bold text-navy disabled:opacity-50"
+          className="rounded-md bg-gold px-6 py-2.5 text-[14px] font-bold text-navy disabled:opacity-50"
         >
           {busy ? tx('جارٍ الحفظ…', 'Saving…') : saved ? tx('تحديث التقييم', 'Update evaluation') : tx('إرسال التقييم', 'Submit evaluation')}
         </button>
@@ -416,7 +416,7 @@ export function MyAttendance({ courseId, studentId }: { courseId: string; studen
                 {upcoming
                   ? tx('قادمة', 'Upcoming')
                   : r.present === true
-                    ? tx('حاضر ✔', 'Present ✔')
+                    ? tx('حاضر ✓', 'Present ✓')
                     : r.present === false
                       ? tx('غائب', 'Absent')
                       : tx('لم يُسجَّل بعد', 'Not recorded yet')}

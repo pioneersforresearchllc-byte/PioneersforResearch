@@ -22,14 +22,15 @@ import {
   type RequestStatus,
   type ServiceRequestRow,
 } from '@/lib/services'
-import { STAGE_ICONS, STAGE_ORDER, STAGE_STYLES, stageLabel, stageTab } from '@/lib/requestStages'
+import { STAGE_ORDER, STAGE_STYLES, stageLabel, stageTab } from '@/lib/requestStages'
 import { DeliverablesBox } from '@/components/DeliverablesBox'
 import { ServiceWorkspace } from '@/components/ServiceWorkspace'
-import { ACTIVE_STAGES, listExpertProfiles, listPayouts, markPayoutPaid, setPayout, type ExpertProfile, type RequestPayout } from '@/lib/experts'
+import { ACTIVE_STAGES, formatIban, getPayoutAccount, listExpertProfiles, listPayouts, markPayoutPaid, setPayout, type ExpertProfile, type RequestPayout } from '@/lib/experts'
 import { AI_BOT_USERNAME } from '@/lib/chat'
 import { listAgreementSigners } from '@/lib/consultantAgreement'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
+import { Icon } from '@/components/ui/Icon'
 
 const INVOICE_STATUS: Record<RequestInvoice['status'], [string, string, string]> = {
   unpaid: ['غير مدفوعة', 'Unpaid', 'bg-gold/15 text-accent'],
@@ -63,7 +64,7 @@ function clientOfferWhatsApp(
     `${(c / 100).toLocaleString(ar ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 })} ${ar ? 'ر.س' : 'SAR'}`
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pioneersresearch.com'
   const L: string[] = []
-  L.push(ar ? `مرحبًا ${r.full_name || ''} 👋` : `Hello ${r.full_name || ''} 👋`)
+  L.push(ar ? `مرحبًا ${r.full_name || ''}،` : `Hello ${r.full_name || ''},`)
   L.push('')
   L.push(
     ar
@@ -74,7 +75,7 @@ function clientOfferWhatsApp(
     const pct = r.deposit_percent ?? 50
     const deposit = Math.round((m.agreed * pct) / 100)
     L.push('')
-    L.push(ar ? `💰 عرض السعر: ${sar(m.agreed)}` : `💰 Quote: ${sar(m.agreed)}`)
+    L.push(ar ? `عرض السعر: ${sar(m.agreed)}` : `Quote: ${sar(m.agreed)}`)
     L.push(ar ? `• المقدّم (${pct}%): ${sar(deposit)}` : `• Deposit (${pct}%): ${sar(deposit)}`)
     if ((m.remaining ?? 0) > 0)
       L.push(ar ? `• المتبقّي: ${sar(m.remaining ?? 0)}` : `• Remaining: ${sar(m.remaining ?? 0)}`)
@@ -143,7 +144,7 @@ function MoneyPanel({
 
   return (
     <div className="mb-3 rounded-lg bg-bg-soft p-3">
-      <div className="mb-2 text-[13px] font-bold text-navy">💰 {tx('الاتفاق المالي', 'Deal & payments')}</div>
+      <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-navy"><Icon name="wallet" className="text-accent" />{tx('الاتفاق المالي', 'Deal & payments')}</div>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-[11.5px] font-semibold text-muted">
           {tx('السعر المتفق عليه (ر.س)', 'Agreed price (SAR)')}
@@ -206,7 +207,7 @@ function MoneyPanel({
                 onClick={() => void run('dep', () => createRequestInvoice(r.id, 'deposit', depositCents))}
                 className="rounded-md bg-navy px-3.5 py-1.75 text-[12.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
               >
-                {busy === 'dep' ? '...' : <>💳 {tx('أصدر فاتورة المقدم', 'Issue deposit invoice')} (<Price cents={depositCents} />)</>}
+                {busy === 'dep' ? '...' : <>{tx('أصدر فاتورة المقدم', 'Issue deposit invoice')} (<Price cents={depositCents} />)</>}
               </button>
             )}
             {m.hasDeposit && (m.toInvoice ?? 0) > 0 && (
@@ -216,7 +217,7 @@ function MoneyPanel({
                 onClick={() => void run('fin', () => createRequestInvoice(r.id, 'final', m.toInvoice ?? 0))}
                 className="rounded-md bg-navy px-3.5 py-1.75 text-[12.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
               >
-                {busy === 'fin' ? '...' : <>💰 {tx('أصدر الفاتورة النهائية', 'Issue final invoice')} (<Price cents={m.toInvoice ?? 0} />)</>}
+                {busy === 'fin' ? '...' : <>{tx('أصدر الفاتورة النهائية', 'Issue final invoice')} (<Price cents={m.toInvoice ?? 0} />)</>}
               </button>
             )}
           </div>
@@ -267,7 +268,7 @@ function NoteBox({ r, onSaved }: { r: ServiceRequestRow; onSaved: () => void }) 
   const dirty = note !== (r.owner_note ?? '')
   return (
     <div className="mb-3">
-      <label className="mb-1 block text-[11.5px] font-semibold text-muted">🗒 {tx('ملاحظات داخلية (لك فقط)', 'Internal notes (only you)')}</label>
+      <label className="mb-1 block text-[11.5px] font-semibold text-muted">{tx('ملاحظات داخلية (لك فقط)', 'Internal notes (only you)')}</label>
       <textarea
         value={note}
         onChange={(e) => {
@@ -316,6 +317,12 @@ function PayoutPanel({
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const stale = payout && payout.teacher_id !== r.assigned_teacher_id
+  // Where to transfer the money: the trainer's own payout account (0095).
+  const { data: account } = useQuery({
+    queryKey: ['payout-account', r.assigned_teacher_id],
+    enabled: !!r.assigned_teacher_id,
+    queryFn: () => getPayoutAccount(r.assigned_teacher_id!),
+  })
 
   const save = async () => {
     const cents = Math.round(Number(amount) * 100)
@@ -351,7 +358,7 @@ function PayoutPanel({
   return (
     <div className="mb-3 rounded-lg border border-gold/40 bg-gold/[0.06] p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12.5px] font-bold text-navy">💼 {tx('مستحقات المدرّب', 'Trainer payout')}</span>
+        <span className="text-[12.5px] font-bold text-navy">{tx('مستحقات المدرّب', 'Trainer payout')}</span>
         {payout?.paid_at ? (
           <span className="rounded-full bg-success-bg px-2.5 py-0.5 text-[11.5px] font-semibold text-success">
             ✓ {tx('تم الصرف', 'Paid')} · {new Date(payout.paid_at).toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US')}
@@ -360,6 +367,18 @@ function PayoutPanel({
           <span className="rounded-full bg-gold/20 px-2.5 py-0.5 text-[11.5px] font-semibold text-accent">{tx('لم تُصرف بعد', 'Not paid yet')}</span>
         ) : null}
       </div>
+      {!payout?.paid_at && (
+        <div className="mb-2 text-[12.5px] leading-6 text-navy">
+          {account ? (
+            <>
+              {tx('يُحوَّل إلى', 'Pay to')}: <span className="font-semibold">{account.account_holder}</span> · {account.bank_name} ·{' '}
+              <span dir="ltr" className="font-mono">{formatIban(account.iban)}</span>
+            </>
+          ) : (
+            <span className="text-accent">{tx('لم يُضف المدرّب حسابه البنكي بعد (من صفحة حسابه).', 'The trainer has not added a bank account yet (from their account page).')}</span>
+          )}
+        </div>
+      )}
       {payout?.paid_at ? (
         <div className="text-[13px] text-navy">
           <Price cents={payout.amount_cents} locale={lang === 'ar' ? 'ar-SA' : 'en-US'} />
@@ -503,7 +522,7 @@ export function OwnerServiceRequestsPage() {
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
         {tabBtn('all', tx('الكل', 'All'), (requests ?? []).length)}
-        {STAGE_ORDER.map((s) => tabBtn(s, `${STAGE_ICONS[s]} ${stageLabel(s, lang)}`, counts[s] ?? 0))}
+        {STAGE_ORDER.map((s) => tabBtn(s, stageLabel(s, lang), counts[s] ?? 0))}
       </div>
       <input
         value={q}
@@ -540,7 +559,7 @@ export function OwnerServiceRequestsPage() {
                   <div className="text-[12.5px] text-muted">
                     {r.serviceTitle}
                     {r.packageTitle ? ` · ${r.packageTitle}` : ''} · {new Date(r.created_at).toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-GB')}
-                    {r.assigneeName ? ` · 👤 ${r.assigneeName}` : ''}
+                    {r.assigneeName ? ` · ${tx('المدرّب', 'Trainer')}: ${r.assigneeName}` : ''}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -550,10 +569,10 @@ export function OwnerServiceRequestsPage() {
                     </span>
                   )}
                   {inv.some((i) => i.status === 'submitted') && (
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">🧾 {tx('إيصال جديد', 'New receipt')}</span>
+                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">{tx('إيصال جديد', 'New receipt')}</span>
                   )}
                   <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${STAGE_STYLES[r.status]}`}>
-                    {STAGE_ICONS[r.status]} {stageLabel(r.status, lang)}
+                    {stageLabel(r.status, lang)}
                   </span>
                   <span className="text-muted">{open ? '▴' : '▾'}</span>
                 </div>
@@ -574,7 +593,7 @@ export function OwnerServiceRequestsPage() {
                     )}
                     {r.email && (
                       <a href={`mailto:${r.email}`} className="rounded-md border border-border px-3 py-1.5 text-[12.5px] text-navy no-underline hover:border-navy">
-                        ✉ {r.email}
+                        <Icon name="mail" className="me-1" />{r.email}
                       </a>
                     )}
                     {r.phone && <span dir="ltr" className="text-[12.5px] text-muted">{r.phone}</span>}
@@ -652,9 +671,9 @@ export function OwnerServiceRequestsPage() {
                         <option value="">{t('adminRequests.unassigned')}</option>
                         {rankExperts(r.service_id).map(({ tt, match, active }) => (
                           <option key={tt.id} value={tt.id} disabled={unsigned(tt.id) && tt.id !== r.assigned_teacher_id}>
-                            {match ? '⭐ ' : ''}
+                            {match ? '★ ' : ''}
                             {tt.name} · {tx(`${active} نشط`, `${active} active`)}
-                            {unsigned(tt.id) ? tx(' · ⚠️ لم يوقّع الاتفاقية', ' · ⚠️ agreement not signed') : ''}
+                            {unsigned(tt.id) ? tx(' · لم يوقّع الاتفاقية', ' · agreement not signed') : ''}
                           </option>
                         ))}
                       </select>
@@ -668,7 +687,7 @@ export function OwnerServiceRequestsPage() {
                       >
                         {STAGE_ORDER.map((s) => (
                           <option key={s} value={s}>
-                            {STAGE_ICONS[s]} {stageLabel(s, lang)}
+                            {stageLabel(s, lang)}
                           </option>
                         ))}
                       </select>
@@ -690,7 +709,7 @@ export function OwnerServiceRequestsPage() {
                   {/* The same workspace the student and expert see: you can follow
                       the conversation, sessions and tasks, and step in. */}
                   <div className="mt-4 border-t border-border-2 pt-4">
-                    <div className="mb-1 text-[13.5px] font-bold text-navy">💬 {tx('المحادثة ومساحة العمل', 'Conversation & workspace')}</div>
+                    <div className="mb-1 flex items-center gap-1.5 text-[13.5px] font-bold text-navy"><Icon name="message" className="text-accent" />{tx('المحادثة ومساحة العمل', 'Conversation & workspace')}</div>
                     <div className="mb-3 text-[12px] text-muted">
                       {r.assigned_teacher_id
                         ? tx('ما تكتبه هنا يصل للعميل وللمدرّب المسند.', 'What you write here reaches the client and the assigned trainer.')

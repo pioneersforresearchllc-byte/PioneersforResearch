@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { demoLinks } from '@/lib/cpdDemo'
 
 /** /cpd/guide — a role-based user guide (coordinator / trainer / learner) that
@@ -20,20 +21,14 @@ export function CpdGuidePage() {
     const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
     return () => window.clearTimeout(t)
   }, [hash])
-  useDocumentMeta(
-    tx('دليل المستخدم حسب الدور | الرواد الاستشارية للتدريب والأبحاث', 'Role user guide | Pioneers Consulting for Training and Research'),
-    tx(
-      'دليل استخدام المنصة للمنسق والمدرّب والمتدرّب خطوة بخطوة، مع روابط مباشرة لكل خاصية على النشاط التجريبي.',
-      'Step-by-step platform guide for the coordinator, trainer and learner, with direct links to every feature on the demo activity.',
-    ),
-  )
+  useStaticPageMeta('/cpd/guide')
 
   // role → ordered steps; each step has a label and a direct link into the platform.
   type Step = { t: string; to: string; note?: string }
-  const roles: { key: string; icon: string; title: string; who: string; steps: Step[] }[] = [
+  const roles: { key: string; icon: IconName; title: string; who: string; steps: Step[] }[] = [
     {
       key: 'coordinator',
-      icon: '🗂️',
+      icon: 'clipboard',
       title: tx('المنسّق / الإدارة', 'Coordinator / Admin'),
       who: tx('يخطّط الأنشطة ويعتمد المحتوى والحضور ويتابع المؤشرات.', 'Plans activities, approves content and attendance, and tracks indicators.'),
       steps: [
@@ -46,7 +41,7 @@ export function CpdGuidePage() {
     },
     {
       key: 'trainer',
-      icon: '🎓',
+      icon: 'trainer',
       title: tx('المدرّب / المحاضر', 'Trainer / Lecturer'),
       who: tx('يقدّم المحتوى ويدير الجلسات المباشرة ويعتمد الحضور.', 'Delivers content, runs live sessions and marks attendance.'),
       steps: [
@@ -59,7 +54,7 @@ export function CpdGuidePage() {
     },
     {
       key: 'learner',
-      icon: '🧑‍⚕️',
+      icon: 'user',
       title: tx('المتدرّب / المتعلّم', 'Learner / Trainee'),
       who: tx('يلتحق بالنشاط ويدرس المحتوى ويحضر ويختبر ويقيّم ويحصل على الشهادة.', 'Enrols, studies the content, attends, takes the assessment, evaluates and earns the certificate.'),
       steps: [
@@ -105,7 +100,7 @@ export function CpdGuidePage() {
           {roles.map((r) => (
             <section key={r.key} id={r.key} className="scroll-mt-24 flex flex-col rounded-2xl border border-border bg-white p-5 shadow-[0_12px_30px_-24px_rgba(11,31,58,0.5)]">
               <div className="mb-1 flex items-center gap-2.5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-[22px]" aria-hidden>{r.icon}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name={r.icon} size={22} /></span>
                 <h2 className="font-heading text-[18px] font-bold text-navy">{r.title}</h2>
               </div>
               <p className="mb-4 text-[13px] leading-6 text-muted">{r.who}</p>
@@ -137,7 +132,7 @@ export function CpdGuidePage() {
               'CPD hours are credited after the requirements are met: content completion and session attendance, passing the assessment at the stated mark, and completing the evaluation. Hours and the accreditation number appear only after the Commission has accredited the activity.',
             )}
           </p>
-          <Link to="/cpd" className="shrink-0 rounded-full bg-gold px-5 py-2.5 text-[13.5px] font-bold text-navy no-underline">
+          <Link to="/cpd" className="shrink-0 rounded-md bg-gold px-5 py-2.5 text-[13.5px] font-bold text-navy no-underline">
             {tx('صفحة التعليم المستمر', 'The CPD page')}
           </Link>
         </div>

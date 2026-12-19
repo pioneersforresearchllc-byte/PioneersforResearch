@@ -125,8 +125,10 @@
     transform: translateY(-12px);
   }
 }
+/* Background shapes and badges no longer bob up and down: a calm, static
+   layout reads as more official. (The keyframes stay for any later use.) */
 .animate-float {
-  animation: floaty 7s ease-in-out infinite;
+  animation: none;
 }
 
 @keyframes gradientPan {
@@ -142,7 +144,6 @@
 }
 .animate-gradient {
   background-size: 220% 220%;
-  animation: gradientPan 14s ease infinite;
 }
 
 /* Depth utility: soft layered shadow for a modern "lifted" surface. */
@@ -183,24 +184,27 @@
   color: var(--color-navy);
 }
 
-/* Magnetic elements translate toward the cursor via CSS vars set in JS. */
+/* Magnetic elements used to drift toward the cursor; now they stay put —
+   moving buttons read as playful rather than professional. */
 .magnetic {
-  transform: translate(var(--mx, 0), var(--my, 0));
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  transform: none;
 }
 
-/* Sheen sweep across primary buttons on hover. */
-.btn-sheen { position: relative; overflow: hidden; }
-.btn-sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+/* Primary call-to-action buttons (marked .btn-sheen across the site).
+   Kept deliberately formal: a modest 6px corner, a flat fill with no glow,
+   no light sweep and no press-scale. Unlayered, so it wins over the
+   rounded-xl / shadow utilities still written on some of those buttons. */
+.btn-sheen,
+.btn-sheen:hover,
+.btn-sheen:active {
+  position: relative;
+  border-radius: 6px;
+  box-shadow: none;
+  /* Tailwind v4 drives scale-* / translate-* through these properties. */
+  transform: none;
+  scale: none;
+  translate: none;
 }
-.btn-sheen:hover::after { transform: translateX(120%); }
 
 /* Skeleton shimmer for loading placeholders. */
 @keyframes shimmer { 100% { background-position: 200% 0; } }
@@ -248,7 +252,6 @@
   .skeleton { animation: none !important; }
   .page-in { animation: none !important; }
   .magnetic { transform: none !important; }
-  .btn-sheen::after { display: none; }
 }
 
 /* Print: show only the marked statement area, cleanly, for official copies. */

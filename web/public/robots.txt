@@ -1,4 +1,46 @@
+# robots.txt — pioneersresearch.com
+#
+# Search engines AND AI assistants are welcome: the goal is for Google, Bing,
+# ChatGPT, Claude, Perplexity, Gemini, Copilot and others to read, cite and
+# recommend this site. Private dashboards carry a noindex header instead of a
+# Disallow (see _headers), so engines can still see the noindex and drop them.
+#
+# NOTE: if Cloudflare's "Manage robots.txt" / "Block AI bots" (AI Crawl
+# Control) is on, Cloudflare prepends its own rules to this file and returns
+# 403 to AI crawlers at the edge. Turn those off in the Cloudflare dashboard,
+# or these lines have no effect for AI bots.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /auth/
+Disallow: /call/
+Disallow: /group-call/
+
+# AI search and answer engines (explicit, so a merged rule set still allows them)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: DuckAssistBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: MistralAI-User
+User-agent: cohere-ai
+User-agent: YouBot
+User-agent: CCBot
+Allow: /
+Disallow: /auth/
+Disallow: /call/
+Disallow: /group-call/
 
 Sitemap: https://pioneersresearch.com/sitemap.xml

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { signServiceAttachment } from '@/lib/serviceWorkspace'
+import { Icon } from '@/components/ui/Icon'
 
 /** Resolves a private storage path to a short-lived signed URL and renders it
  * as an inline image (for images) or a download chip (everything else). */
@@ -42,7 +43,7 @@ export function ServiceAttachmentView({
       rel="noreferrer"
       className={`inline-flex max-w-full items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-[12.5px] font-semibold text-navy no-underline hover:border-navy ${url ? '' : 'pointer-events-none opacity-60'}`}
     >
-      <span aria-hidden>📎</span>
+      <Icon name="paperclip" />
       <span className="truncate">{label}</span>
     </a>
   )

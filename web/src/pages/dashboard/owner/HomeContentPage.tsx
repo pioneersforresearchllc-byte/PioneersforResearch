@@ -8,6 +8,8 @@ import {
   normalizeWhatsapp,
   pricingGateOn,
   PRICING_GATE_KEY,
+  cardPaymentsOn,
+  CARD_PAYMENTS_KEY,
   resolveSocialLink,
   resolveWhatsapp,
   saveSiteContent,
@@ -709,9 +711,49 @@ export function OwnerHomeContentPage() {
         <PricingGateEditor key={content ? 'pg-loaded' : 'pg-loading'} content={content} onSaved={refresh} />
         <AnnouncementEditor key={content ? 'loaded' : 'loading'} content={content} onSaved={refresh} />
         <BankDetailsEditor key={content ? 'bank-loaded' : 'bank-loading'} content={content} onSaved={refresh} />
+        <CardPaymentsEditor key={content ? 'card-loaded' : 'card-loading'} content={content} onSaved={refresh} />
         <VisionMissionEditor key={content ? 'vm-loaded' : 'vm-loading'} content={content} onSaved={refresh} />
         <CpdTeamEditor key={content ? 'cpd-loaded' : 'cpd-loading'} content={content} onSaved={refresh} />
         <TeamEditor />
+      </div>
+    </div>
+  )
+}
+
+function CardPaymentsEditor({ content, onSaved }: { content: ContentMap | undefined; onSaved: () => void }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const [on, setOn] = useState(cardPaymentsOn(content))
+  const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const save = async (next: boolean) => {
+    setOn(next)
+    setBusy(true)
+    setSaved(false)
+    try {
+      await saveSiteContent(CARD_PAYMENTS_KEY, next ? '1' : '', next ? '1' : '')
+      setSaved(true)
+      onSaved()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-1 text-[14px] font-bold text-navy">{ar ? 'الدفع الإلكتروني (بيلينك)' : 'Online payments (Paylink)'}</div>
+      <div className="mb-2.5 text-[12.5px] leading-6 text-muted">
+        {ar
+          ? 'يُظهر زر «ادفع بالبطاقة» (مدى، فيزا، ماستركارد، Apple Pay) في الدورات والفواتير واستشارات المؤسسات، مع بقاء التحويل البنكي. لا تفعّله إلا بعد إضافة مفاتيح بيلينك في Supabase.'
+          : 'Shows a "Pay by card" button (mada, Visa, Mastercard, Apple Pay) on courses, invoices and institution consultations; bank transfer stays available. Turn it on only after the Paylink keys are set in Supabase.'}
+      </div>
+      <div className="flex items-center justify-between rounded-lg border border-border-2 bg-bg-soft p-3.5">
+        <label className="flex items-center gap-2 text-[13px] font-semibold text-navy">
+          <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void save(e.target.checked)} />
+          {ar ? 'تفعيل الدفع بالبطاقة' : 'Enable card payments'}
+        </label>
+        {saved && <span className="text-[12px] text-success">{ar ? 'تم الحفظ' : 'Saved'}</span>}
       </div>
     </div>
   )

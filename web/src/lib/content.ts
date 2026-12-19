@@ -129,6 +129,15 @@ export function pricingGateOn(content: ContentMap | undefined): boolean {
   return (content?.[PRICING_GATE_KEY]?.en ?? '') === '1'
 }
 
+// ── Card payments (Paylink) ────────────────────────────────────────────────
+// Owner-toggled. Off until the Paylink live keys are set in Supabase, so no
+// card button shows before the gateway can take payments.
+export const CARD_PAYMENTS_KEY = 'payments.card'
+
+export function cardPaymentsOn(content: ContentMap | undefined): boolean {
+  return (content?.[CARD_PAYMENTS_KEY]?.en ?? '') === '1'
+}
+
 /**
  * Returns a resolver that prefers the owner's edited copy for a key and
  * falls back to the built-in translation. Use it exactly like `t()` for the

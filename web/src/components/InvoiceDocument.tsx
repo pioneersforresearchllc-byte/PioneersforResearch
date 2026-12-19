@@ -1,6 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { IDENTITY, invoiceNumber } from '@/lib/identity'
 import { Price } from '@/components/Riyal'
+import { EMAIL } from '@/lib/legalDocs'
+import { fetchSiteContent, resolveWhatsapp } from '@/lib/content'
+import { formatPhone } from '@/lib/phone'
 
 /**
  * Official, print-ready invoice block — company identity + legal numbers,
@@ -14,6 +18,8 @@ export function InvoiceDocument({
   amountCents,
   createdAt,
   studentName,
+  clientEmail,
+  clientPhone,
 }: {
   id: string
   title: string
@@ -21,8 +27,14 @@ export function InvoiceDocument({
   amountCents: number
   createdAt: string
   studentName: string
+  clientEmail?: string | null
+  clientPhone?: string | null
 }) {
   const { t, lang } = useLanguage()
+  const ar = lang === 'ar'
+  // The company phone is the owner-editable WhatsApp number from site content.
+  const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
+  const companyPhone = resolveWhatsapp(content)
   const locale = lang === 'ar' ? 'ar-SA' : 'en-US'
   const dateLocale = lang === 'ar' ? 'ar-u-ca-gregory' : 'en-GB'
   const dateText = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(createdAt))
@@ -41,6 +53,15 @@ export function InvoiceDocument({
             <div className="text-[10.5px] text-white/70">
               {t('finance.misa')}: {IDENTITY.misa} · {t('finance.address')}: {IDENTITY.address}
             </div>
+            <div className="text-[10.5px] text-white/70">
+              <span dir="ltr">{EMAIL}</span>
+              {companyPhone && (
+                <>
+                  {' · '}
+                  <span dir="ltr">+{companyPhone}</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
         <div className="text-end">
@@ -56,6 +77,13 @@ export function InvoiceDocument({
       <div className="px-5 pt-3.5 text-[12.5px]">
         <span className="text-muted">{t('invoice.doc.billedTo')}: </span>
         <span className="font-semibold text-navy">{studentName || '—'}</span>
+        {(clientEmail || clientPhone) && (
+          <div className="mt-0.5 text-[11.5px] text-muted">
+            {clientEmail && <span dir="ltr">{clientEmail}</span>}
+            {clientEmail && clientPhone && ' · '}
+            {clientPhone && <span dir="ltr">{formatPhone(clientPhone)}</span>}
+          </div>
+        )}
       </div>
 
       {/* Line item */}
@@ -63,14 +91,18 @@ export function InvoiceDocument({
         <div className="overflow-hidden rounded-lg border border-border-2">
           <div className="flex items-center justify-between bg-bg-soft px-3.5 py-2 text-[11.5px] font-semibold text-muted">
             <span>{t('invoice.doc.item')}</span>
-            <span>{t('invoice.doc.amount')}</span>
+            <span className="flex gap-6">
+              <span>{ar ? 'الكمية' : 'Qty'}</span>
+              <span>{t('invoice.doc.amount')}</span>
+            </span>
           </div>
           <div className="flex items-start justify-between gap-3 px-3.5 py-3">
             <div className="min-w-0">
               <div className="text-[13.5px] font-semibold text-navy">{title}</div>
               {description && <div className="mt-0.5 text-[12px] text-muted">{description}</div>}
             </div>
-            <div className="shrink-0 text-[13.5px] font-semibold text-navy">
+            <div className="flex shrink-0 items-start gap-6 text-[13.5px] font-semibold text-navy">
+              <span className="text-muted">1</span>
               <Price cents={amountCents} locale={locale} />
             </div>
           </div>
@@ -85,6 +117,13 @@ export function InvoiceDocument({
             <Price cents={amountCents} locale={locale} />
           </div>
         </div>
+      </div>
+      {/* Refund policy and contact, required on every invoice by the payment gateway */}
+      <div className="border-t border-border-2 bg-bg-soft px-5 py-2.5 text-[11px] leading-5 text-muted">
+        {ar
+          ? 'تخضع هذه الفاتورة لسياسة الاسترجاع والإلغاء المنشورة في pioneersresearch.com/refund، وما دُفع بالبطاقة يُرد إلى البطاقة نفسها فقط. للاستفسار: '
+          : 'This invoice is subject to the Refund & Cancellation Policy at pioneersresearch.com/refund; card payments are refunded only to the same card. Enquiries: '}
+        <span dir="ltr">{EMAIL}</span>
       </div>
     </div>
   )

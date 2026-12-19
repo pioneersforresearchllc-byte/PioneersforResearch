@@ -115,3 +115,50 @@ export async function myChatContactIds(): Promise<string[] | null> {
   if (error) return null
   return ((data ?? []) as unknown[]).map((v) => (typeof v === 'string' ? v : (v as Record<string, string>).my_chat_contact_ids))
 }
+
+// ── Trainer payout account (migration 0095) ─────────────────────────────────
+export interface PayoutAccount {
+  user_id: string
+  account_holder: string
+  bank_name: string
+  iban: string
+  updated_at: string
+}
+
+/** IBAN without spaces, upper-case; null when it does not look like an IBAN. */
+export function normalizeIban(raw: string): string | null {
+  const v = raw.replace(/\s+/g, '').toUpperCase()
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/.test(v)) return null
+  // Saudi IBANs are always 24 characters: SA, 2 check digits, 2-digit bank code, 18 account characters.
+  if (v.startsWith('SA') && !/^SA[0-9]{4}[A-Z0-9]{18}$/.test(v)) return null
+  return v
+}
+
+/** Groups an IBAN in fours for reading: SA03 8000 0000 ... */
+export function formatIban(iban: string): string {
+  return iban.replace(/(.{4})/g, '$1 ').trim()
+}
+
+/**
+ * The trainer's own payout account. undefined = table not migrated yet (hide
+ * the card), null = not added yet.
+ */
+export async function getMyPayoutAccount(userId: string): Promise<PayoutAccount | null | undefined> {
+  const { data, error } = await supabase.from('trainer_payout_accounts').select('*').eq('user_id', userId).maybeSingle()
+  if (error) return undefined
+  return (data as PayoutAccount | null) ?? null
+}
+
+export async function saveMyPayoutAccount(userId: string, input: { account_holder: string; bank_name: string; iban: string }) {
+  const { error } = await supabase
+    .from('trainer_payout_accounts')
+    .upsert({ user_id: userId, ...input, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  if (error) throw error
+}
+
+/** Admin: one trainer's payout account (null when none or not migrated). */
+export async function getPayoutAccount(userId: string): Promise<PayoutAccount | null> {
+  const { data, error } = await supabase.from('trainer_payout_accounts').select('*').eq('user_id', userId).maybeSingle()
+  if (error) return null
+  return (data as PayoutAccount | null) ?? null
+}

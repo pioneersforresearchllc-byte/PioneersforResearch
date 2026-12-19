@@ -126,7 +126,6 @@ export function NationalDayCelebration() {
             <span className="text-[16px]">🇸🇦</span>
             <span className="text-[13px] font-bold sm:text-[13.5px]">{t('nationalDay.badge')}</span>
             <span className="hidden text-[12.5px] text-white/85 sm:inline">— {t('nationalDay.greeting')}</span>
-            <span className="text-[14px]">🎉</span>
             <button
               onClick={dismiss}
               aria-label="✕"

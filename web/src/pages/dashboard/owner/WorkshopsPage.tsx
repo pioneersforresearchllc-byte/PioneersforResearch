@@ -17,6 +17,7 @@ import {
   type PersonOption,
 } from '@/lib/groupSessions'
 import { InvitePicker } from '@/components/InvitePicker'
+import { Icon } from '@/components/ui/Icon'
 
 const field = 'w-full rounded-md border border-border px-3 py-2 text-[13.5px]'
 
@@ -118,7 +119,7 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[
             { v: false, title: ar ? 'عامة' : 'Public', hint: ar ? 'كل أصحاب الحسابات يرونها ويحجزون مقعدًا' : 'Every account sees it and can reserve a seat' },
-            { v: true, title: ar ? '🔒 خاصة' : '🔒 Private', hint: ar ? 'فقط من تختارهم يرونها ويدخلونها' : 'Only the people you pick see and join it' },
+            { v: true, title: ar ? 'خاصة' : 'Private', hint: ar ? 'فقط من تختارهم يرونها ويدخلونها' : 'Only the people you pick see and join it' },
           ].map((o) => (
             <button
               key={String(o.v)}
@@ -286,7 +287,7 @@ function WorkshopRow({ ws, onChanged }: { ws: GroupSession; onChanged: () => voi
           <div className="flex items-center gap-2 text-[14px] font-bold text-navy">
             {ws.title}
             {ws.is_private && (
-              <span className="rounded-full bg-navy/[0.08] px-2 py-0.5 text-[10.5px] font-bold text-navy">🔒 {lang === 'ar' ? 'خاصة' : 'Private'}</span>
+              <span className="rounded-full bg-navy/[0.08] px-2 py-0.5 text-[10.5px] font-bold text-navy"><Icon name="lock" size={11} className="me-1" />{lang === 'ar' ? 'خاصة' : 'Private'}</span>
             )}
           </div>
           <div className="text-[12px] text-muted" dir="ltr">

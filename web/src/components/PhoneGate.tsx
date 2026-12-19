@@ -70,7 +70,7 @@ export function PhoneGate() {
       <button
         onClick={() => void submit()}
         disabled={busy || !number.trim()}
-        className="mt-3 w-full rounded-xl bg-navy py-2.5 text-[14px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+        className="mt-3 w-full rounded-md bg-navy py-2.5 text-[14px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
       >
         {busy ? '...' : ar ? 'حفظ' : 'Save'}
       </button>
