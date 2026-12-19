@@ -55,7 +55,7 @@ jobs:
 
   ios:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
       - name: Check configuration
@@ -74,8 +74,9 @@ jobs:
           -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
       # No Mac or iPhone at hand: start the app on a simulator and keep pictures.
       - name: Take screenshots
-        timeout-minutes: 15
+        timeout-minutes: 32
         run: |
+          sudo mdutil -a -i off || true # Spotlight competes with the simulator
           # simctl can hang for ever on a fresh runner: give every call a limit
           # (macOS has no `timeout` command).
           limit() { local s=$1; shift; echo "+ $*"; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
@@ -86,12 +87,19 @@ jobs:
             limit 60 xcrun simctl erase "$id" || true
             limit 300 xcrun simctl bootstatus "$id" -b
           }
-          limit 120 xcrun simctl install "$id" build/ios/Build/Products/Debug-iphonesimulator/App.app
-          limit 90 xcrun simctl launch "$id" com.pioneersresearch.app
+          # The first boot leaves the machine overloaded for minutes: let it settle.
+          for _ in $(seq 1 24); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "load $load"
+            [ "$load" -lt 8 ] && break
+            sleep 15
+          done
+          limit 480 xcrun simctl install "$id" build/ios/Build/Products/Debug-iphonesimulator/App.app
+          limit 240 xcrun simctl launch "$id" com.pioneersresearch.app
           mkdir -p shots
-          sleep 5 && limit 60 xcrun simctl io "$id" screenshot shots/05s.png
-          sleep 20 && limit 60 xcrun simctl io "$id" screenshot shots/25s.png
+          sleep 5 && limit 180 xcrun simctl io "$id" screenshot shots/05s.png
+          sleep 20 && limit 180 xcrun simctl io "$id" screenshot shots/25s.png
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: pioneers-ios-screenshots
           path: web/shots
