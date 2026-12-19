@@ -94,43 +94,38 @@ export function MarketingCard({ userId }: { userId: string }) {
 }
 
 /**
- * Explicit no-refund / immediate-performance acknowledgement shown next to
- * every pay button. The caller records it (recordConsent 'payment_no_refund')
- * right before starting the payment.
+ * Explicit consent required before every payment: never pre-ticked, and the pay
+ * button stays disabled until it is ticked. It tells the payer, before the
+ * contract is made, that payments are non-refundable, when the statutory
+ * 7-day termination right ends, and that pressing the button creates an
+ * obligation to pay. The caller then records it with recordPaymentConsent.
  */
-export function PaymentAck({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+export function PaymentAck({ checked, onChange, action }: { checked: boolean; onChange: (v: boolean) => void; action: string }) {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
-  return (
-    <label className="flex items-start gap-2.5 text-[12.5px] leading-6 text-navy">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
-      <span>
-        {ar ? 'أوافق على البدء الفوري في تنفيذ الخدمة، وأعلم أن المبالغ المدفوعة غير قابلة للاسترداد إلا في الحالات الواردة في ' : 'I agree to the immediate start of the service and understand that payments are non-refundable except in the cases set out in the '}
-        <Link to="/refund" target="_blank" className="font-semibold text-navy underline underline-offset-2">
-          {ar ? 'سياسة الاسترجاع والإلغاء' : 'Refund & Cancellation Policy'}
-        </Link>
-        {ar ? '.' : '.'}
-      </span>
-    </label>
+  const a = (to: string, label: string) => (
+    <Link to={to} target="_blank" className="font-semibold text-navy underline underline-offset-2">
+      {label}
+    </Link>
   )
-}
-
-/**
- * Click-to-accept notice shown right above a payment button, in place of a
- * checkbox: pressing the button is the acceptance, and the page records it
- * with recordConsent('payment_no_refund') as evidence before paying.
- */
-export function PaymentTerms({ action }: { action?: string }) {
-  const { lang } = useLanguage()
-  const ar = lang === 'ar'
   return (
-    <p className="text-center text-[11.5px] leading-5 text-muted">
-      {ar ? `بالضغط على «${action ?? 'ادفع'}» فإنك توافق على البدء الفوري في تنفيذ الخدمة وعلى ` : `By pressing "${action ?? 'Pay'}" you agree to the immediate start of the service and to the `}
-      <Link to="/refund" target="_blank" className="font-semibold text-navy underline underline-offset-2">
-        {ar ? 'سياسة الاسترجاع والإلغاء' : 'Refund & Cancellation Policy'}
-      </Link>
-      {ar ? '، وأن المبالغ المدفوعة لا تُسترد إلا في الحالات الواردة فيها.' : ', and that payments are refundable only in the cases it sets out.'}
-    </p>
+    <div className="rounded-md border border-border-2 bg-white p-3.5 text-start">
+      <label className="flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-6 text-navy">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+        <span>
+          {ar ? 'أطلب بدء الخدمة فور تأكيد الدفع، وأوافق على ' : 'I ask for the service to start as soon as payment is confirmed, and I agree to the '}
+          {a('/terms', ar ? 'الشروط والأحكام' : 'Terms & Conditions')}
+          {ar ? ' و' : ' and the '}
+          {a('/refund', ar ? 'سياسة الإلغاء وعدم الاسترداد' : 'Cancellation & No-Refund Policy')}
+          {ar
+            ? '. وأعلم أن المبلغ لا يُسترد إلا فيما يوجبه النظام، وأن حق الفسخ خلال سبعة أيام ينتهي بمجرد استخدامي الخدمة أو انتفاعي بها.'
+            : '. I understand that the amount is non-refundable except where the law requires otherwise, and that the seven-day right to terminate ends as soon as I use or benefit from the service.'}
+        </span>
+      </label>
+      <p className="mt-2 ps-6.5 text-[11.5px] leading-5 text-muted">
+        {ar ? `بالضغط على «${action}» يُبرم العقد وينشأ التزام بالدفع.` : `Pressing "${action}" concludes the contract and creates an obligation to pay.`}
+      </p>
+    </div>
   )
 }
 

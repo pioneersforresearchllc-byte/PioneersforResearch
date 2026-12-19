@@ -102,10 +102,10 @@ export const PAGE_META: Record<string, Bilingual> = {
     `How ${EN} collects, uses and protects your personal data under Saudi Arabia’s Personal Data Protection Law (PDPL).`,
   ),
   '/refund': m(
-    `سياسة الاسترجاع والإلغاء | ${AR}`,
-    `سياسة الاسترجاع والإلغاء لخدمات ودورات ${AR}: متى يمكن الإلغاء، وكيف تُعالج طلبات الاسترجاع.`,
-    `Refund & Cancellation Policy | ${EN}`,
-    `Refund and cancellation policy for ${EN} services and courses: when you can cancel and how refund requests are handled.`,
+    `سياسة الإلغاء وعدم الاسترداد | ${AR}`,
+    `سياسة الإلغاء وعدم الاسترداد لخدمات ودورات ${AR}: المبالغ المدفوعة لا تُسترد إلا فيما يوجبه النظام، مع أحكام الإلغاء والشكاوى.`,
+    `Cancellation & No-Refund Policy | ${EN}`,
+    `Cancellation and no-refund policy for ${EN} services and courses: payments are non-refundable except where the law requires otherwise.`,
   ),
   '/disclosure-policy': m(
     `سياسة الإفصاح وتضارب المصالح والرعاية التجارية | ${AR}`,

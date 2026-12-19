@@ -1505,12 +1505,12 @@ export const translations = {
   'footer.verifyCert': { ar: 'التحقق من شهادة', en: 'Verify a certificate' },
   'footer.city': { ar: 'جدة، المملكة العربية السعودية', en: 'Jeddah, Saudi Arabia' },
   'footer.licensed': { ar: 'شركة مرخّصة من وزارة الاستثمار', en: 'Licensed by the Ministry of Investment' },
-  'footer.refund': { ar: 'سياسة الاسترجاع', en: 'Refund Policy' },
+  'footer.refund': { ar: 'سياسة الإلغاء وعدم الاسترداد', en: 'Cancellation & No-Refund Policy' },
   'footer.disclosure': { ar: 'سياسة الإفصاح وتضارب المصالح', en: 'Disclosure & COI Policy' },
   'footer.cpd': { ar: 'التعليم الطبي المستمر (CPD)', en: 'Continuing Education (CPD)' },
   'footer.legal': {
     ar: 'شركة بايونيرز هيلث ريسيرتش كونسالتينج (ذات مسؤولية محدودة) — الرقم الموحّد 7055175363 — ترخيص وزارة الاستثمار 24926274626 — الرقم الضريبي 3150160068 — جدة، المملكة العربية السعودية (العنوان الوطني JHJA8230) — support@pioneersresearch.com',
-    en: 'Pioneers Health Research Consulting (LLC) — Unified No. 7055175363 — MISA License 24926274626 — Tax No. 3150160068 — Jeddah, Saudi Arabia (National Address JHJA8230) — support@pioneersresearch.com',
+    en: 'Pioneers Health Research Consulting Company (LLC) — Unified No. 7055175363 — MISA License 24926274626 — Tax No. 3150160068 — Jeddah, Saudi Arabia (National Address JHJA8230) — support@pioneersresearch.com',
   },
   'tab.reviews': { ar: 'آراء العملاء والإحالات', en: 'Reviews & referrals' },
   'tab.profit': { ar: 'الأرباح والمصروفات', en: 'Profit & expenses' },
@@ -1573,7 +1573,7 @@ export const translations = {
   'whatsapp.label': { ar: 'تواصل معنا', en: 'Chat with us' },
   'whatsapp.aria': { ar: 'تواصل معنا عبر واتساب', en: 'Chat with us on WhatsApp' },
   'whatsapp.prefill': {
-    ar: 'مرحبًا، أود الاستفسار عن خدمات بايونيرز للأبحاث الصحية.',
+    ar: 'مرحبًا، أود الاستفسار عن خدمات الرواد الاستشارية للتدريب والأبحاث.',
     en: "Hello, I'd like to ask about Pioneers Consulting for Training and Research services.",
   },
 

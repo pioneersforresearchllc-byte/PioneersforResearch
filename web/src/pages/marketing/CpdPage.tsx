@@ -76,7 +76,7 @@ export function CpdPage() {
         ['/cpd/forms', 'نماذج التقييم والإفصاح والحضور المستخدمة في الأنشطة'],
         ['/privacy', 'سياسة الخصوصية وحماية البيانات'],
         ['/terms', 'الشروط والأحكام'],
-        ['/refund', 'سياسة الاسترجاع والإلغاء'],
+        ['/refund', 'سياسة الإلغاء وعدم الاسترداد'],
         ['/verify', 'التحقق من شهادة'],
       ]
     : [
@@ -84,7 +84,7 @@ export function CpdPage() {
         ['/cpd/forms', 'Evaluation, disclosure & attendance forms used in activities'],
         ['/privacy', 'Privacy & data protection policy'],
         ['/terms', 'Terms & conditions'],
-        ['/refund', 'Refund & cancellation policy'],
+        ['/refund', 'Cancellation & no-refund policy'],
         ['/verify', 'Verify a certificate'],
       ]
 

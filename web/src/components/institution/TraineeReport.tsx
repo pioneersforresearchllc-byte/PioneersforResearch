@@ -72,7 +72,7 @@ function printReport(rows: TraineeRow[], tx: Tx, ar: boolean, locale: string, co
     .join('')
   const legal = ar
     ? 'شركة بايونيرز هيلث ريسيرتش كونسالتينج (ذات مسؤولية محدودة) — الرقم الموحّد 7055175363 — ترخيص وزارة الاستثمار 24926274626 — جدة، المملكة العربية السعودية'
-    : 'Pioneers Health Research Consulting (LLC) — Unified No. 7055175363 — MISA License 24926274626 — Jeddah, Saudi Arabia'
+    : 'Pioneers Health Research Consulting Company (LLC) — Unified No. 7055175363 — MISA License 24926274626 — Jeddah, Saudi Arabia'
   w.document.write(`<!doctype html><html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <title>${esc(tx('تقرير متابعة المتدربين', 'Trainee progress report'))} — ${esc(courseTitle)}</title>
 <style>

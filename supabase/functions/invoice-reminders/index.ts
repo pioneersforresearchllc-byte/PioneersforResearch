@@ -76,7 +76,7 @@ function reminderHtml(inv: Invoice, name: string, bank: string, nth: number) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:16px;overflow:hidden">
 <tr><td style="background:#0b1f3a;padding:20px 22px;color:#fff">
-<div style="font-size:18px;font-weight:bold">Pioneers Health Research</div>
+<div style="font-size:18px;font-weight:bold">Pioneers Consulting for Training and Research</div>
 <div style="font-size:12px;color:#c9a24b;margin-top:4px">تذكير بسداد فاتورة${nth > 1 ? ` (${nth})` : ''}</div></td></tr>
 <tr><td style="padding:22px;color:#1f2d3d;font-size:14px;line-height:1.9">
 <p style="margin:0 0 10px">مرحبًا ${name ? name.replace(/</g, '&lt;') : ''}،</p>
@@ -148,7 +148,7 @@ async function remind(admin: Admin, inv: Invoice, bank: string, smtp: SMTPClient
       to,
       // ASCII-only subject: denomailer mis-folds long UTF-8 subjects, which pushes the
       // From header into the body and Gmail rejects the mail (550 5.7.1, RFC 5322).
-      subject: `Payment reminder - Invoice INV-${inv.id.slice(0, 8).toUpperCase()} - Pioneers Health Research`,
+      subject: `Payment reminder - Invoice INV-${inv.id.slice(0, 8).toUpperCase()} - Pioneers Consulting`,
       content: `تذكير بسداد الفاتورة "${inv.title}" بمبلغ ${sar(inv.amount_cents)}. عرض الفاتورة: ${SITE_URL}/student/invoices`,
       html: reminderHtml(inv, (student?.name as string) || '', bank, nth),
     }), 15000, 'email (SMTP ' + SMTP_HOST + ':' + SMTP_PORT + ')')

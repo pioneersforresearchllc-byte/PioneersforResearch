@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
  * (migrations 0073 + 0074) as evidence — who, which version, which exact text
  * (doc_hash), when and from which IP / browser (both set server-side).
  */
-export const TERMS_VERSION = '2026-12-16'
+export const TERMS_VERSION = '2026-12-19'
 
 let hashPromise: Promise<string> | null = null
 
@@ -66,7 +66,8 @@ export type ConsentKind =
 /**
  * Append a consent to the consent_events ledger (migration 0074). The server
  * fills the time, IP and — for signed-in users — email and name. Never throws:
- * a missing table (migration pending) must not block a payment or a request.
+ * a missing table (migration pending) must not block a request. Payments use
+ * recordPaymentConsent instead, which does block.
  */
 export async function recordConsent(
   kind: ConsentKind,
@@ -86,6 +87,31 @@ export async function recordConsent(
     if (error) console.warn('consent not recorded', error.message)
   } catch (e) {
     console.warn('consent not recorded', e)
+  }
+}
+
+/** What a payment consent refers to; paylink-checkout looks it up by this exact value. */
+export type PaymentRef = `${'course' | 'invoice' | 'consultation'}:${string}`
+
+/**
+ * Records the explicit no-refund / start-now consent ticked before a payment.
+ * Unlike recordConsent it throws ('consent_required') when the record is not
+ * saved, so no payment ever goes ahead without evidence. paylink-checkout also
+ * refuses to start a card payment when it cannot find this row.
+ */
+export async function recordPaymentConsent(userId: string | undefined, ref: PaymentRef): Promise<void> {
+  if (!userId) throw new Error('consent_required')
+  const { error } = await supabase.from('consent_events').insert({
+    user_id: userId,
+    kind: 'payment_no_refund',
+    ref,
+    terms_version: TERMS_VERSION,
+    doc_hash: await legalDocsHash(),
+    user_agent: userAgent(),
+  })
+  if (error) {
+    console.error('payment consent not recorded', error.message)
+    throw new Error('consent_required')
   }
 }
 

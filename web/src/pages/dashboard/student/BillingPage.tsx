@@ -7,12 +7,12 @@ import { cardPaymentError, startCardPayment } from '@/lib/payments'
 import { getMyPhone } from '@/lib/phone'
 import { listMyInvoices, submitReceipt, type StudentInvoice } from '@/lib/billing'
 import { InvoiceDocument } from '@/components/InvoiceDocument'
-import { PaymentTerms } from '@/components/Consent'
+import { PaymentAck } from '@/components/Consent'
 import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
 import { NotPayableHere } from '@/components/NotPayableHere'
 import { PAYMENTS_HERE } from '@/lib/platform'
 import { Price } from '@/components/Riyal'
-import { recordConsent } from '@/lib/legal'
+import { recordPaymentConsent } from '@/lib/legal'
 import { LoadingState } from '@/components/LoadingState'
 import { Icon } from '@/components/ui/Icon'
 import { invoiceNumber } from '@/lib/identity'
@@ -64,10 +64,11 @@ export function InvoiceCard({
   const [showInvoice, setShowInvoice] = useState(false)
   const [cardBusy, setCardBusy] = useState(false)
   const [cardError, setCardError] = useState('')
+  const [agreed, setAgreed] = useState(false)
 
   const submit = useMutation({
     mutationFn: async () => {
-      if (inv.status === 'unpaid') await recordConsent('payment_no_refund', { userId: inv.user_id, ref: `invoice:${inv.id}` })
+      if (inv.status === 'unpaid') await recordPaymentConsent(inv.user_id, `invoice:${inv.id}`)
       await submitReceipt(inv.id, file!)
     },
     onSuccess: () => {
@@ -81,7 +82,7 @@ export function InvoiceCard({
     setCardBusy(true)
     setCardError('')
     try {
-      await recordConsent('payment_no_refund', { ref: `invoice:${inv.id}` })
+      await recordPaymentConsent(inv.user_id, `invoice:${inv.id}`)
       window.location.href = await startCardPayment({ kind: 'invoice', invoiceId: inv.id })
     } catch (e) {
       setCardError(cardPaymentError(e instanceof Error ? e.message : '', ar))
@@ -190,7 +191,18 @@ export function InvoiceCard({
             </>
           )}
 
-          {/* Step 2: details of the chosen method */}
+          {/* Step 2: explicit consent, before any payment details */}
+          {inv.status === 'unpaid' && (
+            <div className="mb-4">
+              <PaymentAck
+                checked={agreed}
+                onChange={setAgreed}
+                action={method === 'mada' && choosing ? tx('ادفع', 'Pay') : tx('إرسال إيصال التحويل', 'Send the transfer receipt')}
+              />
+            </div>
+          )}
+
+          {/* Step 3: details of the chosen method */}
           {method === 'mada' && choosing ? (
             <div className="mb-4">
               <SecurePaymentNote ar={ar} />
@@ -218,22 +230,20 @@ export function InvoiceCard({
                   className="mt-1.5 block w-full text-[12px] font-normal text-muted file:me-2 file:rounded-md file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-white"
                 />
               </label>
-              {submit.isError && <div className="mt-1.5 text-[12px] text-error">{t('billing.uploadError')}</div>}
+              {submit.isError && (
+                <div className="mt-1.5 text-[12px] text-error">
+                  {submit.error.message === 'consent_required' ? cardPaymentError('consent_required', ar) : t('billing.uploadError')}
+                </div>
+              )}
             </div>
           )}
 
-          {/* Step 3: pay (pressing the button is the recorded acceptance) */}
-          {inv.status === 'unpaid' && (
-            <div className="mb-2.5">
-              <PaymentTerms action={method === 'mada' && choosing ? tx('ادفع', 'Pay') : tx('إرسال إيصال التحويل', 'Send the transfer receipt')} />
-            </div>
-          )}
-
+          {/* Step 4: pay */}
           {method === 'mada' && choosing ? (
             <>
               <button
                 onClick={() => void payByCard()}
-                disabled={cardBusy}
+                disabled={cardBusy || !agreed}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
               >
                 {cardBusy ? (
@@ -249,7 +259,7 @@ export function InvoiceCard({
             </>
           ) : (
             <button
-              disabled={!file || submit.isPending}
+              disabled={!file || submit.isPending || (inv.status === 'unpaid' && !agreed)}
               onClick={() => submit.mutate()}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
             >

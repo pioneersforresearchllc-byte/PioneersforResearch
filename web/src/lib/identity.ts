@@ -2,7 +2,7 @@
 // statement and on every issued invoice (on-site and in email).
 export const IDENTITY = {
   nameAr: 'شركة بايونيرز هيلث ريسيرتش كونسالتينج (ذ.م.م)',
-  nameEn: 'Pioneers Health Research Consulting LLC',
+  nameEn: 'Pioneers Health Research Consulting Company',
   unified: '7055175363',
   tax: '3150160068',
   misa: '24926274626',

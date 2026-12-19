@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { PaymentTerms } from '@/components/Consent'
-import { recordConsent } from '@/lib/legal'
+import { PaymentAck } from '@/components/Consent'
+import { recordPaymentConsent } from '@/lib/legal'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
@@ -257,6 +257,7 @@ export function CourseDetailPage() {
   const { data: siteContent } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const cardOn = cardPaymentsOn(siteContent)
   const [enrollError, setEnrollError] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const [promoCode, setPromoCode] = useState('')
   const [applied, setApplied] = useState<DiscountPreview | null>(null)
   const [checking, setChecking] = useState(false)
@@ -316,6 +317,8 @@ export function CourseDetailPage() {
   }
 
   const isFull = !!course && course.capacity != null && course.enrolledCount >= course.capacity
+  // Signed-out visitors are sent to sign in first, and are asked when they come back to pay.
+  const needsAck = !!course && !course.code_only && course.price_cents > 0 && !isFull && !!session && profile?.role === 'student'
 
   const subscribe = async () => {
     if (!session) {
@@ -323,6 +326,7 @@ export function CourseDetailPage() {
       return
     }
     if (profile?.role !== 'student' || !course) return
+    if (needsAck && !agreed) return
 
     if (course.price_cents === 0) {
       if (isFull) return
@@ -349,7 +353,7 @@ export function CourseDetailPage() {
     setEnrollBusy(true)
     setEnrollError('')
     try {
-      await recordConsent('payment_no_refund', { userId: profile.id, ref: `course:${course.id}` })
+      await recordPaymentConsent(profile.id, `course:${course.id}`)
       if (cardOn) {
         try {
           window.location.href = await startCardPayment({ kind: 'course', courseId: course.id, code: promoCode.trim() || undefined })
@@ -370,7 +374,8 @@ export function CourseDetailPage() {
       }
       window.location.href = result.url
     } catch (e) {
-      setEnrollError(e instanceof Error ? e.message : t('course.enrollError'))
+      const reason = e instanceof Error ? e.message : ''
+      setEnrollError(reason === 'consent_required' ? cardPaymentError(reason, lang === 'ar') : reason || t('course.enrollError'))
       setEnrollBusy(false)
     }
   }
@@ -542,15 +547,15 @@ export function CourseDetailPage() {
                     {codeMsg && <div className="mt-2 text-[13px] text-error">{codeMsg}</div>}
                   </div>
                 )}
-                {!course.code_only && course.price_cents > 0 && !isFull && (
+                {needsAck && (
                   <div className="mb-3">
-                    <PaymentTerms action={lang === 'ar' ? 'اشترك وادفع' : 'Subscribe and pay'} />
+                    <PaymentAck checked={agreed} onChange={setAgreed} action={lang === 'ar' ? 'اشترك وادفع' : 'Subscribe and pay'} />
                   </div>
                 )}
                 {!course.code_only && (
                   <button
                     onClick={() => void subscribe()}
-                    disabled={enrollBusy || isFull}
+                    disabled={enrollBusy || isFull || (needsAck && !agreed)}
                     className="btn-sheen w-full rounded-md bg-navy py-4 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     {isFull
