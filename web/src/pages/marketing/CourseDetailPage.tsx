@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext'
 import { enrollFree, redeemCourseCode } from '@/lib/courses'
 import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
 import { cardPaymentError, startCardPayment } from '@/lib/payments'
+import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
 import { validateDiscount, type DiscountPreview } from '@/lib/discounts'
 import { useLanguage } from '@/lib/i18n'
 import { money } from '@/components/Riyal'
@@ -562,6 +563,12 @@ export function CourseDetailPage() {
                               price: money(applied?.valid ? applied.discounted_cents ?? 0 : course.price_cents, 'ar-SA'),
                             })}
                   </button>
+                )}
+                {!course.code_only && cardOn && course.price_cents > 0 && !isFull && (
+                  <div className="mt-3 flex flex-col items-center gap-2">
+                    <PaymentMethodBadges className="justify-center" />
+                    <SecurePaymentNote ar={lang === 'ar'} />
+                  </div>
                 )}
               </>
             )}

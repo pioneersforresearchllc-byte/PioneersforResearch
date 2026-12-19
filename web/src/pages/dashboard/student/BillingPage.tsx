@@ -8,6 +8,8 @@ import { getMyPhone } from '@/lib/phone'
 import { listMyInvoices, submitReceipt, type StudentInvoice } from '@/lib/billing'
 import { InvoiceDocument } from '@/components/InvoiceDocument'
 import { PaymentAck } from '@/components/Consent'
+import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
+import { Price } from '@/components/Riyal'
 import { recordConsent } from '@/lib/legal'
 import { LoadingState } from '@/components/LoadingState'
 
@@ -64,6 +66,7 @@ function InvoiceCard({
   })
 
   const payable = inv.status === 'unpaid' || inv.status === 'submitted'
+  const ar = lang === 'ar'
   const [cardBusy, setCardBusy] = useState(false)
   const [cardError, setCardError] = useState('')
   const payByCard = async () => {
@@ -106,57 +109,96 @@ function InvoiceCard({
 
       {payable && (
         <div className="rounded-lg border border-border-2 bg-bg-soft p-3.5">
-          {inv.status === 'submitted' ? (
+          {inv.status === 'submitted' && (
             <div className="mb-3 rounded-md bg-[#dbeafe] px-3 py-2 text-[12.5px] font-semibold text-[#1e46a4]">
               {t('billing.submittedNote')}
             </div>
-          ) : (
+          )}
+
+          {inv.status === 'unpaid' && (
+            <div className="mb-3.5">
+              <PaymentAck checked={ack} onChange={setAck} />
+            </div>
+          )}
+
+          {/* Option 1: online card payment (instant, confirmed automatically) */}
+          {cardOn && inv.status === 'unpaid' && (
             <>
-              <div className="mb-1 text-[13px] font-bold text-navy">{t('billing.howToPay')}</div>
-              <div className="mb-3 whitespace-pre-wrap text-[12.5px] leading-relaxed text-navy" dir="auto">
-                {bankDetails || t('billing.noBankYet')}
+              <div className="rounded-lg border-2 border-navy/80 bg-white p-4">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[14px] font-bold text-navy">{ar ? 'الدفع الإلكتروني' : 'Pay online'}</div>
+                  <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                    {ar ? 'فوري وتأكيد تلقائي' : 'Instant, confirmed automatically'}
+                  </span>
+                </div>
+                <div className="mb-3 text-[12.5px] text-muted">
+                  {ar ? 'ادفع بمدى أو فيزا أو ماستركارد أو Apple Pay.' : 'Pay with mada, Visa, Mastercard or Apple Pay.'}
+                </div>
+                <PaymentMethodBadges className="mb-3.5" />
+                <button
+                  onClick={() => void payByCard()}
+                  disabled={!ack || cardBusy}
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-navy px-5 py-3 text-[14.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50 sm:w-auto sm:min-w-[260px]"
+                >
+                  {cardBusy ? (
+                    ar ? 'جارٍ فتح صفحة الدفع...' : 'Opening the payment page…'
+                  ) : (
+                    <>
+                      {ar ? 'ادفع الآن' : 'Pay now'}
+                      <span className="font-normal opacity-80">·</span>
+                      <Price cents={inv.amount_cents} locale={ar ? 'ar-SA' : 'en-US'} />
+                    </>
+                  )}
+                </button>
+                {!ack && <div className="mt-1.5 text-[11.5px] text-accent">{ar ? 'وافق على سياسة الاسترجاع أعلاه لتفعيل الدفع.' : 'Accept the refund policy above to continue.'}</div>}
+                {cardError && <div className="mt-2 rounded-md bg-error/5 px-3 py-2 text-[12.5px] text-error">{cardError}</div>}
+                <div className="mt-3">
+                  <SecurePaymentNote ar={ar} />
+                </div>
+              </div>
+
+              <div className="my-3.5 flex items-center gap-3 text-[12px] text-muted">
+                <span className="h-px flex-1 bg-border-2" />
+                {ar ? 'أو' : 'or'}
+                <span className="h-px flex-1 bg-border-2" />
               </div>
             </>
           )}
 
-          {inv.status === 'unpaid' && (
-            <div className="mb-3">
-              <PaymentAck checked={ack} onChange={setAck} />
+          {/* Option 2: bank transfer + receipt (reviewed by the admin) */}
+          <div className={cardOn && inv.status === 'unpaid' ? 'rounded-lg border border-border-2 bg-white p-4' : ''}>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[13.5px] font-bold text-navy">{cardOn ? (ar ? 'التحويل البنكي' : 'Bank transfer') : t('billing.howToPay')}</div>
+              {cardOn && (
+                <span className="rounded-full bg-bg-soft px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                  {ar ? 'يُؤكَّد بعد مراجعة الإيصال' : 'Confirmed after the receipt is reviewed'}
+                </span>
+              )}
             </div>
-          )}
-          {cardOn && inv.status === 'unpaid' && (
-            <div className="mb-3.5 border-b border-border-2 pb-3.5">
-              <button
-                onClick={() => void payByCard()}
-                disabled={!ack || cardBusy}
-                className="rounded-md bg-navy px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
-              >
-                {cardBusy ? (lang === 'ar' ? 'جارٍ التحويل لصفحة الدفع...' : 'Redirecting to payment…') : lang === 'ar' ? 'ادفع بالبطاقة' : 'Pay by card'}
-              </button>
-              <div className="mt-1.5 text-[11.5px] text-muted">
-                {lang === 'ar' ? 'مدى، فيزا، ماستركارد، Apple Pay، عبر بوابة بيلينك المرخّصة من البنك المركزي السعودي. أو ادفع بالتحويل البنكي أدناه.' : 'mada, Visa, Mastercard or Apple Pay through Paylink, licensed by the Saudi Central Bank. Or pay by bank transfer below.'}
+            {inv.status === 'unpaid' && (
+              <div className="mb-3 whitespace-pre-wrap text-[12.5px] leading-relaxed text-navy" dir="auto">
+                {bankDetails || t('billing.noBankYet')}
               </div>
-              {cardError && <div className="mt-1.5 text-[12.5px] text-error">{cardError}</div>}
+            )}
+            <div className="text-[12.5px] font-semibold text-navy">{t('billing.uploadReceipt')}</div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*,application/pdf"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                className="text-[12px] text-muted file:me-2 file:rounded-md file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-white"
+              />
+              <button
+                disabled={!file || !ack || submit.isPending}
+                onClick={() => submit.mutate()}
+                className="rounded-md border border-navy px-4 py-1.75 text-[12.5px] font-semibold text-navy hover:bg-navy hover:text-white disabled:opacity-50"
+              >
+                {inv.status === 'submitted' ? t('billing.resend') : t('billing.iPaid')}
+              </button>
             </div>
-          )}
-          <div className="text-[12.5px] font-semibold text-navy">{t('billing.uploadReceipt')}</div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*,application/pdf"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="text-[12px] text-muted file:me-2 file:rounded-md file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-white"
-            />
-            <button
-              disabled={!file || !ack || submit.isPending}
-              onClick={() => submit.mutate()}
-              className="rounded-md bg-success px-4 py-1.75 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-50"
-            >
-              {inv.status === 'submitted' ? t('billing.resend') : t('billing.iPaid')}
-            </button>
+            {submit.isError && <div className="mt-1.5 text-[12px] text-error">{t('billing.uploadError')}</div>}
           </div>
-          {submit.isError && <div className="mt-1.5 text-[12px] text-error">{t('billing.uploadError')}</div>}
         </div>
       )}
     </div>

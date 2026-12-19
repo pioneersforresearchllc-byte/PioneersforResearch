@@ -8,6 +8,7 @@ import { useLanguage } from '@/lib/i18n'
 import { useSearchParams } from 'react-router-dom'
 import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
 import { cardPaymentError, startCardPayment } from '@/lib/payments'
+import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
 import {
   createConsultation,
   getMyInstitution,
@@ -194,13 +195,23 @@ export function InstitutionConsultationsPage() {
                 </div>
                 {/* Card checkout only when online payments are switched on. */}
                 {PAYMENTS_ENABLED && (
-                  <button
-                    onClick={() => void pay(c.id)}
-                    disabled={payingId === c.id || !payAck[c.id]}
-                    className="rounded-md bg-navy px-5 py-2.25 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
-                  >
-                    {payingId === c.id ? t('instPay.redirecting') : t('instPay.payCard')}
-                  </button>
+                  <div className="rounded-lg border-2 border-navy/80 bg-white p-4">
+                    <div className="mb-1 text-[14px] font-bold text-navy">{tx('الدفع الإلكتروني', 'Pay online')}</div>
+                    <div className="mb-3 text-[12.5px] text-muted">
+                      {tx('ادفعوا بمدى أو فيزا أو ماستركارد أو Apple Pay، ويُؤكَّد الدفع فورًا وتبدأ الاستشارة.', 'Pay with mada, Visa, Mastercard or Apple Pay; payment is confirmed instantly and the consultation starts.')}
+                    </div>
+                    <PaymentMethodBadges className="mb-3.5" />
+                    <button
+                      onClick={() => void pay(c.id)}
+                      disabled={payingId === c.id || !payAck[c.id]}
+                      className="rounded-md bg-navy px-6 py-3 text-[14px] font-semibold text-white hover:bg-navy-hover disabled:opacity-60"
+                    >
+                      {payingId === c.id ? t('instPay.redirecting') : tx('ادفع الآن', 'Pay now')}
+                    </button>
+                    <div className="mt-3">
+                      <SecurePaymentNote ar={ar} />
+                    </div>
+                  </div>
                 )}
                 <div className={PAYMENTS_ENABLED ? 'mt-3 border-t border-gold/30 pt-3' : ''}>
                   <div className="mb-1 text-[12.5px] font-semibold text-navy">
