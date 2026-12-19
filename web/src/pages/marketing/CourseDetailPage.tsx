@@ -9,6 +9,8 @@ import { enrollFree, redeemCourseCode } from '@/lib/courses'
 import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
 import { cardPaymentError, startCardPayment } from '@/lib/payments'
 import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
+import { NotPayableHere } from '@/components/NotPayableHere'
+import { PAYMENTS_HERE } from '@/lib/platform'
 import { validateDiscount, type DiscountPreview } from '@/lib/discounts'
 import { useLanguage } from '@/lib/i18n'
 import { money } from '@/components/Riyal'
@@ -472,7 +474,7 @@ export function CourseDetailPage() {
               <span className="rounded-full bg-navy/10 px-3 py-1 text-[13px] font-semibold text-navy">
                 {t('course.codeOnlyBadge')}
               </span>
-            ) : (
+            ) : PAYMENTS_HERE || course.price_cents === 0 ? (
               <>
                 {course.original_price_cents && course.original_price_cents > course.price_cents && (
                   <span className="ml-2.5 text-sm text-faint line-through">
@@ -481,7 +483,7 @@ export function CourseDetailPage() {
                 )}
                 <span className="text-xl font-bold text-navy">{formatSar(course.price_cents, t)}</span>
               </>
-            )}
+            ) : null}
           </div>
         </div>
         <div className="mb-5.5 flex gap-1.5">
@@ -504,6 +506,8 @@ export function CourseDetailPage() {
               >
                 {t('course.alreadyEnrolled')}
               </Link>
+            ) : !PAYMENTS_HERE && (course.price_cents > 0 || course.code_only) ? (
+              <NotPayableHere what="course" />
             ) : (
               <>
                 {course.price_cents > 0 && !isFull && (
@@ -571,7 +575,7 @@ export function CourseDetailPage() {
               </>
             )}
 
-            {!alreadyEnrolled && !isFull && (
+            {PAYMENTS_HERE && !alreadyEnrolled && !isFull && (
               <div className={course.code_only ? '' : 'mt-3 border-t border-border pt-3'}>
                 {!course.code_only && !showAccessCode ? (
                   <button onClick={() => setShowAccessCode(true)} className="text-[13px] font-semibold text-navy hover:underline">

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { IS_APP } from '@/lib/platform'
 // TODO(phase 0 follow-up): once migrations are applied, regenerate with
 // `supabase gen types typescript --project-id <ref> --schema public` and
 // swap this for `createClient<Database>(...)`.
@@ -12,4 +13,11 @@ if (!url || !publishableKey) {
   )
 }
 
-export const supabase = createClient(url, publishableKey)
+// In the Android / iOS apps Google sign-in comes back through a custom URL
+// scheme, which another app could also claim: PKCE makes a stolen code useless.
+// AppShell exchanges the code itself, so the client must not look for one.
+export const supabase = createClient(
+  url,
+  publishableKey,
+  IS_APP ? { auth: { flowType: 'pkce', detectSessionInUrl: false } } : undefined,
+)

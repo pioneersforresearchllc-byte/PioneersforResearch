@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { AuthCard, FieldError, PasswordInput, inputClass } from '@/components/AuthCard'
 import { Button } from '@/components/ui/Button'
 import { GoogleButton } from '@/components/GoogleButton'
+import { googleSignInAvailable } from '@/lib/platform'
 import { useLanguage } from '@/lib/i18n'
 import { useAuth } from '@/context/AuthContext'
 import { PhoneField } from '@/components/PhoneField'
@@ -193,14 +194,18 @@ export function RegisterPage() {
       </button>
       <div className="mb-5 text-center text-[11.5px] text-muted">{t('register.trainerHint')}</div>
 
-      <div className="mb-4">
-        <GoogleButton />
-      </div>
-      <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />
-        {t('auth.or')}
-        <div className="h-px flex-1 bg-border" />
-      </div>
+      {googleSignInAvailable() && (
+        <>
+          <div className="mb-4">
+            <GoogleButton />
+          </div>
+          <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
+            <div className="h-px flex-1 bg-border" />
+            {t('auth.or')}
+            <div className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <input

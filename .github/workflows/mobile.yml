@@ -1,0 +1,89 @@
+# Builds the Android and iOS apps (see MOBILE.md). Test builds only: nothing is
+# signed for, or sent to, a store.
+name: Mobile apps
+
+on:
+  push:
+    branches: [feat/mobile-app]
+    paths: ['web/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Public values (they ship in every page of the website), kept as repository
+  # variables: Settings > Secrets and variables > Actions > Variables.
+  VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+  VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  android:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check configuration
+        run: test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build:app
+      - run: bash ./gradlew assembleDebug --no-daemon
+        working-directory: web/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pioneers-android-test
+          path: web/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check configuration
+        run: test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build:app
+      - name: Build for the simulator
+        run: >
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      # No Mac or iPhone at hand: start the app on a simulator and keep pictures.
+      - name: Take screenshots
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone 1"))][0].udid')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/ios/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$id" com.pioneersresearch.app
+          mkdir -p shots
+          sleep 5 && xcrun simctl io "$id" screenshot shots/05s.png
+          sleep 20 && xcrun simctl io "$id" screenshot shots/25s.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pioneers-ios-screenshots
+          path: web/shots
+          if-no-files-found: error

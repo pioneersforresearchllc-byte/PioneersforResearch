@@ -14,6 +14,7 @@ import {
 } from '@/lib/authHelpers'
 import { useAuth } from '@/context/AuthContext'
 import { GoogleButton } from '@/components/GoogleButton'
+import { googleSignInAvailable } from '@/lib/platform'
 import { AgreeTerms } from '@/components/AgreeTerms'
 import { recordTermsAcceptance } from '@/lib/legal'
 
@@ -274,7 +275,7 @@ export function TeacherApplyPage() {
             : `✓ Google account linked (${session?.user.email ?? ''}) — complete your application; no password needed.`}
         </div>
       ) : (
-        !session && (
+        !session && googleSignInAvailable() && (
           <>
             <div className="mb-4">
               <GoogleButton next="/teacher-apply" label={ar ? 'التقديم بحساب Google' : 'Apply with Google'} />

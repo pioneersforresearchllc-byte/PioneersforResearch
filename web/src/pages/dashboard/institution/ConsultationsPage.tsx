@@ -9,6 +9,8 @@ import { useSearchParams } from 'react-router-dom'
 import { cardPaymentsOn, fetchSiteContent } from '@/lib/content'
 import { cardPaymentError, startCardPayment } from '@/lib/payments'
 import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
+import { NotPayableHere } from '@/components/NotPayableHere'
+import { PAYMENTS_HERE } from '@/lib/platform'
 import {
   createConsultation,
   getMyInstitution,
@@ -180,7 +182,12 @@ export function InstitutionConsultationsPage() {
             </div>
             {c.consultation_type && <div className="mb-1 text-[12.5px] text-muted">{c.consultation_type}</div>}
             {c.description && <p className="whitespace-pre-wrap text-[13px] leading-6 text-muted-2">{c.description}</p>}
-            {c.status === 'awaiting_payment' && c.final_price_cents != null && (
+            {!PAYMENTS_HERE && c.status === 'awaiting_payment' && c.final_price_cents != null && (
+              <div className="mt-3">
+                <NotPayableHere what={c.receipt_submitted_at ? 'review' : 'invoice'} />
+              </div>
+            )}
+            {PAYMENTS_HERE && c.status === 'awaiting_payment' && c.final_price_cents != null && (
               <div className="mt-3 rounded-lg bg-gold/10 p-3.5">
                 <div className="mb-2.5 text-[14px] text-navy">
                   {t('instConsult.amountDue')}:{' '}

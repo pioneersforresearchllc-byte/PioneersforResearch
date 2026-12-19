@@ -6,6 +6,7 @@ import { resolveLoginEmail } from '@/lib/authHelpers'
 import { continueOwnerLogin } from '@/lib/ownerLogin'
 import { AuthCard, FieldError, PasswordInput, inputClass } from '@/components/AuthCard'
 import { GoogleButton } from '@/components/GoogleButton'
+import { googleSignInAvailable } from '@/lib/platform'
 import { Button } from '@/components/ui/Button'
 import { useLanguage } from '@/lib/i18n'
 
@@ -119,14 +120,18 @@ export function LoginPage() {
         </div>
       )}
 
-      <div className="mb-4">
-        <GoogleButton />
-      </div>
-      <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
-        <div className="h-px flex-1 bg-border" />
-        {t('auth.or')}
-        <div className="h-px flex-1 bg-border" />
-      </div>
+      {googleSignInAvailable() && (
+        <>
+          <div className="mb-4">
+            <GoogleButton />
+          </div>
+          <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
+            <div className="h-px flex-1 bg-border" />
+            {t('auth.or')}
+            <div className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
 
       <div className="mb-5 flex rounded-lg bg-[#f0f3f7] p-1">
         <button

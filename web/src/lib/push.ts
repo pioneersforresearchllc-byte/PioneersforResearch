@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { IS_APP } from '@/lib/platform'
 
 // The VAPID PUBLIC key is not a secret — it's handed to every browser as the
 // applicationServerKey. Hardcoded so the app works out of the box; override
@@ -22,6 +23,9 @@ export type PushEvent =
   | 'service_grade'
 
 export function pushSupported(): boolean {
+  // Web Push does not exist inside the Android / iOS apps; they need native
+  // notifications (Firebase / APNs), which are not wired up yet.
+  if (IS_APP) return false
   return (
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&

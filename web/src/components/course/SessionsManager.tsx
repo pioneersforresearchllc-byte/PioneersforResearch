@@ -7,6 +7,7 @@ import QRCode from 'qrcode'
 import { checkinPath } from '@/lib/cpdActivity'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
+import { publicOrigin } from '@/lib/platform'
 import { CourseSessions } from '@/components/CourseSessions'
 import { addSession, deleteSession, updateSession, type CourseSession } from '@/lib/courses'
 
@@ -117,7 +118,7 @@ export function SessionsManager({ courseId, sessions }: { courseId: string; sess
 function CheckinLinkDialog({ session, onClose }: { session: CourseSession; onClose: () => void }) {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
-  const url = `${window.location.origin}${checkinPath(session.id)}`
+  const url = `${publicOrigin()}${checkinPath(session.id)}`
   const [qr, setQr] = useState('')
   const [copied, setCopied] = useState(false)
 

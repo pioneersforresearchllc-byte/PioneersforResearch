@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { publicOrigin } from '@/lib/platform'
 
 const STORE_KEY = 'pioneers.ref'
 
@@ -35,7 +36,7 @@ export async function applyStoredReferral() {
 }
 
 export function referralLink(username: string) {
-  return `${window.location.origin}/register?ref=${encodeURIComponent(username)}`
+  return `${publicOrigin()}/register?ref=${encodeURIComponent(username)}`
 }
 
 export interface ReferralRow {

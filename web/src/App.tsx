@@ -7,6 +7,7 @@ import { CookieConsent } from '@/components/CookieConsent'
 import { FullPageLoader } from '@/components/LogoLoader'
 import { SeoSync } from '@/lib/useDocumentMeta'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { IS_APP } from '@/lib/platform'
 import { MarketingHome } from '@/pages/marketing/MarketingHome'
 
 // Code splitting: the homepage (where ads and search land) is the only page in
@@ -16,6 +17,10 @@ import { MarketingHome } from '@/pages/marketing/MarketingHome'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const page = <M,>(load: () => Promise<M>, name: keyof M) =>
   lazy(() => load().then((m) => ({ default: m[name] as ComponentType<any> })))
+
+// Android / iOS only. The mode is tested in place, not through IS_APP: only
+// then does the website build drop the import() and the files behind it.
+const AppShell = import.meta.env.MODE === 'app' ? page(() => import('@/app/AppShell'), 'AppShell') : null
 
 // Dashboards (shell + tabs)
 const StudentDashboard = page(() => import('@/routes/dashboards'), 'StudentDashboard')
@@ -130,6 +135,11 @@ export default function App() {
     <>
       <SeoSync />
       <ScrollToTop />
+      {AppShell && (
+        <Suspense fallback={null}>
+          <AppShell />
+        </Suspense>
+      )}
       <Suspense fallback={<FullPageLoader />}>
       <Routes>
         <Route element={<MarketingLayout />}>
@@ -256,7 +266,7 @@ export default function App() {
         <Route path="*" element={<Placeholder />} />
       </Routes>
       </Suspense>
-      <CookieConsent />
+      {!IS_APP && <CookieConsent />}
     </>
   )
 }

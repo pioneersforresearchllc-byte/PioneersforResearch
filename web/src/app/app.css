@@ -1,0 +1,55 @@
+/* Android / iOS build only (imported by AppShell). The page runs edge to edge,
+   so keep it clear of the status bar, notch and home indicator. Unlayered on
+   purpose: these win over Tailwind's utilities. */
+html.is-app {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color: transparent;
+}
+html.is-app body {
+  padding-top: var(--sat);
+  overscroll-behavior-y: none;
+}
+/* White strip behind the clock, above everything that scrolls under it. */
+html.is-app body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--sat);
+  background: #fff;
+  z-index: 1000;
+}
+html.is-app .min-h-screen {
+  min-height: calc(100vh - var(--sat));
+}
+html.is-app .glass.sticky.top-0 {
+  top: var(--sat);
+}
+html.is-app .sticky.top-\[65px\] {
+  top: calc(65px + var(--sat));
+}
+html.is-app .fixed.inset-0 {
+  top: var(--sat);
+}
+/* Full-screen views (video call, document viewers). */
+html.is-app .fixed.inset-0.flex-col {
+  padding-bottom: var(--sab);
+}
+html.is-app .fixed.bottom-0 {
+  padding-bottom: calc(1rem + var(--sab));
+}
+html.is-app .fixed.bottom-4 {
+  bottom: calc(1rem + var(--sab));
+}
+html.is-app .fixed.bottom-5 {
+  bottom: calc(1.25rem + var(--sab));
+}
+@media (max-width: 639px) {
+  html.is-app .fixed.top-16 {
+    top: calc(4rem + var(--sat));
+  }
+}
+/* iOS zooms the whole page when a field smaller than 16px gets focus. */
+html.is-app :is(input, select, textarea) {
+  font-size: max(16px, 1em);
+}

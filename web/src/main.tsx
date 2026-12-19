@@ -27,8 +27,12 @@ import App from './App.tsx'
 import { AuthProvider } from '@/context/AuthContext'
 import { LanguageProvider } from '@/lib/i18n'
 import { ProfileViewerProvider } from '@/components/ProfileViewer'
+import { IS_APP } from '@/lib/platform'
 
 const queryClient = new QueryClient()
+
+// Android / iOS build: switches on the safe-area rules in src/app/app.css.
+if (IS_APP) document.documentElement.classList.add('is-app')
 
 // Remember where this visitor came from (ad UTM / referrer) for lead attribution.
 captureLeadSource()
@@ -51,7 +55,8 @@ createRoot(document.getElementById('root')!).render(
 
 // Register the PWA service worker (installable app + offline + push). Only in
 // production builds — a service worker in `vite dev` interferes with HMR.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// The Android / iOS apps ship their files inside the package and need none.
+if (import.meta.env.PROD && !IS_APP && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // registration failing (e.g. unsupported context) just means no offline

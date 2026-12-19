@@ -27,6 +27,7 @@ import { AudienceSection } from '@/components/AudienceSection'
 import { buttonClasses } from '@/components/ui/Button'
 import { Magnetic } from '@/components/ui/motion'
 import { GatedPrice } from '@/components/GatedPrice'
+import { PAYMENTS_HERE } from '@/lib/platform'
 import { stripMarkdown } from '@/components/Markdown'
 import { Icon } from '@/components/ui/Icon'
 
@@ -219,7 +220,7 @@ export function OfferingSection({
                     <span className="rounded-full bg-navy/10 px-2.5 py-1 text-[12px] font-semibold text-navy">
                       {t('course.codeOnlyBadge')}
                     </span>
-                  ) : (
+                  ) : PAYMENTS_HERE || c.price_cents === 0 ? (
                     <>
                       {c.original_price_cents && c.original_price_cents > c.price_cents && (
                         <span className="ml-2 text-[13px] text-faint line-through">
@@ -228,11 +229,11 @@ export function OfferingSection({
                       )}
                       <span className="text-[15px] font-bold text-navy">{formatSar(c.price_cents, t)}</span>
                     </>
-                  )}
+                  ) : null}
                 </div>
               </div>
               <Link to={`/course/${c.id}`} className={buttonClasses('primary', 'md', 'mt-auto w-full')}>
-                {ctaLabel}
+                {PAYMENTS_HERE || c.price_cents === 0 ? ctaLabel : lang === 'ar' ? 'عرض التفاصيل' : 'View details'}
                 <span aria-hidden className="transition-transform duration-200 group-hover:-translate-x-1 rtl:group-hover:translate-x-1">←</span>
               </Link>
               </div>

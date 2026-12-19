@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useLanguage } from '@/lib/i18n'
+import { APP_URL_SCHEME } from '@/lib/platform'
 
 export const OAUTH_NEXT_KEY = 'pioneers.oauthNext'
 
@@ -22,6 +23,21 @@ export function GoogleButton({ next, label }: { next?: string; label?: string } 
       else sessionStorage.removeItem(OAUTH_NEXT_KEY)
     } catch {
       // storage blocked — falls back to the normal student flow
+    }
+    // Tested in place (not through IS_APP) so the website build drops the import.
+    if (import.meta.env.MODE === 'app') {
+      // Google refuses to run inside an embedded web view, so the apps open it
+      // in the system browser; AppShell picks up the return trip.
+      const { data } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${APP_URL_SCHEME}://auth/callback`, skipBrowserRedirect: true },
+      })
+      if (data.url) {
+        const { Browser } = await import('@capacitor/browser')
+        await Browser.open({ url: data.url })
+      }
+      setBusy(false)
+      return
     }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',

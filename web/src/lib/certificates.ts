@@ -1,11 +1,11 @@
 import QRCode from 'qrcode'
 import { supabase } from '@/lib/supabase'
 import { triggerPush } from '@/lib/push'
+import { publicOrigin } from '@/lib/platform'
 
 /** Public verification URL a certificate's QR code points to. */
 export function certificateVerifyUrl(issuanceId: string): string {
-  const base = typeof window !== 'undefined' ? window.location.origin : 'https://pioneersresearch.com'
-  return `${base}/verify/${issuanceId}`
+  return `${publicOrigin()}/verify/${issuanceId}`
 }
 
 export interface CertificateTemplate {

@@ -28,6 +28,7 @@ import { ServiceWorkspace } from '@/components/ServiceWorkspace'
 import { ACTIVE_STAGES, formatIban, getPayoutAccount, listExpertProfiles, listPayouts, markPayoutPaid, setPayout, type ExpertProfile, type RequestPayout } from '@/lib/experts'
 import { AI_BOT_USERNAME } from '@/lib/chat'
 import { listAgreementSigners } from '@/lib/consultantAgreement'
+import { publicOrigin } from '@/lib/platform'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { Icon } from '@/components/ui/Icon'
@@ -62,7 +63,7 @@ function clientOfferWhatsApp(
 ): string {
   const sar = (c: number) =>
     `${(c / 100).toLocaleString(ar ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 })} ${ar ? 'ر.س' : 'SAR'}`
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pioneersresearch.com'
+  const origin = publicOrigin()
   const L: string[] = []
   L.push(ar ? `مرحبًا ${r.full_name || ''}،` : `Hello ${r.full_name || ''},`)
   L.push('')

@@ -9,6 +9,8 @@ import { listMyInvoices, submitReceipt, type StudentInvoice } from '@/lib/billin
 import { InvoiceDocument } from '@/components/InvoiceDocument'
 import { PaymentTerms } from '@/components/Consent'
 import { PaymentMethodBadges, SecurePaymentNote } from '@/components/PaymentMethods'
+import { NotPayableHere } from '@/components/NotPayableHere'
+import { PAYMENTS_HERE } from '@/lib/platform'
 import { Price } from '@/components/Riyal'
 import { recordConsent } from '@/lib/legal'
 import { LoadingState } from '@/components/LoadingState'
@@ -145,7 +147,13 @@ export function InvoiceCard({
         <div className="border-t border-border-2 bg-bg-soft px-4 py-3 text-[13px] text-muted md:px-5">{t('billing.cancelledNote')}</div>
       )}
 
-      {payable && (
+      {payable && !PAYMENTS_HERE && (
+        <div className="border-t border-border-2 p-4 md:px-5">
+          <NotPayableHere what={inv.status === 'submitted' ? 'review' : 'invoice'} />
+        </div>
+      )}
+
+      {payable && PAYMENTS_HERE && (
         <div className="border-t border-border-2 bg-bg-soft px-4 py-4 md:px-5">
           {inv.status === 'submitted' && (
             <div className="mb-3.5 flex items-start gap-2 rounded-lg bg-[#dbeafe] px-3.5 py-2.5 text-[12.5px] font-semibold leading-6 text-[#1e46a4]">
@@ -315,7 +323,11 @@ export function StudentBillingPage() {
     <div>
       <div className="mb-1.5 font-heading text-xl font-bold text-navy">{t('billing.title')}</div>
       <div className="mb-5 text-[13.5px] text-muted">
-        {cardPaymentsOn(content)
+        {!PAYMENTS_HERE
+          ? lang === 'ar'
+            ? 'الفواتير التي أصدرتها الإدارة لك وحالة سدادها.'
+            : 'Invoices issued to you and their payment status.'
+          : cardPaymentsOn(content)
           ? lang === 'ar'
             ? 'الفواتير التي أصدرتها الإدارة لك. ادفع ببطاقة مدى فورًا، أو بالتحويل البنكي مع رفع الإيصال.'
             : 'Invoices issued to you. Pay instantly with a mada card, or by bank transfer with a receipt.'
