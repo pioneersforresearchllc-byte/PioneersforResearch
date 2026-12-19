@@ -68,7 +68,7 @@ interface InstitutionPayload {
 type Payload = StudentPayload | TeacherPayload | InstitutionPayload
 
 // Browser calls to Edge Functions are cross-origin (the site runs on
-// Vercel, the function on supabase.co), so without these headers the
+// Cloudflare Pages, the function on supabase.co), so without these headers the
 // browser blocks the response entirely — curl/server-to-server calls never
 // hit this since CORS is a browser-only enforcement.
 const CORS_HEADERS = {

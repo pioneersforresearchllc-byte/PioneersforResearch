@@ -26,8 +26,8 @@ export function GoogleButton({ next, label }: { next?: string; label?: string } 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       // Uses whatever origin the app is served from, so the same code works
-      // on the Vercel and the future Cloudflare domain — both just need to
-      // be in Supabase's redirect allowlist.
+      // on the Cloudflare Pages site and its preview domains — each just
+      // needs to be in Supabase's redirect allowlist.
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     })
     if (error) setBusy(false)

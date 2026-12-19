@@ -48,7 +48,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const TRUST_WINDOW_MS = 48 * 60 * 60 * 1000
 
 // Browser calls to Edge Functions are cross-origin (the site runs on
-// Vercel, the function on supabase.co), so without these headers the
+// Cloudflare Pages, the function on supabase.co), so without these headers the
 // browser blocks the response entirely — curl/server-to-server calls never
 // hit this since CORS is a browser-only enforcement.
 const CORS_HEADERS = {
