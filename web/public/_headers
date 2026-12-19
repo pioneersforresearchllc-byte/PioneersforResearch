@@ -9,6 +9,7 @@
   Permissions-Policy: geolocation=(), microphone=*, camera=*, display-capture=*, autoplay=*, payment=(self)
   Cross-Origin-Opener-Policy: same-origin
   X-XSS-Protection: 0
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
 
 # Caching. Vite fingerprints everything under /assets (file name changes when
 # content changes), so browsers may keep those for a year. Static images get a
