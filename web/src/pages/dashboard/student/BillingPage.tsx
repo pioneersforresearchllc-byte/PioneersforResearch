@@ -132,7 +132,7 @@ function InvoiceCard({
                   </span>
                 </div>
                 <div className="mb-3 text-[12.5px] text-muted">
-                  {ar ? 'ادفع بمدى أو فيزا أو ماستركارد أو Apple Pay.' : 'Pay with mada, Visa, Mastercard or Apple Pay.'}
+                  {ar ? 'ادفع ببطاقة مدى. الدفع بالبطاقات الائتمانية (فيزا وماستركارد) غير متاح، ويمكنك التحويل البنكي بدلًا منه.' : 'Pay with a mada card. Credit cards (Visa and Mastercard) are not accepted; you can pay by bank transfer instead.'}
                 </div>
                 <PaymentMethodBadges className="mb-3.5" />
                 <button

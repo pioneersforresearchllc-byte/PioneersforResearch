@@ -84,6 +84,11 @@ interface NewInvoice {
 }
 
 /** Creates a Paylink invoice; returns its transaction number and payment page. */
+const CARD_BRANDS = (Deno.env.get('PAYLINK_CARD_BRANDS') || 'mada')
+  .split(',')
+  .map((b) => b.trim())
+  .filter(Boolean)
+
 async function addInvoice(inv: NewInvoice): Promise<{ transactionNo: string; url: string }> {
   const body = await call('/api/addInvoice', {
     method: 'POST',
@@ -98,6 +103,9 @@ async function addInvoice(inv: NewInvoice): Promise<{ transactionNo: string; url
       currency: 'SAR',
       note: inv.note,
       products: [{ title: inv.title, price: inv.amountSar, qty: 1, isDigital: true }],
+      // Payment methods offered on Paylink's page. mada only by default (lowest
+      // fee); widen with the PAYLINK_CARD_BRANDS secret, e.g. "mada,visaMastercard".
+      supportedCardBrands: CARD_BRANDS,
     }),
   })
   if (!body.transactionNo || !body.url) throw new Error('paylink addInvoice returned no payment url')

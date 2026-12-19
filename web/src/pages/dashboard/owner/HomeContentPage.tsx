@@ -745,8 +745,8 @@ function CardPaymentsEditor({ content, onSaved }: { content: ContentMap | undefi
       <div className="mb-1 text-[14px] font-bold text-navy">{ar ? 'الدفع الإلكتروني (بيلينك)' : 'Online payments (Paylink)'}</div>
       <div className="mb-2.5 text-[12.5px] leading-6 text-muted">
         {ar
-          ? 'يُظهر زر «ادفع بالبطاقة» (مدى، فيزا، ماستركارد، Apple Pay) في الدورات والفواتير واستشارات المؤسسات، مع بقاء التحويل البنكي. لا تفعّله إلا بعد إضافة مفاتيح بيلينك في Supabase.'
-          : 'Shows a "Pay by card" button (mada, Visa, Mastercard, Apple Pay) on courses, invoices and institution consultations; bank transfer stays available. Turn it on only after the Paylink keys are set in Supabase.'}
+          ? 'يُظهر زر «ادفع الآن» بمدى فقط في الدورات والفواتير واستشارات المؤسسات، مع بقاء التحويل البنكي. لا تفعّله إلا بعد إضافة مفاتيح بيلينك في Supabase.'
+          : 'Shows a "Pay now" button (mada only) on courses, invoices and institution consultations; bank transfer stays available. Turn it on only after the Paylink keys are set in Supabase.'}
       </div>
       <div className="flex items-center justify-between rounded-lg border border-border-2 bg-bg-soft p-3.5">
         <label className="flex items-center gap-2 text-[13px] font-semibold text-navy">

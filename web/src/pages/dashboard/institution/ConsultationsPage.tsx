@@ -198,7 +198,7 @@ export function InstitutionConsultationsPage() {
                   <div className="rounded-lg border-2 border-navy/80 bg-white p-4">
                     <div className="mb-1 text-[14px] font-bold text-navy">{tx('الدفع الإلكتروني', 'Pay online')}</div>
                     <div className="mb-3 text-[12.5px] text-muted">
-                      {tx('ادفعوا بمدى أو فيزا أو ماستركارد أو Apple Pay، ويُؤكَّد الدفع فورًا وتبدأ الاستشارة.', 'Pay with mada, Visa, Mastercard or Apple Pay; payment is confirmed instantly and the consultation starts.')}
+                      {tx('ادفعوا ببطاقة مدى، ويُؤكَّد الدفع فورًا وتبدأ الاستشارة. البطاقات الائتمانية غير متاحة.', 'Pay with a mada card; payment is confirmed instantly and the consultation starts. Credit cards are not accepted.')}
                     </div>
                     <PaymentMethodBadges className="mb-3.5" />
                     <button
