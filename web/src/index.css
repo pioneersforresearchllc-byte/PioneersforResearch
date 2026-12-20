@@ -4,6 +4,8 @@
   --font-heading: "El Messiri", serif;
   --font-body: "IBM Plex Sans Arabic", sans-serif;
 
+  --color-ink: #050d1c;
+  --color-ink-2: #0a1830;
   --color-navy: #0b1f3a;
   --color-navy-hover: #14335c;
   --color-gold: #c9a24b;
@@ -72,6 +74,10 @@
 
   html {
     scroll-behavior: smooth;
+  }
+  /* In-page anchors (#services, #journey…) land below the sticky header. */
+  [id] {
+    scroll-margin-top: 84px;
   }
 
   /* Site-wide button polish: smooth colour changes + a subtle tactile press.
@@ -190,15 +196,15 @@
   transform: none;
 }
 
-/* Primary call-to-action buttons (marked .btn-sheen across the site).
-   Kept deliberately formal: a modest 6px corner, a flat fill with no glow,
-   no light sweep and no press-scale. Unlayered, so it wins over the
-   rounded-xl / shadow utilities still written on some of those buttons. */
+/* Primary call-to-action buttons (marked .btn-sheen across the site): a pill
+   with a flat fill, no glow, no light sweep and no press-scale. Unlayered, so
+   it wins over the rounded-xl / shadow utilities still written on some of
+   those buttons. */
 .btn-sheen,
 .btn-sheen:hover,
 .btn-sheen:active {
   position: relative;
-  border-radius: 6px;
+  border-radius: 999px;
   box-shadow: none;
   /* Tailwind v4 drives scale-* / translate-* through these properties. */
   transform: none;
@@ -240,6 +246,89 @@
 }
 .nav-underline:hover::after,
 .nav-underline[data-active="true"]::after { transform: scaleX(1); }
+
+/* ── 2030 layer: dark "ink" surfaces, CSS-only 3D, tilt cards ──────────────
+   Everything here is decoration on top of normal markup; under
+   prefers-reduced-motion it all stands still (see the block below). */
+.ink-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-ink);
+  color: #e8edf5;
+}
+/* Fine dot grid + one soft gold glow, drawn behind the section's content. */
+.ink-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(closest-side, rgba(201, 162, 75, 0.2), transparent) ,
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 760px 760px, 28px 28px;
+  background-repeat: no-repeat, repeat;
+  background-position: calc(100% + 220px) -260px, 0 0;
+}
+/* The glow sits behind the visual side: top-right in English, top-left in Arabic. */
+.ink-surface:dir(rtl)::before { background-position: -220px -260px, 0 0; }
+.ink-surface.glow-bottom::before { background-position: -220px calc(100% + 260px), 0 0; }
+.ink-surface.glow-bottom:dir(rtl)::before { background-position: calc(100% + 220px) calc(100% + 260px), 0 0; }
+
+/* Frosted card on ink. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* 3D atom (hero). Rings sit in 3D space and spin; the scene tilts toward the
+   pointer through --rx / --ry set from script. */
+.scene-3d { perspective: 1100px; }
+.p3 { transform-style: preserve-3d; }
+.scene-tilt {
+  transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, -14deg));
+  transition: transform 0.25s ease-out;
+}
+@keyframes orbitSpin { to { transform: rotateZ(360deg); } }
+@keyframes corePulse {
+  0%, 100% { box-shadow: 0 0 40px 8px rgba(224, 187, 104, 0.35); }
+  50% { box-shadow: 0 0 70px 20px rgba(224, 187, 104, 0.55); }
+}
+.orbit-ring { animation: orbitSpin 9s linear infinite; }
+.orbit-ring.slow { animation-duration: 13s; }
+.orbit-ring.slower { animation-duration: 17s; }
+.atom-core { animation: corePulse 4s ease-in-out infinite; }
+
+/* Cards that lean back in 3D under the pointer (desktop pointers). The exact
+   angle follows the cursor via --tx / --ty; plain hover gives a default lean. */
+.tilt-card {
+  transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translateZ(0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card:hover { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+}
+
+/* Dialogs and step panels open with a short zoom. */
+@keyframes zoomIn { from { opacity: 0; transform: scale(0.94) translateY(18px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
+.zoom-in { animation: zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.fade-in { animation: fadeIn 0.3s ease both; }
+.rise-in { animation: riseIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .atom-core,
+  .zoom-in,
+  .fade-in,
+  .rise-in { animation: none !important; }
+  .scene-tilt,
+  .tilt-card { transform: none !important; transition: none !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {

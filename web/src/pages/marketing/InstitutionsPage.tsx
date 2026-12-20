@@ -104,11 +104,12 @@ export function InstitutionsPage() {
   return (
     <div>
       {/* Hero */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy to-[#14335c] px-4 py-16 text-white md:px-16 md:py-24">
-        <div className="pointer-events-none absolute -top-24 h-80 w-80 rounded-full bg-gold/15 blur-[110px] ltr:right-0 rtl:left-0" />
+      <div className="ink-surface overflow-hidden px-4 py-16 text-white md:px-16 md:py-24">
         <div className="relative mx-auto max-w-4xl text-center">
-          <div className="mb-3 text-[13px] font-semibold tracking-[2px] text-gold">{tx('للمؤسسات والجهات', 'FOR ORGANIZATIONS')}</div>
-          <h1 className="font-heading mb-5 text-[30px] font-bold leading-tight md:text-[44px]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-[13px] font-semibold text-gold-light">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold-light" /> {tx('للمؤسسات والجهات', 'For organizations')}
+          </div>
+          <h1 className="font-heading mb-5 text-[32px] font-bold leading-tight md:text-[54px]">
             {tx('نطوّر القدرات البحثية لفرقكم الصحية', 'We build the research capacity of your health teams')}
           </h1>
           <p className="mx-auto mb-8 max-w-2xl text-[15.5px] leading-8 text-white/75">
@@ -118,11 +119,11 @@ export function InstitutionsPage() {
             )}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+            <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3.5 text-[15px] font-bold text-ink no-underline hover:bg-gold-light">
               {tx('اطلب عرض سعر لجهتك', 'Request a quote for your organization')}
             </Link>
             {wa && (
-              <a href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/40 px-7 py-3 text-[15px] font-bold text-white no-underline hover:border-white">
+              <a href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/30 bg-white/[0.06] px-7 py-3.5 text-[15px] font-bold text-white no-underline hover:border-white/60">
                 {tx('تواصل عبر واتساب', 'Chat on WhatsApp')}
               </a>
             )}
@@ -339,7 +340,7 @@ export function InstitutionsPage() {
           {tx('أرسلوا احتياجكم ونعود إليكم بمقترح برنامج وعرض سعر رسمي خلال أيام عمل قليلة.', 'Send us your needs and we’ll return a program proposal and official quote within a few business days.')}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+          <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3.5 text-[15px] font-bold text-ink no-underline hover:bg-gold-light">
             {tx('اطلب عرض سعر', 'Request a quote')}
           </Link>
           <Link to="/register-institution" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">

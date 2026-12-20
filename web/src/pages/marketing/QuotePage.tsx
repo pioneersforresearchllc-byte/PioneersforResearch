@@ -226,11 +226,11 @@ export function QuotePage() {
             : tx('سنراجع التفاصيل ونرسل لك عرض السعر والخطة الزمنية في أقرب وقت.', 'We’ll review the details and send your quote and timeline shortly.')}
         </p>
         {sent === 'request' ? (
-          <Link to="/my-requests" className="rounded-md bg-navy px-7 py-3 text-[14.5px] font-semibold text-white no-underline">
+          <Link to="/my-requests" className="rounded-full bg-navy px-7 py-3 text-[14.5px] font-semibold text-white no-underline">
             {tx('تابع طلبك', 'Track your request')}
           </Link>
         ) : (
-          <Link to="/" className="rounded-md bg-navy px-7 py-3 text-[14.5px] font-semibold text-white no-underline">
+          <Link to="/" className="rounded-full bg-navy px-7 py-3 text-[14.5px] font-semibold text-white no-underline">
             {tx('العودة للرئيسية', 'Back to home')}
           </Link>
         )}
@@ -417,7 +417,7 @@ export function QuotePage() {
                   type="button"
                   disabled={!canNext || busy}
                   onClick={() => void sendSite()}
-                  className="rounded-md bg-navy px-4 py-3.5 text-[15px] font-bold text-white disabled:opacity-50"
+                  className="rounded-full bg-navy px-4 py-3.5 text-[15px] font-bold text-white disabled:opacity-50"
                 >
                   {busy ? '...' : asRequest ? tx('أرسل الطلب', 'Send request') : tx('أرسل عبر الموقع', 'Send via the site')}
                 </button>
@@ -438,7 +438,7 @@ export function QuotePage() {
                 type="button"
                 disabled={!canNext}
                 onClick={() => setStep((s) => s + 1)}
-                className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy disabled:opacity-40"
+                className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy disabled:opacity-40"
               >
                 {tx('التالي ←', 'Next →')}
               </button>

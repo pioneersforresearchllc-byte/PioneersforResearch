@@ -339,7 +339,7 @@ export function CpdPage() {
       </div>
 
       <div className="px-4 pb-14 text-center md:px-16">
-        <Link to="/courses" className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+        <Link to="/courses" className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
           {ar ? 'تصفّح الأنشطة والدورات' : 'Browse activities & courses'}
         </Link>
       </div>

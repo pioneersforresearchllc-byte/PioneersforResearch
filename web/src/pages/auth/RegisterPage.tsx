@@ -16,7 +16,7 @@ import { safeInternalPath } from '@/lib/safePath'
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const { refreshProfile } = useAuth()
   const location = useLocation()
   useEffect(() => captureReferralFromUrl(location.search), [location.search])
@@ -162,7 +162,7 @@ export function RegisterPage() {
     <AuthCard>
       <div className="mb-6 text-center">
         <img src="/logo.png" alt="" className="mx-auto mb-3 h-14 w-14" />
-        <div className="font-heading text-xl font-bold text-navy">Pioneers Consulting for Training and Research</div>
+        <div className="font-heading text-xl font-bold text-navy">{lang === 'en' ? 'Pioneers Consulting for Training and Research' : 'الرواد الاستشارية للتدريب والأبحاث'}</div>
         <div className="mt-1.5 text-sm text-muted">{t('register.title')}</div>
       </div>
 

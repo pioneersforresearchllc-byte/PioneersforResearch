@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
@@ -15,20 +15,19 @@ import {
   ConsultCta,
   ExpertTeam,
   FaqSection,
-  HowItWorks,
   ProofNumbers,
   TestimonialsSection,
   TrustBadges,
   HeroTrustLine,
-  HeroVisual,
 } from '@/components/home/HomeExtras'
+import { HeroScene3D, JourneyShowcase, useTilt } from '@/components/home/Future'
 import { SiteComments } from '@/components/SiteComments'
 import { AudienceSection } from '@/components/AudienceSection'
 import { buttonClasses } from '@/components/ui/Button'
-import { Magnetic } from '@/components/ui/motion'
 import { GatedPrice } from '@/components/GatedPrice'
 import { stripMarkdown } from '@/components/Markdown'
 import { Icon } from '@/components/ui/Icon'
+import { PageHero } from '@/components/PageHero'
 
 type TeamEntry = { name: string; role: string; bio: string }
 
@@ -153,6 +152,20 @@ function useArticlePreviews() {
   })
 }
 
+/** Start-aligned section heading used on the light sections of the homepage. */
+export function SectionTitle({ eyebrow, title, as: Tag = 'h2' }: { eyebrow?: string; title: string; as?: 'h1' | 'h2' }) {
+  return (
+    <div className="mx-auto mb-10 max-w-7xl">
+      {eyebrow && (
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gold/12 px-3.5 py-1 text-[13px] font-semibold text-accent">
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {eyebrow}
+        </div>
+      )}
+      <Tag className="font-heading text-[28px] font-bold leading-tight text-navy md:text-[42px]">{title}</Tag>
+    </div>
+  )
+}
+
 // Shared card grid for the two public offering sections (courses and
 // programs) — both are the same underlying row type, only labelled and
 // filtered differently.
@@ -177,19 +190,17 @@ export function OfferingSection({
   asPage?: boolean
 }) {
   const { t, lang } = useLanguage()
-  const Heading = asPage ? 'h1' : 'h2'
   return (
-    <div id={id} className={`px-4 py-12 md:px-16 md:py-20 ${soft ? 'bg-bg-soft' : ''}`}>
-      <div className="mb-12.5 text-center">
-        {eyebrow && <div className="mb-3.5 text-[13px] font-semibold tracking-[2px] text-accent">{eyebrow}</div>}
-        <Heading className="font-heading text-2xl font-bold md:text-[30px]">{title}</Heading>
-      </div>
+    <>
+    {asPage && <PageHero eyebrow={eyebrow} title={title} />}
+    <div id={id} className={`px-4 py-14 md:px-16 md:py-24 ${soft ? 'bg-bg-soft' : ''}`}>
+      {!asPage && <SectionTitle eyebrow={eyebrow} title={title} />}
       {items.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((c) => (
             <Reveal
               key={c.id}
-              className="group flex flex-col overflow-hidden rounded-[14px] border border-border bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-navy hover:shadow-[0_18px_40px_rgba(11,31,58,0.14)]"
+              className="group flex flex-col overflow-hidden rounded-[24px] border border-border bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-navy/30 hover:shadow-[0_24px_50px_-24px_rgba(11,31,58,0.35)]"
             >
               {c.image_url ? (
                 <img src={c.image_url} className="aspect-[1.9] w-full object-cover transition-transform duration-500 group-hover:scale-105" alt="" />
@@ -243,6 +254,7 @@ export function OfferingSection({
         <div className="text-center text-[14.5px] text-faint">{empty}</div>
       )}
     </div>
+    </>
   )
 }
 
@@ -264,6 +276,7 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
   } = useQuery({ queryKey: ['marketing-services'], queryFn: listServices })
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const [openId, setOpenId] = useState<string | null>(null)
+  const tilt = useTilt()
 
   // Fixed-price packages give a "from" price; otherwise the service's own
   // direct price is shown (with a struck-through original when discounted).
@@ -298,13 +311,21 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
   const openDetails = open ? detailsFor(content, open) : null
 
   return (
-    <div id="services" className="px-4 py-12 md:px-16 md:py-20">
-      <div className="mb-12.5 text-center">
-        <div className="mb-3.5 text-[13px] font-semibold tracking-[2px] text-accent">{t('home.services.eyebrow')}</div>
-        <Heading className="font-heading text-2xl font-bold md:text-[30px]">{ct('home.services.title')}</Heading>
+    <section id="services" className="ink-surface glow-bottom px-4 py-16 md:px-16 md:py-24">
+      <div className="mx-auto mb-10 flex max-w-7xl flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-[13px] font-semibold text-gold-light">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold-light" /> {t('home.services.eyebrow')}
+          </div>
+          <Heading className="font-heading text-[30px] font-bold leading-tight text-white md:text-[48px]">{ct('home.services.title')}</Heading>
+        </div>
+        <p className="max-w-sm text-[15px] leading-7 text-[#a9b6c9]">
+          {tx('اختر خدمتك وافتح تفاصيلها: ما تشمله، ما تستلمه، والسعر، ثم اطلبها مباشرة.', 'Pick a service and open it: what’s included, what you receive and the price, then request it directly.')}
+        </p>
       </div>
       {list.length > 0 ? (
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        // Four services sit best as a 2×2 grid; otherwise three across.
+        <div className={`mx-auto grid max-w-7xl grid-cols-1 gap-5 sm:grid-cols-2 ${list.length === 4 ? '' : 'lg:grid-cols-3'}`}>
           {list.map((s, i) => {
             const info = s.hide_price ? null : priceInfo(s)
             const discounted = info && info.original != null && info.original > info.price
@@ -314,86 +335,83 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
             const audience = d ? sdText(d, 'audience', ar) : ''
             const scope = d ? lines(sdText(d, 'features', ar)).slice(0, 4) : []
             return (
-              <Reveal
-                key={s.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-[0_10px_30px_-22px_rgba(11,31,58,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-navy/40 hover:shadow-[0_18px_40px_-20px_rgba(11,31,58,0.4)]"
-              >
-                {/* Formal header (no image — service images carried Arabic-only text). */}
-                <div className="bg-navy px-5 pb-4 pt-5 text-white">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="font-heading text-[13px] font-bold tracking-[2px] text-gold" dir="ltr">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    {discounted && <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-navy">−{pct}%</span>}
-                  </div>
-                  <h3 className="font-heading text-[18px] font-bold leading-snug">{ar ? s.title : s.title_en || s.title}</h3>
-                  {duration && (
-                    <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-white/75">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 7v5l3 2" />
-                      </svg>
-                      {duration}
+              <Reveal key={s.id} delay={(i % 3) * 80} className="h-full">
+                <div
+                  {...tilt}
+                  className="tilt-card glass-card group flex h-full flex-col overflow-hidden rounded-[26px] hover:border-gold-light/60 hover:bg-white/[0.07]"
+                >
+                  <div className="px-6 pb-4 pt-6">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <span className="font-heading text-[15px] font-bold tracking-[2px] text-gold-light" dir="ltr">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {discounted ? (
+                        <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11.5px] font-bold text-ink">−{pct}%</span>
+                      ) : (
+                        <span aria-hidden className="text-[18px] text-white/40 transition-colors group-hover:text-gold-light">{ar ? '↖' : '↗'}</span>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  {d ? (
-                    <>
-                      {audience && <p className="mb-4 border-b border-border pb-4 text-[13.5px] leading-7 text-muted">{audience}</p>}
-                      <ul className="mb-5 flex flex-1 flex-col gap-2.5">
-                        {scope.map((f) => (
-                          <CheckItem key={f}>{f}</CheckItem>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <p className="mb-4 line-clamp-4 flex-1 text-[14px] leading-7 text-muted">{ar ? s.description : s.description_en || s.description}</p>
-                  )}
-                  <div className="mb-4 rounded-xl bg-bg-soft px-4 py-3 text-center">
-                    {d?.price_from ? (
-                      <>
-                        <div className="text-[11.5px] text-muted">{t('home.services.from')}</div>
-                        <div className="font-heading text-[18px] font-bold text-navy">{formatSar(d.price_from * 100, t)}</div>
-                      </>
-                    ) : info ? (
-                      <>
-                        <div className="text-[11.5px] text-muted">{info.from ? t('home.services.from') : tx('السعر', 'Price')}</div>
-                        <div className="flex items-baseline justify-center gap-2">
-                          {discounted && <span className="text-[13px] text-faint line-through">{formatSar(info.original!, t)}</span>}
-                          <span className="font-heading text-[18px] font-bold text-navy">{formatSar(info.price, t)}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="text-[11.5px] text-muted">{tx('التسعير', 'Pricing')}</div>
-                        <div className="text-[14.5px] font-bold text-navy">{t('home.services.onRequest')}</div>
-                      </>
+                    <h3 className="font-heading text-[22px] font-bold leading-snug text-white">{ar ? s.title : s.title_en || s.title}</h3>
+                    {duration && (
+                      <div className="mt-2 flex items-center gap-1.5 text-[13px] text-white/65">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+                        {duration}
+                      </div>
                     )}
                   </div>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-1 flex-col px-6 pb-6">
                     {d ? (
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(s.id)}
-                        className="rounded-lg border border-navy py-2.5 text-center text-[14px] font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-                      >
-                        {tx('تفاصيل الخدمة', 'Service details')}
-                      </button>
+                      <>
+                        {audience && <p className="mb-4 border-b border-white/10 pb-4 text-[13.5px] leading-7 text-[#a9b6c9]">{audience}</p>}
+                        <ul className="mb-5 flex flex-1 flex-col gap-2.5">
+                          {scope.map((f) => (
+                            <CheckItem key={f} dark>
+                              {f}
+                            </CheckItem>
+                          ))}
+                        </ul>
+                      </>
                     ) : (
-                      <Link
-                        to={`/quote?service=${encodeURIComponent(s.slug)}`}
-                        className="rounded-lg border border-navy py-2.5 text-center text-[14px] font-bold text-navy no-underline transition-colors hover:bg-navy hover:text-white"
-                      >
-                        {tx('اطلب عرض سعر', 'Request a quote')}
-                      </Link>
+                      <p className="mb-4 line-clamp-4 flex-1 text-[14px] leading-7 text-[#a9b6c9]">{ar ? s.description : s.description_en || s.description}</p>
                     )}
-                    <Link
-                      to={`/service/${s.slug}`}
-                      className="rounded-lg bg-navy py-2.5 text-center text-[14px] font-bold text-white no-underline transition-colors hover:bg-navy-hover"
-                    >
-                      {t('home.services.cta')}
-                    </Link>
+                    <div className="mb-4 flex items-baseline justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                      {d?.price_from ? (
+                        <>
+                          <span className="text-[12.5px] text-white/60">{t('home.services.from')}</span>
+                          <span className="font-heading text-[19px] font-bold text-gold-light">{formatSar(d.price_from * 100, t)}</span>
+                        </>
+                      ) : info ? (
+                        <>
+                          <span className="text-[12.5px] text-white/60">{info.from ? t('home.services.from') : tx('السعر', 'Price')}</span>
+                          <span className="flex items-baseline gap-2">
+                            {discounted && <span className="text-[13px] text-white/45 line-through">{formatSar(info.original!, t)}</span>}
+                            <span className="font-heading text-[19px] font-bold text-gold-light">{formatSar(info.price, t)}</span>
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-[12.5px] text-white/60">{tx('التسعير', 'Pricing')}</span>
+                          <span className="text-[14.5px] font-bold text-white">{t('home.services.onRequest')}</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {d ? (
+                        <button type="button" onClick={() => setOpenId(s.id)} className={buttonClasses('glass', 'md')}>
+                          {tx('افتح الخدمة', 'Open service')}
+                        </button>
+                      ) : (
+                        <Link to={`/quote?service=${encodeURIComponent(s.slug)}`} className={buttonClasses('glass', 'md')}>
+                          {tx('اطلب عرض سعر', 'Request a quote')}
+                        </Link>
+                      )}
+                      <Link to={`/service/${s.slug}`} className={buttonClasses('gold', 'md')}>
+                        {t('home.services.cta')}
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </Reveal>
@@ -402,20 +420,20 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
         </div>
       ) : servicesPending ? (
         // Loading placeholders, so a slow connection never reads as "no services".
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
           {[0, 1, 2].map((k) => (
-            <div key={k} className="h-56 animate-pulse rounded-2xl border border-border bg-bg-soft" />
+            <div key={k} className="h-72 animate-pulse rounded-[26px] border border-white/10 bg-white/[0.04]" />
           ))}
         </div>
       ) : servicesError ? (
-        <div className="text-center text-[14.5px] text-muted">
+        <div className="text-center text-[14.5px] text-white/70">
           {tx('تعذّر تحميل الخدمات، تحقق من اتصالك.', 'Couldn’t load services. Check your connection.')}{' '}
-          <button type="button" onClick={() => void refetchServices()} className="font-semibold text-gold underline">
+          <button type="button" onClick={() => void refetchServices()} className="font-semibold text-gold-light underline">
             {tx('إعادة المحاولة', 'Try again')}
           </button>
         </div>
       ) : (
-        <div className="text-center text-[14.5px] text-faint">{t('home.services.empty')}</div>
+        <div className="text-center text-[14.5px] text-white/55">{t('home.services.empty')}</div>
       )}
       {open && openDetails && (
         <DetailsDialog
@@ -441,7 +459,7 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
           onClose={() => setOpenId(null)}
         />
       )}
-    </div>
+    </section>
   )
 }
 
@@ -452,22 +470,9 @@ export function MarketingHome() {
   const { data: courses } = useCourses()
   const { data: articles } = useArticlePreviews()
   const isTeacherSession = profile?.role === 'teacher'
-
-  // Hero mouse-parallax: nudge the background orbs opposite/with the cursor.
-  const orb1 = useRef<HTMLDivElement>(null)
-  const orb2 = useRef<HTMLDivElement>(null)
-  const onHeroMove = (e: React.MouseEvent) => {
-    if (!window.matchMedia('(pointer:fine)').matches) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const nx = (e.clientX - r.left) / r.width - 0.5
-    const ny = (e.clientY - r.top) / r.height - 0.5
-    if (orb1.current) orb1.current.style.transform = `translate3d(${nx * 34}px, ${ny * 34}px, 0)`
-    if (orb2.current) orb2.current.style.transform = `translate3d(${nx * -26}px, ${ny * -26}px, 0)`
-  }
-  const resetHero = () => {
-    if (orb1.current) orb1.current.style.transform = ''
-    if (orb2.current) orb2.current.style.transform = ''
-  }
+  // Code-only courses belong to a partner cohort (joined via a shared link +
+  // code); they stay listed on /courses but not on the homepage.
+  const homeCourses = (courses ?? []).filter((c) => c.kind === 'course' && !c.code_only)
 
   const [contactName, setContactName] = useState('')
   const [contactEmail, setContactEmail] = useState('')
@@ -496,69 +501,70 @@ export function MarketingHome() {
 
   return (
     <div>
-      {/* HERO */}
-      <div
-        onMouseMove={onHeroMove}
-        onMouseLeave={resetHero}
-        className="relative overflow-hidden bg-gradient-to-b from-[#e9eef5] via-bg-soft/50 to-white px-4 pb-12 pt-14 md:px-16 md:pb-17.5 md:pt-22.5"
-      >
-        {/* Animated depth: soft gradient orbs that drift with the cursor. */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div ref={orb1} className="absolute -top-32 transition-transform duration-300 ease-out ltr:-right-24 rtl:-left-24">
-            <div className="animate-gradient h-[26rem] w-[26rem] rounded-full bg-gradient-to-br from-gold/25 via-gold/10 to-transparent blur-3xl" />
-          </div>
-          <div ref={orb2} className="absolute bottom-[-6rem] transition-transform duration-300 ease-out ltr:left-[-4rem] rtl:right-[-4rem]">
-            <div className="animate-float h-72 w-72 rounded-full bg-gradient-to-tr from-navy/12 to-gold/10 blur-3xl" />
-          </div>
-        </div>
-        <div className="absolute -left-10 top-10 hidden h-0.5 w-85 rotate-[-18deg] bg-navy opacity-15 md:block" />
-        <div className="animate-float absolute left-67.5 top-3.5 hidden h-2.5 w-2.5 rounded-full bg-gold md:block" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-        <Reveal className="relative max-w-165">
-          <div className="mb-4 text-[13px] font-semibold tracking-[2px] text-accent">
-            TRAIN · RESEARCH · PUBLISH
-          </div>
-          <h1 className="font-heading mb-5.5 text-[28px] font-bold leading-[1.4] text-navy md:text-[46px]">
-            {ct('home.hero.title')}
-          </h1>
-          <p className="mb-8 text-base leading-[1.9] text-muted md:text-lg">{ct('home.hero.subtitle')}</p>
-          <div className="flex flex-wrap items-center gap-3.5">
-            {!session && (
-              <Magnetic>
-                <Link to="/register" className={buttonClasses('primary', 'lg')}>
-                  {t('nav.register')}
-                </Link>
-              </Magnetic>
-            )}
-            <Magnetic>
-              <a href="#services" className={buttonClasses(session ? 'primary' : 'outline', 'lg')}>
-                {t('home.hero.browse')}
-                <span aria-hidden>←</span>
-              </a>
-            </Magnetic>
-            <Magnetic>
+      {/* HERO — dark "ink" stage with the 3D atom */}
+      <section className="ink-surface overflow-hidden px-4 pb-14 pt-10 md:px-16 md:pb-20 md:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+          <div className="rise-in relative">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1.5 text-[13px] font-semibold text-gold-light">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-light" />
+              {lang === 'en' ? 'Train · Research · Publish' : 'تدريب · بحث · نشر'}
+            </div>
+            <p className={`font-heading mb-5 font-bold leading-[1.1] text-white ${lang === 'en' ? 'text-[40px] sm:text-[52px] xl:text-[64px]' : 'text-[44px] sm:text-[58px] xl:text-[76px]'}`}>
+              {lang === 'en' ? 'Your research starts here.' : 'بحثك يبدأ هنا.'}
+              <br />
+              {lang === 'en' ? 'And ends ' : 'وينتهي '}
+              <span className="text-gold-light">{lang === 'en' ? 'published.' : 'منشورًا.'}</span>
+            </p>
+            <h1 className="mb-3 text-[18px] font-semibold leading-8 text-white/90 md:text-[21px]">{ct('home.hero.title')}</h1>
+            <p className="mb-8 max-w-2xl text-[15.5px] leading-8 text-[#a9b6c9] md:text-[17px]">{ct('home.hero.subtitle')}</p>
+            <div className="flex flex-wrap items-center gap-3">
               <Link to="/quote" className={buttonClasses('gold', 'lg')}>
                 {t('quote.cta')}
+                <span aria-hidden>{lang === 'en' ? '→' : '←'}</span>
               </Link>
-            </Magnetic>
+              {!session ? (
+                <Link to="/register" className={buttonClasses('glass', 'lg')}>
+                  {t('nav.register')}
+                </Link>
+              ) : (
+                <a href="#services" className={buttonClasses('glass', 'lg')}>
+                  {t('home.hero.browse')}
+                </a>
+              )}
+              {!isTeacherSession && (
+                <a href="#journey" className="px-2 py-2 text-[15px] font-semibold text-white/75 no-underline hover:text-white">
+                  {lang === 'en' ? 'See how it works ↓' : 'شاهد كيف نعمل ↓'}
+                </a>
+              )}
+            </div>
+            <HeroTrustLine dark />
           </div>
-          <HeroTrustLine />
-        </Reveal>
-        <HeroVisual />
+          <HeroScene3D />
         </div>
-      </div>
+      </section>
 
-      {/* TRUST BADGES */}
+      {/* TRUST BADGES + ACHIEVEMENT NUMBERS (owner-entered; hidden until set) */}
       <TrustBadges />
+      <ProofNumbers />
 
-      {/* ABOUT */}
-      <div id="about" className="px-4 py-12 md:px-16 md:py-20">
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <div className="mb-3.5 text-[13px] font-semibold tracking-[2px] text-accent">{ct('home.about.eyebrow')}</div>
-          <h2 className="font-heading mb-5 text-2xl font-bold md:text-[30px]">{ct('home.about.title')}</h2>
-          <p className="text-[16.5px] leading-[2] text-muted">{ct('home.about.body')}</p>
+      {/* SERVICES — right after the hero: what we do, and the way into each */}
+      {!isTeacherSession && <ServicesSection />}
+
+      {/* YOUR JOURNEY — interactive steps, each with a way to start a request */}
+      {!isTeacherSession && <JourneyShowcase />}
+
+      {/* ABOUT — heading beside the text instead of a centred wall of copy */}
+      <section id="about" className="px-4 py-16 md:px-16 md:py-24">
+        <Reveal className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gold/12 px-3.5 py-1 text-[13px] font-semibold text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {ct('home.about.eyebrow')}
+            </div>
+            <h2 className="font-heading text-[30px] font-bold leading-tight text-navy md:text-[44px]">{ct('home.about.title')}</h2>
+          </div>
+          <p className="self-end text-[16.5px] leading-[2.1] text-muted-2 md:text-[18px]">{ct('home.about.body')}</p>
         </Reveal>
-      </div>
+      </section>
 
       {/* EXPERT TEAM — real members only */}
       <ExpertTeam />
@@ -566,21 +572,15 @@ export function MarketingHome() {
       {/* WHO WE SERVE — individuals & institutions */}
       {!isTeacherSession && <AudienceSection />}
 
-      {/* SERVICES — shown first (before courses) */}
-      {!isTeacherSession && <ServicesSection />}
-
-      {/* HOW IT WORKS */}
-      {!isTeacherSession && <HowItWorks />}
-
-      {/* ACHIEVEMENT NUMBERS (owner-entered) + TESTIMONIALS */}
-      <ProofNumbers />
+      {/* TESTIMONIALS (approved only) */}
       <TestimonialsSection />
 
       {/* FREE CONSULTATION */}
       {!isTeacherSession && <ConsultCta />}
 
       {/* COURSES */}
-      {!isTeacherSession && (
+      {/* Hidden while there is nothing to show: an empty "no courses yet" block reads as an inactive site. */}
+      {!isTeacherSession && homeCourses.length > 0 && (
         <OfferingSection
           id="courses"
           soft
@@ -588,27 +588,23 @@ export function MarketingHome() {
           title={ct('home.courses.title')}
           empty={t('home.courses.empty')}
           ctaLabel={t('home.courses.subscribe')}
-          // Code-only courses belong to a partner cohort (joined via a shared
-          // link + code); they stay listed on /courses but not on the homepage.
-          items={(courses ?? []).filter((c) => c.kind === 'course' && !c.code_only)}
+          items={homeCourses}
         />
       )}
 
-      {/* RESOURCES */}
-      <div id="resources" className="px-4 py-12 md:px-16 md:py-20">
-        <div className="mb-12.5 text-center">
-          <div className="mb-3.5 text-[13px] font-semibold tracking-[2px] text-accent">{ct('home.resources.eyebrow')}</div>
-          <h2 className="font-heading text-2xl font-bold md:text-[30px]">{ct('home.resources.title')}</h2>
-        </div>
+      {/* RESOURCES — only once articles exist */}
+      {articles && articles.length > 0 && (
+      <div id="resources" className="px-4 py-14 md:px-16 md:py-24">
+        <SectionTitle eyebrow={ct('home.resources.eyebrow')} title={ct('home.resources.title')} />
         {articles && articles.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((a) => (
               <div
                 key={a.id}
-                className="flex flex-col rounded-[10px] border border-border p-6.5 transition-all duration-200 hover:-translate-y-1 hover:border-navy hover:shadow-[0_14px_32px_rgba(11,31,58,0.12)]"
+                className="flex flex-col rounded-[24px] border border-border p-6.5 transition-all duration-300 hover:-translate-y-1.5 hover:border-navy/30 hover:shadow-[0_24px_50px_-24px_rgba(11,31,58,0.35)]"
               >
                 {a.image_url && (
-                  <img src={a.image_url} className="mb-4 block aspect-[1.8] w-full rounded-lg object-cover" alt="" />
+                  <img src={a.image_url} className="mb-4 block aspect-[1.8] w-full rounded-2xl object-cover" alt="" />
                 )}
                 <div className="mb-2.5 text-[12.5px] font-semibold text-accent">
                   {t('home.byAuthor', {
@@ -653,6 +649,7 @@ export function MarketingHome() {
           </div>
         )}
       </div>
+      )}
 
       {/* FAQ */}
       <FaqSection />
@@ -661,21 +658,13 @@ export function MarketingHome() {
       <SiteComments />
 
       {/* CONTACT */}
-      <div id="contact" className="relative overflow-hidden bg-[#0a1c34] px-4 py-12 text-white md:px-16 md:py-20">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0d2748] via-[#0a1c34] to-[#050e1a]" />
-        <div className="pointer-events-none absolute -top-24 h-80 w-80 rounded-full bg-gold/15 blur-[90px] ltr:right-[-4rem] rtl:left-[-4rem]" />
-        <div className="pointer-events-none absolute bottom-[-8rem] h-96 w-96 rounded-full bg-[#1a3f6e]/50 blur-[110px] ltr:left-[-5rem] rtl:right-[-5rem]" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)',
-            backgroundSize: '22px 22px',
-          }}
-        />
+      <div id="contact" className="ink-surface overflow-hidden px-4 py-16 text-white md:px-16 md:py-24">
         <div className="relative mx-auto max-w-130">
           <div className="mb-9 text-center">
-            <div className="mb-3.5 text-[13px] font-semibold tracking-[2px] text-gold">{ct('home.contact.eyebrow')}</div>
-            <h2 className="font-heading text-2xl font-bold md:text-[28px]">{ct('home.contact.title')}</h2>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-[13px] font-semibold text-gold-light">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-light" /> {ct('home.contact.eyebrow')}
+            </div>
+            <h2 className="font-heading text-[28px] font-bold md:text-[40px]">{ct('home.contact.title')}</h2>
           </div>
           {contactSubmitted ? (
             <div className="rounded-lg border border-white/20 bg-white/8 p-6 text-center text-[15px]">
@@ -690,7 +679,7 @@ export function MarketingHome() {
                 placeholder={t('home.contact.namePh')}
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
-                className="rounded-md border border-white/30 bg-white/5 px-4 py-3.25 text-[14.5px] text-white placeholder:text-white/60"
+                className="rounded-2xl border border-white/20 bg-white/[0.05] px-4 py-3.5 text-[14.5px] text-white placeholder:text-white/60 focus:border-gold-light"
               />
               <input
                 type="email"
@@ -699,7 +688,7 @@ export function MarketingHome() {
                 placeholder={t('home.contact.emailPh')}
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="rounded-md border border-white/30 bg-white/5 px-4 py-3.25 text-[14.5px] text-white placeholder:text-white/60"
+                className="rounded-2xl border border-white/20 bg-white/[0.05] px-4 py-3.5 text-[14.5px] text-white placeholder:text-white/60 focus:border-gold-light"
               />
               <textarea
                 aria-label={t('home.contact.messagePh')}
@@ -707,12 +696,12 @@ export function MarketingHome() {
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
                 rows={4}
-                className="resize-y rounded-md border border-white/30 bg-white/5 px-4 py-3.25 text-[14.5px] text-white placeholder:text-white/60"
+                className="resize-y rounded-2xl border border-white/20 bg-white/[0.05] px-4 py-3.5 text-[14.5px] text-white placeholder:text-white/60 focus:border-gold-light"
               />
               {contactError && <div className="text-[13.5px] text-[#e8b4ac]">{contactError}</div>}
               <button
                 type="submit"
-                className="rounded-md bg-gold py-3.25 text-[15px] font-semibold text-navy hover:bg-gold-light"
+                className="rounded-full bg-gold py-3.5 text-[15px] font-bold text-ink hover:bg-gold-light"
               >
                 {t('home.contact.send')}
               </button>

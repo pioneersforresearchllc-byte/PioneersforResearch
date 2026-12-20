@@ -279,11 +279,10 @@ export function ServiceDetailPage() {
 
       <div className="mx-auto max-w-160">
         {/* HEADER — formal navy band (no image: service images carried Arabic-only text), description, credentials */}
-        <div className="mb-8 overflow-hidden rounded-3xl border border-border bg-white shadow-[0_20px_50px_-30px_rgba(11,31,58,0.45)]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-navy to-[#14335c] px-6 py-7 text-white md:px-8 md:py-9">
-            <div className="pointer-events-none absolute -top-16 h-48 w-48 rounded-full bg-gold/15 blur-[70px] ltr:right-0 rtl:left-0" />
+        <div className="zoom-in mb-8 overflow-hidden rounded-[28px] border border-border bg-white shadow-[0_30px_70px_-34px_rgba(11,31,58,0.55)]">
+          <div className="ink-surface overflow-hidden px-6 py-8 text-white md:px-8 md:py-11">
             <div className="relative mb-2 text-[12.5px] font-semibold tracking-[2px] text-gold">{lang === 'ar' ? 'خدمة بحثية' : 'RESEARCH SERVICE'}</div>
-            <h1 className="font-heading relative text-[24px] font-bold leading-[1.5] md:text-[30px]">{title}</h1>
+            <h1 className="font-heading relative text-[28px] font-bold leading-[1.35] md:text-[40px]">{title}</h1>
           </div>
           <div className="p-6 md:p-8">
             <p className="mb-5 whitespace-pre-line text-[15.5px] leading-[2] text-muted-2">{description}</p>
@@ -384,7 +383,7 @@ export function ServiceDetailPage() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/login"
-                className="rounded-md bg-navy px-6 py-2.75 text-[14px] font-semibold text-white no-underline hover:bg-navy-hover"
+                className="rounded-full bg-navy px-6 py-2.75 text-[14px] font-semibold text-white no-underline hover:bg-navy-hover"
               >
                 {t('nav.login')}
               </Link>
@@ -603,7 +602,7 @@ export function ServiceDetailPage() {
           <button
             type="submit"
             disabled={busy}
-            className="btn-sheen w-full rounded-md bg-navy py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-60"
+            className="btn-sheen w-full rounded-full bg-navy py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-60"
           >
             {busy ? '...' : t('service.submit')}
           </button>

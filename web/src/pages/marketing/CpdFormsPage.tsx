@@ -53,7 +53,7 @@ export function CpdFormsPage() {
             ))}
           </ul>
           <div className="flex flex-col gap-2">
-            <button onClick={() => window.print()} className="rounded-md bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white">
+            <button onClick={() => window.print()} className="rounded-full bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white">
               {tx('طباعة / حفظ PDF', 'Print / save PDF')}
             </button>
             <Link to="/cpd" className="text-center text-[12.5px] text-muted no-underline">{tx('العودة إلى صفحة التعليم المستمر', 'Back to the CPD page')}</Link>

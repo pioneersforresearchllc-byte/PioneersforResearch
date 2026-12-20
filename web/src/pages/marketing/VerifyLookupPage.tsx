@@ -34,7 +34,7 @@ export function VerifyLookupPage() {
             placeholder={ar ? 'رقم الشهادة' : 'Certificate number'}
             className="flex-1 rounded-xl border border-border px-4 py-3 text-center text-[15px] focus:border-navy focus:outline-none sm:text-start"
           />
-          <button type="submit" disabled={!code.trim()} className="rounded-md bg-navy px-6 py-3 text-[15px] font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={!code.trim()} className="rounded-full bg-navy px-6 py-3 text-[15px] font-semibold text-white disabled:opacity-50">
             {ar ? 'تحقّق' : 'Verify'}
           </button>
         </form>
