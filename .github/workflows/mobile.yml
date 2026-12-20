@@ -72,8 +72,10 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
           -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
-      # No Mac or iPhone at hand: start the app on a simulator and keep pictures.
+      # Start the app on a simulator and keep pictures. Only when run by hand: the
+      # free runners have been too slow for it (three timeouts, December 2026).
       - name: Take screenshots
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 32
         run: |
           sudo mdutil -a -i off || true # Spotlight competes with the simulator
@@ -99,7 +101,7 @@ jobs:
           sleep 5 && limit 180 xcrun simctl io "$id" screenshot shots/05s.png
           sleep 20 && limit 180 xcrun simctl io "$id" screenshot shots/25s.png
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: pioneers-ios-screenshots
           path: web/shots

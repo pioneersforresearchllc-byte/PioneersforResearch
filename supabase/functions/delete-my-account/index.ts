@@ -1,5 +1,6 @@
 // Lets a signed-in person permanently delete their own account (App Store 5.1.1
-// and Google Play require it). Body: { confirm: "<their username>" }.
+// and Google Play require it). Body: { name, company }: what they typed to
+// confirm, checked again here: their own full name and the platform's name.
 //
 // Order matters: the records the privacy policy says we keep are archived first
 // (migration 0098) and nothing is deleted if that fails. Deleting the auth user
@@ -32,6 +33,21 @@ const CORS_HEADERS = {
 // service files are left alone: they belong to the records that are kept.
 const PERSONAL_BUCKETS = ['avatars', 'submission-files', 'certificate-issuances', 'teacher-cv-documents']
 
+const COMPANY_NAMES = ['الرواد', 'Pioneers']
+
+// Same rule as web/src/lib/typedConfirm.ts: keep the two in step.
+function normalizeTyped(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/[\u064B-\u0652\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } })
 }
@@ -49,7 +65,7 @@ Deno.serve(async (req) => {
   } = await userClient.auth.getUser()
   if (userErr || !user) return json({ error: 'unauthorized' }, 401)
 
-  let body: { confirm?: string }
+  let body: { name?: unknown; company?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -62,12 +78,18 @@ Deno.serve(async (req) => {
 
   const { data: profile, error: profileErr } = await admin
     .from('profiles')
-    .select('role, username')
+    .select('role, name')
     .eq('id', user.id)
     .maybeSingle()
   if (profileErr || !profile) return json({ error: 'delete_failed' }, 500)
   if (profile.role === 'owner') return json({ error: 'owner_account' }, 403)
-  if ((body.confirm ?? '').trim().toLowerCase() !== profile.username.toLowerCase()) {
+  const typedName = normalizeTyped(String(body?.name ?? ''))
+  const typedCompany = normalizeTyped(String(body?.company ?? ''))
+  if (
+    !typedName ||
+    typedName !== normalizeTyped(profile.name) ||
+    !COMPANY_NAMES.some((c) => normalizeTyped(c) === typedCompany)
+  ) {
     return json({ error: 'confirm_mismatch' }, 400)
   }
 

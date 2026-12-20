@@ -24,8 +24,8 @@ export async function changePassword(newPassword: string) {
 }
 
 /** Permanently deletes the signed-in person's own account (not for owners). */
-export async function deleteMyAccount(username: string) {
-  const { error } = await supabase.functions.invoke('delete-my-account', { body: { confirm: username } })
+export async function deleteMyAccount(typed: { name: string; company: string }) {
+  const { error } = await supabase.functions.invoke('delete-my-account', { body: typed })
   if (error) throw error
 }
 

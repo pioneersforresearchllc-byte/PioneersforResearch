@@ -560,7 +560,7 @@ export function AccountPage() {
 
       <NotificationsCard userId={profile.id} />
       {profile.role !== 'owner' && <MarketingCard userId={profile.id} />}
-      {profile.role !== 'owner' && <DeleteAccountCard username={profile.username} />}
+      {profile.role !== 'owner' && <DeleteAccountCard name={profile.name} />}
       </div>
     </div>
   )
