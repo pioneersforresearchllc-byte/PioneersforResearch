@@ -1,6 +1,7 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface AuthCardProps {
   width?: number
@@ -29,7 +30,7 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
     : ['Practical courses with verifiable certificates', 'Personal mentoring by health-research specialists', 'Track requests, sessions and messages in one place', 'Full confidentiality for your data and files']
 
   return (
-    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'bg-[#0a1c34]' : 'bg-white'}`}>
+    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'bg-[#0a1c34]' : 'site-root bg-white'}`}>
       {/* Brand panel (desktop) */}
       {!dark && (
         <aside className="ink-surface relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-12 text-white lg:flex">
@@ -69,7 +70,7 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
             <div className="animate-float pointer-events-none absolute bottom-[-8rem] h-96 w-96 rounded-full bg-[#1a3f6e]/50 blur-[110px] ltr:left-[-6rem] rtl:right-[-6rem]" />
           </>
         ) : (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#eef2f8] via-bg-soft/60 to-white lg:from-white lg:via-white" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg-soft via-bg-soft/60 to-transparent lg:from-transparent lg:via-transparent" />
         )}
 
         <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between md:inset-x-6 md:top-6">
@@ -81,14 +82,17 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
           >
             {ar ? '→ الرئيسية' : '← Home'}
           </Link>
-          <button
-            onClick={toggleLang}
-            className={`rounded-full border px-3.5 py-2 text-[13px] transition-colors ${
-              dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-border bg-white text-navy hover:border-navy'
-            }`}
-          >
-            {t('lang.toggle')}
-          </button>
+          <div className="flex items-center gap-2">
+            {!dark && <ThemeToggle className="border-border bg-white text-navy hover:border-navy" />}
+            <button
+              onClick={toggleLang}
+              className={`rounded-full border px-3.5 py-2 text-[13px] transition-colors ${
+                dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-border bg-white text-navy hover:border-navy'
+              }`}
+            >
+              {t('lang.toggle')}
+            </button>
+          </div>
         </div>
 
         <div

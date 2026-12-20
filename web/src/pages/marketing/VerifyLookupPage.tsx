@@ -17,7 +17,7 @@ export function VerifyLookupPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-[#e9eef5] to-white px-4 py-16 md:py-24">
+    <div className="bg-gradient-to-b from-bg-soft to-white px-4 py-16 md:py-24">
       <div className="mx-auto max-w-xl rounded-3xl border border-border bg-white p-7 text-center shadow-[0_20px_50px_-30px_rgba(11,31,58,0.45)] md:p-10">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name="award" size={30} /></div>
         <h1 className="font-heading mb-2 text-[24px] font-bold text-navy md:text-[30px]">{ar ? 'التحقق من شهادة' : 'Verify a certificate'}</h1>

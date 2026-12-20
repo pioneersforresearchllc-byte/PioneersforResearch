@@ -239,7 +239,7 @@ export function QuotePage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-[#e9eef5] to-white px-4 py-10 md:py-16">
+    <div className="bg-gradient-to-b from-bg-soft to-white px-4 py-10 md:py-16">
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 text-center">
           <div className="mb-2 text-[13px] font-semibold tracking-[2px] text-accent">{tx('عرض سعر مخصّص', 'TAILORED QUOTE')}</div>

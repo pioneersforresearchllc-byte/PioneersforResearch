@@ -1,8 +1,9 @@
-import { useRef, useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
 import { HOW_STEPS } from '@/lib/homeContent'
 import { buttonClasses } from '@/components/ui/Button'
+import { Reveal } from '@/components/Reveal'
 
 // The "2030" layer of the marketing pages: a CSS-only 3D hero scene, cards
 // that lean toward the pointer, and the interactive "your journey" showcase.
@@ -15,13 +16,16 @@ function motionAllowed() {
 }
 
 /** Pointer-follow 3D lean for a `.tilt-card` element. */
-export function useTilt(max = 7) {
+function useTilt(max = 7) {
   const onMouseMove = (e: MouseEvent<HTMLElement>) => {
     if (!motionAllowed()) return
     const el = e.currentTarget
     const r = el.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width - 0.5
     const y = (e.clientY - r.top) / r.height - 0.5
+    // Where the glass sheen sits (see .tilt-card::after).
+    el.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`)
+    el.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`)
     el.style.setProperty('--tx', `${(x * max * 2).toFixed(2)}deg`)
     el.style.setProperty('--ty', `${(-y * max * 2).toFixed(2)}deg`)
   }
@@ -30,6 +34,18 @@ export function useTilt(max = 7) {
     e.currentTarget.style.removeProperty('--ty')
   }
   return { onMouseMove, onMouseLeave }
+}
+
+/** The site's glass card: fades up on scroll, leans toward the pointer and carries a sheen that follows it. */
+export function TiltCard({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const tilt = useTilt()
+  return (
+    <Reveal delay={delay} className="h-full">
+      <div {...tilt} className={`tilt-card glass-card group h-full overflow-hidden rounded-[26px] hover:border-gold-light/60 ${className}`}>
+        {children}
+      </div>
+    </Reveal>
+  )
 }
 
 /** A ring of the atom: laid into 3D by `angle`, spinning in its own plane. */
@@ -83,7 +99,7 @@ export function HeroScene3D() {
           <div className="text-[11.5px] text-white/60">{ar ? 'التحليل الإحصائي' : 'Statistical analysis'}</div>
           <div dir="ltr" className="text-[15px] font-bold text-white">p &lt; 0.05 ✓</div>
         </div>
-        <div className="absolute bottom-[26%] end-0 rounded-2xl bg-white/95 px-4 py-2.5 text-[13.5px] font-bold text-navy shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]" style={{ transform: 'translateZ(80px)' }}>
+        <div className="absolute bottom-[26%] end-0 rounded-2xl bg-[#f7f9fc] px-4 py-2.5 text-[13.5px] font-bold text-[#0b1f3a] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]" style={{ transform: 'translateZ(80px)' }}>
           {ar ? 'إشراف فردي 1:1' : '1:1 mentoring'}
         </div>
         <div className="absolute bottom-[6%] start-[4%] rounded-2xl bg-gold-light px-4 py-3 text-ink shadow-[0_24px_50px_-20px_rgba(201,162,75,0.7)]" style={{ transform: 'translateZ(160px)' }}>

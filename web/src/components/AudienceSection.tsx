@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
 import { Reveal } from '@/components/Reveal'
+import { TiltCard } from '@/components/home/Future'
 
 /** Illustration: an individual researcher / graduate. */
 function IndividualsArt() {
@@ -89,10 +90,7 @@ export function AudienceSection() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {cards.map((c) => (
-            <div
-              key={c.to}
-              className="flex flex-col rounded-[24px] border border-border bg-white p-8 transition-all duration-200 hover:-translate-y-1 hover:border-navy hover:shadow-[0_16px_36px_rgba(11,31,58,0.12)]"
-            >
+            <TiltCard key={c.to} className="flex flex-col p-8">
               <div className="mb-4 flex items-center gap-4">
                 {c.art}
                 <div>
@@ -111,7 +109,7 @@ export function AudienceSection() {
               >
                 {c.cta}
               </Link>
-            </div>
+            </TiltCard>
           ))}
         </div>
       </div>

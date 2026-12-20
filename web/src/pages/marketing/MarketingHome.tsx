@@ -20,7 +20,7 @@ import {
   TrustBadges,
   HeroTrustLine,
 } from '@/components/home/HomeExtras'
-import { HeroScene3D, JourneyShowcase, useTilt } from '@/components/home/Future'
+import { HeroScene3D, JourneyShowcase, TiltCard } from '@/components/home/Future'
 import { SiteComments } from '@/components/SiteComments'
 import { AudienceSection } from '@/components/AudienceSection'
 import { buttonClasses } from '@/components/ui/Button'
@@ -153,15 +153,15 @@ function useArticlePreviews() {
 }
 
 /** Start-aligned section heading used on the light sections of the homepage. */
-export function SectionTitle({ eyebrow, title, as: Tag = 'h2' }: { eyebrow?: string; title: string; as?: 'h1' | 'h2' }) {
+export function SectionTitle({ eyebrow, title, as: Tag = 'h2', dark }: { eyebrow?: string; title: string; as?: 'h1' | 'h2'; dark?: boolean }) {
   return (
     <div className="mx-auto mb-10 max-w-7xl">
       {eyebrow && (
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gold/12 px-3.5 py-1 text-[13px] font-semibold text-accent">
+        <div className={`mb-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[13px] font-semibold ${dark ? 'border border-gold/35 bg-gold/10 text-gold-light' : 'bg-gold/12 text-accent'}`}>
           <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {eyebrow}
         </div>
       )}
-      <Tag className="font-heading text-[28px] font-bold leading-tight text-navy md:text-[42px]">{title}</Tag>
+      <Tag className={`font-heading font-bold leading-tight ${dark ? 'text-[30px] text-white md:text-[48px]' : 'text-[28px] text-navy md:text-[42px]'}`}>{title}</Tag>
     </div>
   )
 }
@@ -193,67 +193,70 @@ export function OfferingSection({
   return (
     <>
     {asPage && <PageHero eyebrow={eyebrow} title={title} />}
-    <div id={id} className={`px-4 py-14 md:px-16 md:py-24 ${soft ? 'bg-bg-soft' : ''}`}>
-      {!asPage && <SectionTitle eyebrow={eyebrow} title={title} />}
+    <section id={id} className={`ink-surface px-4 py-16 md:px-16 md:py-24 ${soft ? '' : 'glow-bottom'}`}>
+      {!asPage && <SectionTitle eyebrow={eyebrow} title={title} dark />}
       {items.length > 0 ? (
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((c) => (
-            <Reveal
-              key={c.id}
-              className="group flex flex-col overflow-hidden rounded-[24px] border border-border bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-navy/30 hover:shadow-[0_24px_50px_-24px_rgba(11,31,58,0.35)]"
-            >
+          {items.map((c, i) => (
+            <TiltCard key={c.id} delay={(i % 3) * 80} className="flex flex-col">
               {c.image_url ? (
                 <img src={c.image_url} className="aspect-[1.9] w-full object-cover transition-transform duration-500 group-hover:scale-105" alt="" />
               ) : (
-                <div className="flex aspect-[1.9] w-full items-center justify-center bg-gradient-to-br from-navy via-[#14335c] to-[#1c4577] text-[38px] transition-transform duration-500 group-hover:scale-105">
-                  <Icon name={c.kind === 'program' ? 'graduation' : 'book'} size={40} stroke={1.5} className="text-white/75" />
+                <div className="flex aspect-[1.9] w-full items-center justify-center bg-gradient-to-br from-[#0b1f3a] via-[#14335c] to-[#1c4577] transition-transform duration-500 group-hover:scale-105">
+                  <Icon name={c.kind === 'program' ? 'graduation' : 'book'} size={40} stroke={1.5} className="text-[#dfe6f0]" />
                 </div>
               )}
-              <div className="flex flex-1 flex-col p-7">
-              <h3 className="mb-3 text-lg text-navy">{lang === 'en' ? c.title_en || c.title : c.title}</h3>
-              <p className="mb-4 text-[14.5px] leading-[1.9] text-muted">
+              <div className="flex flex-1 flex-col p-6">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="font-heading text-[15px] font-bold tracking-[2px] text-gold-light" dir="ltr">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span aria-hidden className="text-[18px] text-white/40 transition-colors group-hover:text-gold-light">{lang === 'ar' ? '↖' : '↗'}</span>
+              </div>
+              <h3 className="font-heading mb-3 text-[22px] font-bold leading-snug text-white">{lang === 'en' ? c.title_en || c.title : c.title}</h3>
+              <p className="mb-4 flex-1 text-[14px] leading-7 text-[#a9b6c9]">
                 {lang === 'en' ? c.description_en || c.description : c.description}
               </p>
               {/* No ratings yet → no row (an empty "0.0 (0)" reads as a bad score). */}
               {c.rating_count > 0 && (
                 <div className="mb-3 flex items-center gap-2">
                   <Stars avg={c.avg_rating} />
-                  <span className="text-[12.5px] text-muted">
+                  <span className="text-[12.5px] text-white/60">
                     {c.avg_rating.toFixed(1)} ({t('course.ratingCount', { count: String(c.rating_count) })})
                   </span>
                 </div>
               )}
-              <div className="mb-4 flex items-center justify-between">
-                <div className="text-[13px] font-semibold text-accent">{c.duration_label}</div>
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                <div className="text-[13px] font-semibold text-white/65">{c.duration_label}</div>
                 <div>
                   {c.code_only ? (
-                    <span className="rounded-full bg-navy/10 px-2.5 py-1 text-[12px] font-semibold text-navy">
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-white">
                       {t('course.codeOnlyBadge')}
                     </span>
                   ) : (
                     <>
                       {c.original_price_cents && c.original_price_cents > c.price_cents && (
-                        <span className="ml-2 text-[13px] text-faint line-through">
+                        <span className="me-2 text-[13px] text-white/45 line-through">
                           {formatSar(c.original_price_cents, t)}
                         </span>
                       )}
-                      <span className="text-[15px] font-bold text-navy">{formatSar(c.price_cents, t)}</span>
+                      <span className="font-heading text-[19px] font-bold text-gold-light">{formatSar(c.price_cents, t)}</span>
                     </>
                   )}
                 </div>
               </div>
-              <Link to={`/course/${c.id}`} className={buttonClasses('primary', 'md', 'mt-auto w-full')}>
+              <Link to={`/course/${c.id}`} className={buttonClasses('gold', 'md', 'mt-auto w-full')}>
                 {ctaLabel}
                 <span aria-hidden className="transition-transform duration-200 group-hover:-translate-x-1 rtl:group-hover:translate-x-1">←</span>
               </Link>
               </div>
-            </Reveal>
+            </TiltCard>
           ))}
         </div>
       ) : (
-        <div className="text-center text-[14.5px] text-faint">{empty}</div>
+        <div className="text-center text-[14.5px] text-white/55">{empty}</div>
       )}
-    </div>
+    </section>
     </>
   )
 }
@@ -276,7 +279,6 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
   } = useQuery({ queryKey: ['marketing-services'], queryFn: listServices })
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const [openId, setOpenId] = useState<string | null>(null)
-  const tilt = useTilt()
 
   // Fixed-price packages give a "from" price; otherwise the service's own
   // direct price is shown (with a struck-through original when discounted).
@@ -335,11 +337,7 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
             const audience = d ? sdText(d, 'audience', ar) : ''
             const scope = d ? lines(sdText(d, 'features', ar)).slice(0, 4) : []
             return (
-              <Reveal key={s.id} delay={(i % 3) * 80} className="h-full">
-                <div
-                  {...tilt}
-                  className="tilt-card glass-card group flex h-full flex-col overflow-hidden rounded-[26px] hover:border-gold-light/60 hover:bg-white/[0.07]"
-                >
+              <TiltCard key={s.id} delay={(i % 3) * 80} className="flex flex-col">
                   <div className="px-6 pb-4 pt-6">
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <span className="font-heading text-[15px] font-bold tracking-[2px] text-gold-light" dir="ltr">
@@ -413,8 +411,7 @@ export function ServicesSection({ asPage }: { asPage?: boolean } = {}) {
                       </Link>
                     </div>
                   </div>
-                </div>
-              </Reveal>
+              </TiltCard>
             )
           })}
         </div>

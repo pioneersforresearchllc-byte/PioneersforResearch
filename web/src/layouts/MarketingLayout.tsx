@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { LogoLoader } from '@/components/LogoLoader'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
@@ -11,6 +11,8 @@ import { NationalDayCelebration } from '@/components/NationalDayCelebration'
 import { PageTransition } from '@/components/ui/motion'
 import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { GlassNav } from '@/components/GlassNav'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const dashboardPathFor = (role: string) =>
   role === 'student'
@@ -54,34 +56,34 @@ export function MarketingLayout() {
   }
   const whatsapp = resolveWhatsapp(siteContent)
 
-  const linkCls = 'rounded-full px-3 py-2 text-white/75 no-underline transition-colors hover:bg-white/[0.06] hover:text-white'
+  const linkCls = 'relative z-10 rounded-full px-3 py-2 xl:px-2.5 min-[1400px]:px-3 text-white/75 no-underline transition-colors hover:text-white aria-[current=page]:text-white'
   const navLinks = (
     <>
       {!isTeacherSession && (
         <>
-          <Link to="/services" className={linkCls} onClick={() => setMenuOpen(false)}>
+          <NavLink to="/services" className={linkCls} onClick={() => setMenuOpen(false)}>
             {t('nav.services')}
-          </Link>
-          <Link to="/courses" className={linkCls} onClick={() => setMenuOpen(false)}>
+          </NavLink>
+          <NavLink to="/courses" className={linkCls} onClick={() => setMenuOpen(false)}>
             {t('nav.courses')}
-          </Link>
-          <Link to="/cpd" className={linkCls} onClick={() => setMenuOpen(false)}>
+          </NavLink>
+          <NavLink to="/cpd" className={linkCls} onClick={() => setMenuOpen(false)}>
             {t('nav.cpd')}
-          </Link>
+          </NavLink>
         </>
       )}
-      <Link to="/institutions" className={linkCls} onClick={() => setMenuOpen(false)}>
+      <NavLink to="/institutions" className={linkCls} onClick={() => setMenuOpen(false)}>
         {t('nav.institutions')}
-      </Link>
-      <Link to="/articles" className={linkCls} onClick={() => setMenuOpen(false)}>
+      </NavLink>
+      <NavLink to="/articles" className={linkCls} onClick={() => setMenuOpen(false)}>
         {t('nav.resources')}
-      </Link>
-      <Link to="/about" className={linkCls} onClick={() => setMenuOpen(false)}>
+      </NavLink>
+      <NavLink to="/about" className={linkCls} onClick={() => setMenuOpen(false)}>
         {t('nav.about')}
-      </Link>
-      <Link to="/contact" className={linkCls} onClick={() => setMenuOpen(false)}>
+      </NavLink>
+      <NavLink to="/contact" className={linkCls} onClick={() => setMenuOpen(false)}>
         {t('nav.contact')}
-      </Link>
+      </NavLink>
     </>
   )
 
@@ -134,13 +136,13 @@ export function MarketingLayout() {
   const brandSub = lang === 'en' ? 'الرواد الاستشارية للتدريب والأبحاث' : 'Pioneers Consulting for Training and Research'
 
   return (
-    <div dir={dir} lang={lang} className="min-h-screen w-full bg-white text-navy">
+    <div dir={dir} lang={lang} className="site-root min-h-screen w-full bg-white text-navy">
       <AnnouncementPopup />
       <NationalDayCelebration />
       <WhatsAppFab number={whatsapp} />
       {/* Dark frosted bar: reads as part of the ink heroes below it. */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 md:px-10">
+      <header className="ink-flip sticky top-0 z-30 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 md:px-10 xl:gap-3 xl:px-6 min-[1400px]:px-10">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 no-underline">
             <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 md:h-11 md:w-11" />
             <span className="flex min-w-0 flex-col leading-tight">
@@ -148,18 +150,21 @@ export function MarketingLayout() {
               <span className="truncate text-[10px] text-white/55 md:text-[11px]" dir={lang === 'en' ? 'rtl' : 'ltr'}>{brandSub}</span>
             </span>
           </Link>
-          <nav aria-label={lang === 'en' ? 'Main' : 'القائمة الرئيسية'} className="hidden items-center gap-0.5 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] p-1 text-[14.5px] xl:flex">
+          <GlassNav label={lang === 'en' ? 'Main' : 'القائمة الرئيسية'} lang={lang}>
             {navLinks}
-          </nav>
-          <div className="hidden items-center gap-2 whitespace-nowrap xl:flex">{authLinks}</div>
-          <button
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={lang === 'en' ? 'Menu' : 'القائمة'}
-            aria-expanded={menuOpen}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white xl:hidden"
-          >
-            <Icon name={menuOpen ? 'x' : 'menu'} size={18} />
-          </button>
+          </GlassNav>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle className="border-white/15 text-white/80 hover:border-white/40 hover:text-white" />
+            <div className="hidden items-center gap-2 whitespace-nowrap xl:flex">{authLinks}</div>
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={lang === 'en' ? 'Menu' : 'القائمة'}
+              aria-expanded={menuOpen}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white xl:hidden"
+            >
+              <Icon name={menuOpen ? 'x' : 'menu'} size={18} />
+            </button>
+          </div>
         </div>
         {menuOpen && (
           <div className="fade-in flex flex-col gap-4 border-t border-white/10 px-4 py-4 xl:hidden">
@@ -176,7 +181,7 @@ export function MarketingLayout() {
         </Suspense>
       </PageTransition>
 
-      <footer className="relative overflow-hidden bg-ink text-white">
+      <footer className="ink-flip relative overflow-hidden bg-ink text-white">
         <div className="pointer-events-none absolute -top-24 h-72 w-72 rounded-full bg-gold/10 blur-[100px] ltr:right-0 rtl:left-0" />
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 md:px-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           {/* Brand */}

@@ -136,7 +136,7 @@ export function RegisterOtpPage() {
       </div>
 
       {devCode && (
-        <div className="mb-4.5 rounded-lg border border-[#ecdfb8] bg-[#faf6ea] px-4 py-3 text-center text-[13px] text-[#8a6d2f]">
+        <div className="mb-4.5 rounded-lg border border-[#ecdfb8] bg-gold/10 px-4 py-3 text-center text-[13px] text-[#8a6d2f]">
           {t('registerOtp.sandboxNote')} <b>{devCode}</b>
         </div>
       )}

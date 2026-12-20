@@ -63,7 +63,7 @@ export function TrustBadges() {
     { icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></>, ar: 'خطة زمنية متفق عليها', en: 'Agreed timeline' },
   ]
   return (
-    <div className="border-y border-white/10 bg-ink-2 px-4 py-6 md:px-16">
+    <div className="ink-flip border-y border-white/10 bg-ink-2 px-4 py-6 md:px-16">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 md:grid-cols-4">
         {items.map((it, i) => (
           <Reveal key={i} className="flex items-center gap-3 rounded-xl px-2 py-1.5">

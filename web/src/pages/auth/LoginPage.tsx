@@ -129,7 +129,7 @@ export function LoginPage() {
         <div className="h-px flex-1 bg-border" />
       </div>
 
-      <div className="mb-5 flex rounded-lg bg-[#f0f3f7] p-1">
+      <div className="mb-5 flex rounded-lg bg-border-2 p-1">
         <button
           type="button"
           onClick={() => setRole('student')}
