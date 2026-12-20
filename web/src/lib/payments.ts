@@ -20,6 +20,8 @@ export function cardPaymentError(code: string, ar: boolean): string {
   if (code.includes('consent_required'))
     return tx('تعذّر تسجيل موافقتك، فلم تبدأ عملية الدفع. حدّث الصفحة وحدّد مربع الموافقة ثم حاول مجددًا.', 'Your consent could not be recorded, so no payment was started. Refresh the page, tick the consent box and try again.')
   if (code.includes('invalid_code')) return tx('كود الخصم غير صالح.', 'The discount code is not valid.')
+  if (code.includes('too_many_attempts'))
+    return tx('محاولات كثيرة لإدخال الكود. حاول مجددًا بعد ساعة.', 'Too many code attempts. Please try again in an hour.')
   if (code.includes('amount_too_large'))
     return tx('المبلغ أكبر من الحد المسموح للدفع بالبطاقة، يُرجى الدفع بالتحويل البنكي.', 'This amount is above the card payment limit; please pay by bank transfer.')
   if (code.includes('amount_too_small')) return tx('المبلغ أقل من الحد الأدنى للدفع بالبطاقة (5 ريالات).', 'The amount is below the card minimum (SAR 5).')

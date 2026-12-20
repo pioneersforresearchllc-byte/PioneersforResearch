@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { legalDocsHash, listConsentEvidence, TERMS_VERSION, type AcceptanceRow, type ConsentRow } from '@/lib/legal'
 import { LoadingState } from '@/components/LoadingState'
+import { csvCell } from '@/lib/csv'
 
 const KIND_LABEL: Record<string, { ar: string; en: string }> = {
   payment_no_refund: { ar: 'إقرار عدم الاسترداد عند الدفع', en: 'No-refund acknowledgement at payment' },
@@ -13,15 +14,11 @@ const KIND_LABEL: Record<string, { ar: string; en: string }> = {
   consultant_agreement: { ar: 'قبول اتفاقية المدرّب', en: 'Trainer Agreement accepted' },
 }
 
-function csvCell(v: unknown) {
-  const s = v == null ? '' : String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
 
 function downloadCsv(name: string, rows: Record<string, unknown>[]) {
   if (rows.length === 0) return
   const cols = Object.keys(rows[0])
-  const body = [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n')
+  const body = [cols.map(csvCell).join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n')
   // BOM so Excel opens Arabic text correctly.
   const blob = new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a')

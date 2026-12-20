@@ -3,6 +3,7 @@
 // match the enrolment is created with the service role, bypassing the paid-
 // course guard — but only because the correct secret code was supplied.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { guessBlocked, recordWrongGuess } from '../_shared/guessLimit.ts'
 
 function firstFromJsonDict(raw: string | undefined): string {
   if (!raw) return ''
@@ -67,12 +68,16 @@ async function handle(req: Request): Promise<Response> {
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle()
   if (!profile || profile.role !== 'student') return json({ error: 'students only' }, 403)
 
+  const guessKey = `course-code:${user.id}`
+  if (await guessBlocked(admin, guessKey)) return json({ error: 'too_many_attempts' }, 429)
+
   const { data: row } = await admin
     .from('course_access_codes')
     .select('code')
     .eq('course_id', courseId)
     .maybeSingle()
   if (!row || row.code.trim().toLowerCase() !== code.toLowerCase()) {
+    await recordWrongGuess(admin, guessKey)
     return json({ error: 'invalid_code' }, 400)
   }
 

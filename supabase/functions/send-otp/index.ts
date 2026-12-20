@@ -41,12 +41,14 @@ const SMTP_USER = Deno.env.get('SMTP_USER')
 const SMTP_PASS = Deno.env.get('SMTP_PASS')
 const SMTP_FROM = Deno.env.get('SMTP_FROM') || SMTP_USER || ''
 const RESEND_COOLDOWN_MS = 5 * 60 * 1000
+const MAX_CODES_PER_DAY = 10
+const DAY_MS = 24 * 60 * 60 * 1000
 // A device that verified an OTP within this window skips the email on its next
 // logins. Kept in sync with is_verified_owner()'s 48h re-auth window.
 const TRUST_WINDOW_MS = 48 * 60 * 60 * 1000
 
 // Browser calls to Edge Functions are cross-origin (the site runs on
-// Vercel, the function on supabase.co), so without these headers the
+// Cloudflare Pages, the function on supabase.co), so without these headers the
 // browser blocks the response entirely — curl/server-to-server calls never
 // hit this since CORS is a browser-only enforcement.
 const CORS_HEADERS = {
@@ -188,6 +190,16 @@ Deno.serve(async (req) => {
     const waitMs = RESEND_COOLDOWN_MS - (Date.now() - new Date(recent.created_at).getTime())
     if (waitMs > 0) return json({ error: 'rate_limited', retryAfterSeconds: Math.ceil(waitMs / 1000) }, 429)
   }
+
+  // Daily cap on codes sent (migration 0097 counts guesses per code): with 5
+  // tries per code this keeps guessing to a handful of tries a day.
+  const { count: sentToday } = await admin
+    .from('admin_login_otps')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .not('code_hash', 'in', '(trusted-device-skip,review-account-skip)')
+    .gt('created_at', new Date(Date.now() - DAY_MS).toISOString())
+  if ((sentToday ?? 0) >= MAX_CODES_PER_DAY) return json({ error: 'rate_limited', retryAfterSeconds: 3600 }, 429)
 
   const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000))
   const codeHash = await sha256Hex(code)

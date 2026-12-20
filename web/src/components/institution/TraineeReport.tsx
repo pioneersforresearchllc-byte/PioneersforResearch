@@ -3,6 +3,7 @@ import { useLanguage } from '@/lib/i18n'
 import { getTraineeReport, type TraineeRow } from '@/lib/institutionTracking'
 import { LoadingState } from '@/components/LoadingState'
 import { Icon } from '@/components/ui/Icon'
+import { csvCell } from '@/lib/csv'
 
 type Tx = (a: string, e: string) => string
 
@@ -48,8 +49,7 @@ function rowCells(r: TraineeRow, tx: Tx, locale: string): string[] {
 }
 
 function downloadCsv(rows: TraineeRow[], tx: Tx, locale: string, fileName: string) {
-  const q = (v: string) => `"${v.replace(/"/g, '""')}"`
-  const lines = [columns(tx).map(q).join(','), ...rows.map((r) => rowCells(r, tx, locale).map(q).join(','))]
+  const lines = [columns(tx).map(csvCell).join(','), ...rows.map((r) => rowCells(r, tx, locale).map(csvCell).join(','))]
   // BOM so Excel opens Arabic text correctly.
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)

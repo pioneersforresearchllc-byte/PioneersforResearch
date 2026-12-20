@@ -57,6 +57,12 @@ async function handle(req: Request): Promise<Response> {
   const { data: institutionId } = await userClient.rpc('current_institution_id')
   if (!institutionId) return json({ error: 'no institution' }, 400)
 
+  // The caller's own account must already be approved: a pending (or rejected)
+  // institution account cannot add anyone.
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })
+  const { data: callerProfile } = await admin.from('profiles').select('status').eq('id', user.id).maybeSingle()
+  if (!callerProfile || callerProfile.status !== 'active') return json({ error: 'account not approved' }, 403)
+
   let body: { name?: string; username?: string; email?: string; password?: string; memberRole?: string }
   try {
     body = await req.json()
@@ -68,9 +74,7 @@ async function handle(req: Request): Promise<Response> {
   if (!name?.trim() || !username?.trim() || !email?.trim() || !password) {
     return json({ error: 'missing required fields' }, 400)
   }
-  if (password.length < 6) return json({ error: 'password too short' }, 400)
-
-  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })
+  if (password.length < 8) return json({ error: 'password too short' }, 400)
 
   const { data: created, error: createErr } = await admin.auth.admin.createUser({
     email: email.trim(),
@@ -79,12 +83,13 @@ async function handle(req: Request): Promise<Response> {
   })
   if (createErr || !created.user) return json({ error: createErr?.message ?? 'could not create account' }, 400)
 
-  // Team members are institution accounts too, active immediately — the
-  // organisation itself was already verified.
+  // Every new team member waits for the platform owner's approval, whether
+  // or not the institution itself is verified. The owner activates it from
+  // the Institutions page; until then RequireRole keeps it on the pending page.
   const { error: profileErr } = await admin.from('profiles').insert({
     id: created.user.id,
     role: 'institution',
-    status: 'active',
+    status: 'pending',
     name: name.trim(),
     username: username.trim(),
   })
@@ -101,5 +106,5 @@ async function handle(req: Request): Promise<Response> {
     return json({ error: memberErr.message }, 500)
   }
 
-  return json({ created: true })
+  return json({ created: true, pending: true })
 }

@@ -14,7 +14,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const ADMIN_ERRORS: Record<string, { ar: string; en: string }> = {
   invalid_email: { ar: 'البريد الإلكتروني غير صحيح — اكتب بريدًا كاملًا مثل name@example.com', en: 'Invalid email — enter a full address like name@example.com' },
   invalid_username: { ar: 'اسم المستخدم من 3 إلى 30 حرفًا بدون مسافات أو @', en: 'Username must be 3–30 characters, no spaces or @' },
-  password_short: { ar: 'كلمة المرور 6 أحرف على الأقل', en: 'Password must be at least 6 characters' },
+  password_short: { ar: 'كلمة المرور 8 أحرف على الأقل', en: 'Password must be at least 8 characters' },
   username_taken: { ar: 'اسم المستخدم مستخدم بالفعل', en: 'That username is already taken' },
   email_in_use: { ar: 'هذا البريد مرتبط بحساب آخر في المنصة', en: 'This email already belongs to another account' },
   missing_fields: { ar: 'املأ جميع الحقول', en: 'Fill in all fields' },
@@ -52,7 +52,7 @@ function NewAdminModal({ onClose, onCreated }: { onClose: () => void; onCreated:
   const [error, setError] = useState('')
 
   const submit = async () => {
-    if (!name.trim() || !username.trim() || !email.trim() || password.length < 6) {
+    if (!name.trim() || !username.trim() || !email.trim() || password.length < 8) {
       setError(t('oAdmins.fillFields'))
       return
     }

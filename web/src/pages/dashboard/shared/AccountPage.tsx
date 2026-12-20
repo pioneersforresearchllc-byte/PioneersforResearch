@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
-import { changePassword, updateAvatarUrl, updateProfileDetails, uploadAvatar } from '@/lib/account'
+import { changePassword, getMyNationalId, saveMyNationalId, updateAvatarUrl, updateProfileDetails, uploadAvatar } from '@/lib/account'
 import { disablePush, enablePush, getPushState, type PushState } from '@/lib/push'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatPhone, getMyPhone, normalizePhone, savePhone } from '@/lib/phone'
@@ -165,14 +165,25 @@ function MyPhoneCard({ userId }: { userId: string }) {
 /** Saudi national ID / Iqama — required to issue NELC-accredited course
  *  certificates. Private: visible to the learner and the platform owner only. */
 function NationalIdCard() {
-  const { profile, refreshProfile } = useAuth()
+  const { profile } = useAuth()
   const { lang } = useLanguage()
   const ar = lang === 'ar'
-  const [value, setValue] = useState(profile?.national_id ?? '')
+  const queryClient = useQueryClient()
+  const userId = profile?.id ?? ''
+  const { data: storedId = '' } = useQuery({
+    queryKey: ['my-national-id', userId],
+    queryFn: () => getMyNationalId(userId),
+    enabled: !!userId,
+  })
+  const [value, setValue] = useState('')
+  const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  useEffect(() => {
+    if (!touched) setValue(storedId)
+  }, [storedId, touched])
   if (!profile) return null
-  const saved = /^[0-9]{10}$/.test((profile.national_id ?? '').trim())
+  const saved = /^[0-9]{10}$/.test(storedId.trim())
   const valid = /^[0-9]{10}$/.test(value.trim())
 
   const save = async () => {
@@ -183,8 +194,9 @@ function NationalIdCard() {
     setBusy(true)
     setMsg('')
     try {
-      await updateProfileDetails(profile.id, { national_id: value.trim() })
-      await refreshProfile()
+      await saveMyNationalId(profile.id, value.trim())
+      await queryClient.invalidateQueries({ queryKey: ['my-national-id', userId] })
+      setTouched(false)
       setMsg(ar ? 'تم الحفظ ✓' : 'Saved ✓')
     } catch {
       setMsg(ar ? 'تعذّر الحفظ' : 'Could not save')
@@ -213,13 +225,16 @@ function NationalIdCard() {
           dir="ltr"
           inputMode="numeric"
           value={value}
-          onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 10))}
+          onChange={(e) => {
+            setTouched(true)
+            setValue(e.target.value.replace(/\D/g, '').slice(0, 10))
+          }}
           placeholder="10XXXXXXXX"
           className="flex-1 rounded-md border border-border px-3.5 py-2.5 text-[14px]"
         />
         <button
           onClick={() => void save()}
-          disabled={busy || !valid || value.trim() === (profile.national_id ?? '').trim()}
+          disabled={busy || !valid || value.trim() === storedId.trim()}
           className="rounded-md bg-navy px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
         >
           {ar ? 'حفظ' : 'Save'}
@@ -368,7 +383,7 @@ export function AccountPage() {
   }
 
   const savePassword = async () => {
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       setPassMessage(t('account.passwordLength'))
       return
     }

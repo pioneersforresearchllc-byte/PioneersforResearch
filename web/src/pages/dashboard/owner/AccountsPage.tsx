@@ -254,7 +254,7 @@ function ManageUserModal({ account, onClose, onChanged }: { account: AccountRow;
             />
             <button
               onClick={setPass}
-              disabled={busy || password.length < 6}
+              disabled={busy || password.length < 8}
               className="rounded-lg bg-navy px-4 py-2 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
             >
               {t('adminAccounts.setPassword')}

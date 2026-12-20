@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     const targetId = body.userId
     const newPassword = body.newPassword || ''
     if (!targetId) return json({ error: 'missing userId' }, 400)
-    if (newPassword.length < 6) return json({ error: 'password too short' }, 400)
+    if (newPassword.length < 8) return json({ error: 'password too short' }, 400)
 
     const { error } = await admin.auth.admin.updateUserById(targetId, { password: newPassword })
     if (error) return json({ error: error.message }, 500)

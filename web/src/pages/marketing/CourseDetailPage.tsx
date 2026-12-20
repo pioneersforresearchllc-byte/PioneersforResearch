@@ -385,7 +385,9 @@ export function CourseDetailPage() {
       ? t('checkout.reasonNewUsers')
       : reason === 'first_purchase_only'
         ? t('checkout.reasonFirstPurchase')
-        : t('checkout.invalidCode')
+        : reason === 'too_many_attempts'
+          ? t('checkout.tooManyAttempts')
+          : t('checkout.invalidCode')
 
   const redeem = async () => {
     if (!session) {
@@ -401,7 +403,13 @@ export function CourseDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ['course-detail', id] })
     } catch (e) {
       const msg = e instanceof Error ? e.message : ''
-      setAccessMsg(msg.includes('invalid_code') ? t('course.redeemInvalid') : msg || t('course.redeemInvalid'))
+      setAccessMsg(
+        msg.includes('too_many_attempts')
+          ? t('checkout.tooManyAttempts')
+          : msg.includes('invalid_code')
+            ? t('course.redeemInvalid')
+            : msg || t('course.redeemInvalid'),
+      )
     } finally {
       setRedeeming(false)
     }

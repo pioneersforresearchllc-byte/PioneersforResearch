@@ -29,6 +29,8 @@ const SMTP_USER = Deno.env.get('SMTP_USER')
 const SMTP_PASS = Deno.env.get('SMTP_PASS')
 const SMTP_FROM = Deno.env.get('SMTP_FROM') || SMTP_USER || ''
 const RESEND_COOLDOWN_MS = 5 * 60 * 1000
+const MAX_CODES_PER_DAY = 5
+const DAY_MS = 24 * 60 * 60 * 1000
 const SEND_TIMEOUT_MS = 15 * 1000
 
 const CORS_HEADERS = {
@@ -85,9 +87,9 @@ async function sendOtpEmail(to: string, code: string): Promise<'sent' | 'not_con
     ])
     return 'sent'
   } catch (err) {
-    // Real delivery failure — most likely Gmail's daily/weekly personal
-    // sending limit was hit, not a bad address. Caller falls back to a
-    // lighter domain check instead of hard-blocking registration.
+    // Real delivery failure — most likely the mailbox's sending limit was
+    // hit, not a bad address. The caller asks the customer to resend; the
+    // account is never accepted without a verified code.
     console.error('smtp send failed', err)
     return 'failed'
   } finally {
@@ -97,13 +99,9 @@ async function sendOtpEmail(to: string, code: string): Promise<'sent' | 'not_con
   }
 }
 
-// Used only when real SMTP delivery fails (see above) — confirms the
-// email's domain can receive mail at all (e.g. gmail.com resolves, a typo'd
-// or fake domain doesn't), without actually sending anything. This can't
-// confirm the specific mailbox exists — true per-mailbox verification would
-// require an SMTP RCPT TO probe, which Gmail deliberately ignores — but it
-// stops obviously fake addresses while letting real users through when our
-// own send quota is the blocker, not their email.
+// Used only when real SMTP delivery fails (see above) — tells a typo'd or
+// fake domain (no mail server) apart from our own sending problem, so the
+// customer gets "check your email address" instead of "try again".
 async function domainHasMx(email: string): Promise<boolean> {
   const domain = email.split('@')[1]
   if (!domain) return false
@@ -152,6 +150,15 @@ Deno.serve(async (req) => {
     if (waitMs > 0) return json({ error: 'rate_limited', retryAfterSeconds: Math.ceil(waitMs / 1000) }, 429)
   }
 
+  // Daily cap on codes sent (migration 0097 counts guesses per code): with 5
+  // tries per code this keeps guessing to a handful of tries a day.
+  const { count: sentToday } = await admin
+    .from('signup_otps')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .gt('created_at', new Date(Date.now() - DAY_MS).toISOString())
+  if ((sentToday ?? 0) >= MAX_CODES_PER_DAY) return json({ error: 'rate_limited', retryAfterSeconds: 3600 }, 429)
+
   const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000))
   const codeHash = await sha256Hex(code)
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
@@ -167,19 +174,14 @@ Deno.serve(async (req) => {
 
   const emailResult = await sendOtpEmail(user.email, code)
 
+  // Sending failed: never accept the account without a confirmed email.
+  // Drop the unsent code (so the 5-minute resend wait does not apply to a code
+  // nobody received) and tell the client; the code page offers "resend".
   if (emailResult === 'failed') {
+    await admin.from('signup_otps').delete().eq('id', otpRow.id)
     const validDomain = await domainHasMx(user.email)
     if (!validDomain) return json({ error: 'invalid_email' }, 400)
-
-    // Can't deliver the code ourselves — auto-verify instead of permanently
-    // blocking a real user because our own email sending failed.
-    const { error: updateErr } = await admin
-      .from('signup_otps')
-      .update({ consumed: true, verified_at: new Date().toISOString() })
-      .eq('id', otpRow.id)
-    if (updateErr) return json({ error: updateErr.message }, 500)
-
-    return json({ sent: true, emailed: false, autoVerified: true })
+    return json({ error: 'email_send_failed' }, 503)
   }
 
   return json({

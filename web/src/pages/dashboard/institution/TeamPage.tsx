@@ -29,7 +29,7 @@ export function InstitutionTeamPage() {
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['institution-members'] })
 
   const add = async () => {
-    if (!name.trim() || !username.trim() || !email.trim() || password.length < 6) {
+    if (!name.trim() || !username.trim() || !email.trim() || password.length < 8) {
       setError(t('instTeam.fillFields'))
       setMessage('')
       return
@@ -118,6 +118,11 @@ export function InstitutionTeamPage() {
               <div className="text-[12.5px] text-muted">@{m.username}</div>
             </div>
             <div className="flex items-center gap-3">
+              {m.status !== 'active' && (
+                <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[11.5px] font-semibold text-gold">
+                  {m.status === 'rejected' ? t('instTeam.statusRejected') : t('instTeam.statusPending')}
+                </span>
+              )}
               <span className="rounded-full bg-bg-soft px-2.5 py-1 text-[11.5px] font-semibold text-navy">
                 {roleLabel(m.member_role)}
               </span>

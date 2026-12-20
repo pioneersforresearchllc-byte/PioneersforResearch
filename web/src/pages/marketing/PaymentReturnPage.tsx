@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { confirmCardPayment, type CardPaymentStatus } from '@/lib/payments'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { safeInternalPath } from '@/lib/safePath'
 
 /**
  * Where Paylink sends the payer back. It asks our server to check the payment
@@ -18,9 +19,8 @@ export function PaymentReturnPage() {
   const [params] = useSearchParams()
   const order = params.get('order') ?? ''
   const cancelledByPayer = params.get('cancelled') === '1'
-  const rawBack = params.get('back') ?? '/'
   // Only same-site paths, never an outside address.
-  const back = rawBack.startsWith('/') && !rawBack.startsWith('//') ? rawBack : '/'
+  const back = safeInternalPath(params.get('back'), '/')
   const [status, setStatus] = useState<CardPaymentStatus | 'checking'>('checking')
 
   useEffect(() => {

@@ -94,13 +94,15 @@ Deno.serve(async (req) => {
 })
 
 async function handle(p: Payload): Promise<Response> {
-  // Learner: profile (name, national_id) + auth email.
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('name, national_id')
-    .eq('id', p.student_id)
+  // Learner: name (profiles) + national ID (profile_private, migration 0097)
+  // + auth email.
+  const { data: profile } = await admin.from('profiles').select('name').eq('id', p.student_id).maybeSingle()
+  const { data: priv } = await admin
+    .from('profile_private')
+    .select('national_id')
+    .eq('user_id', p.student_id)
     .maybeSingle()
-  const nationalId = (profile?.national_id || '').trim()
+  const nationalId = (priv?.national_id || '').trim()
   if (!nationalId) {
     await logRow({ event: p.event!, course_id: p.course_id!, student_id: p.student_id!, status: 0, response: 'skipped: no national_id' })
     return json({ ok: true, skipped: 'no_national_id' })

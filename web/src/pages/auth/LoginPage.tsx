@@ -9,6 +9,7 @@ import { GoogleButton } from '@/components/GoogleButton'
 import { googleSignInAvailable } from '@/lib/platform'
 import { Button } from '@/components/ui/Button'
 import { useLanguage } from '@/lib/i18n'
+import { safeInternalPath } from '@/lib/safePath'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -22,7 +23,7 @@ export function LoginPage() {
   const passwordResetDone = !!(location.state as { passwordResetDone?: boolean } | null)?.passwordResetDone
   // A safe internal path to return to after login (e.g. from an emailed link).
   const rawRedirect = new URLSearchParams(location.search).get('redirect')
-  const redirect = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : null
+  const redirect = safeInternalPath(rawRedirect)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()

@@ -1,6 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
-import { listInstitutions, rejectInstitution, verifyInstitution, type Institution } from '@/lib/institutions'
+import {
+  listInstitutions,
+  listPendingInstitutionMembers,
+  rejectInstitution,
+  setInstitutionMemberStatus,
+  verifyInstitution,
+  type Institution,
+} from '@/lib/institutions'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { OrgPackagesEditor } from './OrgPackagesEditor'
@@ -114,7 +121,53 @@ export function OwnerInstitutionsPage() {
                 {t('oInst.reject')}
               </button>
             </div>
+            <PendingMembersPanel institutionId={inst.id} />
             {inst.verified && <InstitutionCoursesPanel institutionId={inst.id} institutionName={inst.name} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Team members an institution added: none can sign in until the owner approves them. */
+function PendingMembersPanel({ institutionId }: { institutionId: string }) {
+  const { t } = useLanguage()
+  const queryClient = useQueryClient()
+  const queryKey = ['institution-pending-members', institutionId]
+  const { data } = useQuery({ queryKey, queryFn: () => listPendingInstitutionMembers(institutionId) })
+  if (!data || data.length === 0) return null
+
+  const decide = async (userId: string, status: 'active' | 'rejected') => {
+    if (status === 'rejected' && !confirm(t('oInst.confirmRejectMember'))) return
+    await setInstitutionMemberStatus(userId, status)
+    void queryClient.invalidateQueries({ queryKey })
+  }
+
+  return (
+    <div className="mt-4 rounded-lg border border-gold/40 bg-gold/5 p-3.5">
+      <div className="mb-2.5 text-[13px] font-semibold text-navy">{t('oInst.pendingMembers')}</div>
+      <div className="flex flex-col gap-2">
+        {data.map((m) => (
+          <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white p-2.5">
+            <div className="text-[13px]">
+              <span className="font-semibold text-navy">{m.name || '—'}</span>
+              <span className="text-muted"> · @{m.username}</span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => void decide(m.user_id, 'active')}
+                className="rounded-md bg-navy px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-navy-hover"
+              >
+                {t('oInst.approveMember')}
+              </button>
+              <button
+                onClick={() => void decide(m.user_id, 'rejected')}
+                className="rounded-md border border-error px-3 py-1.5 text-[12px] text-error hover:bg-error-bg"
+              >
+                {t('oInst.rejectMember')}
+              </button>
+            </div>
           </div>
         ))}
       </div>

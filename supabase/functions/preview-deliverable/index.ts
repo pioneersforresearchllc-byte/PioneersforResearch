@@ -83,6 +83,9 @@ Deno.serve(async (req) => {
     }
     if (!allowed) return err('forbidden', 403)
 
+    // The file must sit in this request's own folder: access was checked
+    // against d.request_id, so a path into another request is refused.
+    if (!d.path.startsWith(`${d.request_id}/final/`) || d.path.includes('..')) return err('forbidden', 403)
     if (!/\.pdf$/i.test(d.path)) return err('preview supports PDF only', 415)
 
     const { data: file, error: dlErr } = await admin.storage.from('service-files').download(d.path)

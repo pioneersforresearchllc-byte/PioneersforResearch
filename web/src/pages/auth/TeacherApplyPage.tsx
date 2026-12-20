@@ -94,7 +94,7 @@ export function TeacherApplyPage() {
       setError(t('teacherApply.requiredFields'))
       return
     }
-    if (!googleMode && password.length < 6) {
+    if (!googleMode && password.length < 8) {
       setError(t('teacherApply.passwordLength'))
       return
     }
