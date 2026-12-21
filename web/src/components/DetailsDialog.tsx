@@ -110,7 +110,7 @@ export function DetailsDialog({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="zoom-in flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_40px_120px_-20px_rgba(0,0,0,0.7)] sm:rounded-[28px]"
+        className="zoom-in flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden [@media(max-height:720px)]:overflow-y-auto rounded-t-[28px] bg-white shadow-[0_40px_120px_-20px_rgba(0,0,0,0.7)] sm:rounded-[28px]"
       >
         {/* Header */}
         <div className="ink-surface shrink-0 px-6 pb-6 pt-6 text-white md:px-8">
@@ -143,7 +143,7 @@ export function DetailsDialog({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 md:px-8">
+        <div className="flex-1 overflow-y-auto px-6 py-6 md:px-8 [@media(max-height:720px)]:flex-none [@media(max-height:720px)]:overflow-visible">
           {description && (
             <div className="mb-5">
               <h4 className="mb-2 text-[13px] font-semibold tracking-[1.5px] text-accent">{overviewLabel}</h4>
@@ -169,7 +169,7 @@ export function DetailsDialog({
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-bg-soft px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
+        <div className="[@media(max-height:720px)]:sticky [@media(max-height:720px)]:bottom-0 flex shrink-0 flex-col gap-2 border-t border-border bg-bg-soft px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <span className="text-[13px] text-muted">{footerText}</span>
           <Link to={cta.to} className="rounded-full bg-gold px-7 py-2.5 text-center text-[14.5px] font-bold text-ink no-underline hover:bg-gold-light">
             {cta.label}

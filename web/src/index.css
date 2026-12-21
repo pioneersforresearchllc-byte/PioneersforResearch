@@ -401,7 +401,7 @@ html[data-site-theme] :is(.bg-gold, .bg-gold-light) :is(.text-navy, .text-ink, .
 html[data-site-theme] :is(.bg-gold, .bg-gold-light):is(.text-navy, .text-ink),
 html[data-site-theme] :is(.bg-gold, .bg-gold-light):is(.text-navy, .text-ink):hover { color: #050d1c; }
 
-html[data-site-theme="light"] { color-scheme: light; --color-accent: #85601f; }
+html[data-site-theme="light"] { color-scheme: light; --color-accent: #85601f; --color-faint: #69768a; }
 html[data-site-theme="light"] .glass-card { background: #fff; border-color: var(--color-border); box-shadow: 0 14px 34px -26px rgba(11, 31, 58, 0.45); }
 html[data-site-theme="light"] .glass-card.is-featured { border-color: var(--color-gold); }
 html[data-site-theme="light"] .tilt-card { --sheen: rgba(201, 162, 75, 0.16); --rim: rgba(201, 162, 75, 0.95); }
@@ -481,3 +481,22 @@ html[data-site-theme="light"] .glass-lens {
   .print-area table { page-break-inside: auto; }
   .print-area tr { page-break-inside: avoid; }
 }
+
+/* iOS zooms the whole page when a focused field is smaller than 16px. */
+@media (max-width: 767px) {
+  :is(.site-root, .auth-dark) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
+}
+.site-root input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-soft);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* English pages show some Arabic-only content (courses, articles): let each
+   paragraph take its own direction so its punctuation lands correctly. */
+.site-root[lang="en"] :is(h1, h2, h3, h4, p, li) { unicode-bidi: plaintext; }

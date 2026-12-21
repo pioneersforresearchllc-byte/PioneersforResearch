@@ -30,7 +30,7 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
     : ['Practical courses with verifiable certificates', 'Personal mentoring by health-research specialists', 'Track requests, sessions and messages in one place', 'Full confidentiality for your data and files']
 
   return (
-    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'bg-[#0a1c34]' : 'site-root bg-white'}`}>
+    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'auth-dark bg-[#0a1c34]' : 'site-root bg-white'}`}>
       {/* Brand panel (desktop) */}
       {!dark && (
         <aside className="ink-surface relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-12 text-white lg:flex">

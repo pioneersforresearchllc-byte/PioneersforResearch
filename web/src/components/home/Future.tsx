@@ -95,16 +95,16 @@ export function HeroScene3D() {
         <Orbit angle={60} speed="slow" tone="white" />
         <Orbit angle={-60} speed="slower" tone="faint" />
 
-        <div className="absolute end-[2%] top-[6%] rounded-2xl border border-white/15 bg-[#0c1a32]/80 px-4 py-3 backdrop-blur-md" style={{ transform: 'translateZ(120px)' }}>
+        <div className="absolute end-0 top-[4%] whitespace-nowrap rounded-2xl border border-white/15 bg-[#0c1a32]/80 px-3 py-2.5 backdrop-blur-md sm:end-[2%] sm:top-[6%] sm:px-4 sm:py-3" style={{ transform: 'translateZ(120px)' }}>
           <div className="text-[11.5px] text-white/60">{ar ? 'التحليل الإحصائي' : 'Statistical analysis'}</div>
           <div dir="ltr" className="text-[15px] font-bold text-white">p &lt; 0.05 ✓</div>
         </div>
-        <div className="absolute bottom-[26%] end-0 rounded-2xl bg-[#f7f9fc] px-4 py-2.5 text-[13.5px] font-bold text-[#0b1f3a] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]" style={{ transform: 'translateZ(80px)' }}>
+        <div className="absolute bottom-[42%] end-[-6%] whitespace-nowrap rounded-2xl bg-[#f7f9fc] px-3 py-2 text-[12.5px] font-bold sm:bottom-[26%] sm:end-0 sm:px-4 sm:py-2.5 sm:text-[13.5px] text-[#0b1f3a] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]" style={{ transform: 'translateZ(80px)' }}>
           {ar ? 'إشراف فردي 1:1' : '1:1 mentoring'}
         </div>
-        <div className="absolute bottom-[6%] start-[4%] rounded-2xl bg-gold-light px-4 py-3 text-ink shadow-[0_24px_50px_-20px_rgba(201,162,75,0.7)]" style={{ transform: 'translateZ(160px)' }}>
-          <div className="text-[11.5px] font-semibold">{ar ? 'شهادة موثّقة' : 'Verified certificate'}</div>
-          <div className="text-[14px] font-bold">{ar ? 'قابلة للتحقق برمز QR' : 'Checkable by QR code'}</div>
+        <div className="absolute bottom-[2%] start-[4%] whitespace-nowrap rounded-2xl bg-gold-light px-3 py-2.5 text-ink sm:bottom-[6%] sm:px-4 sm:py-3 shadow-[0_24px_50px_-20px_rgba(201,162,75,0.7)]" style={{ transform: 'translateZ(160px)' }}>
+          <div className="text-[11px] font-semibold sm:text-[11.5px]">{ar ? 'شهادة موثّقة' : 'Verified certificate'}</div>
+          <div className="text-[13px] font-bold sm:text-[14px]">{ar ? 'قابلة للتحقق برمز QR' : 'Checkable by QR code'}</div>
         </div>
       </div>
     </div>

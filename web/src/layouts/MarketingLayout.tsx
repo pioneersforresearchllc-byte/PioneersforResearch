@@ -142,12 +142,12 @@ export function MarketingLayout() {
       <WhatsAppFab number={whatsapp} />
       {/* Dark frosted bar: reads as part of the ink heroes below it. */}
       <header className="ink-flip sticky top-0 z-30 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 md:px-10 xl:gap-3 xl:px-6 min-[1400px]:px-10">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 md:px-10 xl:gap-3 xl:px-6 min-[1400px]:px-10">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 no-underline">
             <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 md:h-11 md:w-11" />
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="font-heading truncate text-[15px] font-bold text-white md:text-[17px]">{brandMain}</span>
-              <span className="truncate text-[10px] text-white/55 md:text-[11px]" dir={lang === 'en' ? 'rtl' : 'ltr'}>{brandSub}</span>
+              <span className="font-heading line-clamp-2 text-[12px] font-bold leading-[1.35] text-white min-[360px]:text-[13.5px] sm:line-clamp-1 sm:text-[15px] md:text-[17px]">{brandMain}</span>
+              <span className="hidden truncate text-[10px] text-white/65 sm:block md:text-[11px]" dir={lang === 'en' ? 'rtl' : 'ltr'}>{brandSub}</span>
             </span>
           </Link>
           <GlassNav label={lang === 'en' ? 'Main' : 'القائمة الرئيسية'} lang={lang}>
@@ -167,7 +167,7 @@ export function MarketingLayout() {
           </div>
         </div>
         {menuOpen && (
-          <div className="fade-in flex flex-col gap-4 border-t border-white/10 px-4 py-4 xl:hidden">
+          <div className="fade-in flex max-h-[calc(100dvh-65px)] flex-col gap-4 overflow-y-auto overscroll-contain border-t border-white/10 px-4 py-4 xl:hidden">
             <nav aria-label={lang === 'en' ? 'Main' : 'القائمة الرئيسية'} className="flex flex-col gap-1 text-[15.5px]">{navLinks}</nav>
             <div className="flex flex-wrap items-center gap-3">{authLinks}</div>
           </div>
@@ -218,44 +218,44 @@ export function MarketingLayout() {
           {/* Explore */}
           <div>
             <div className="mb-4 text-[14px] font-bold text-gold">{t('footer.explore')}</div>
-            <ul className="flex flex-col gap-2.5 text-[13.5px]">
-              <li><Link to="/services" className="text-white/70 no-underline hover:text-white">{t('nav.services')}</Link></li>
-              <li><Link to="/courses" className="text-white/70 no-underline hover:text-white">{t('nav.courses')}</Link></li>
-              <li><Link to="/cpd" className="text-white/70 no-underline hover:text-white">{t('footer.cpd')}</Link></li>
-              <li><Link to="/institutions" className="text-white/70 no-underline hover:text-white">{t('nav.institutions')}</Link></li>
-              <li><Link to="/quote" className="text-white/70 no-underline hover:text-white">{t('quote.cta')}</Link></li>
-              <li><Link to="/about" className="text-white/70 no-underline hover:text-white">{t('nav.about')}</Link></li>
-              <li><Link to="/articles" className="text-white/70 no-underline hover:text-white">{t('nav.resources')}</Link></li>
+            <ul className="flex flex-col text-[13.5px]">
+              <li><Link to="/services" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.services')}</Link></li>
+              <li><Link to="/courses" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.courses')}</Link></li>
+              <li><Link to="/cpd" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.cpd')}</Link></li>
+              <li><Link to="/institutions" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.institutions')}</Link></li>
+              <li><Link to="/quote" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('quote.cta')}</Link></li>
+              <li><Link to="/about" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.about')}</Link></li>
+              <li><Link to="/articles" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.resources')}</Link></li>
             </ul>
           </div>
           {/* Legal & trust */}
           <div>
             <div className="mb-4 text-[14px] font-bold text-gold">{t('footer.legalTitle')}</div>
-            <ul className="flex flex-col gap-2.5 text-[13.5px]">
-              <li><Link to="/terms" className="text-white/70 no-underline hover:text-white">{t('footer.terms')}</Link></li>
-              <li><Link to="/privacy" className="text-white/70 no-underline hover:text-white">{t('footer.privacy')}</Link></li>
-              <li><Link to="/refund" className="text-white/70 no-underline hover:text-white">{t('footer.refund')}</Link></li>
-              <li><Link to="/disclosure-policy" className="text-white/70 no-underline hover:text-white">{t('footer.disclosure')}</Link></li>
-              <li><Link to="/verify" className="text-white/70 no-underline hover:text-white">{t('footer.verifyCert')}</Link></li>
+            <ul className="flex flex-col text-[13.5px]">
+              <li><Link to="/terms" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.terms')}</Link></li>
+              <li><Link to="/privacy" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.privacy')}</Link></li>
+              <li><Link to="/refund" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.refund')}</Link></li>
+              <li><Link to="/disclosure-policy" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.disclosure')}</Link></li>
+              <li><Link to="/verify" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.verifyCert')}</Link></li>
             </ul>
           </div>
           {/* Contact */}
           <div>
             <div className="mb-4 text-[14px] font-bold text-gold">{t('nav.contact')}</div>
-            <ul className="flex flex-col gap-3 text-[13.5px]">
+            <ul className="flex flex-col gap-1 text-[13.5px]">
               <li>
-                <a href="mailto:support@pioneersresearch.com" className="flex items-center gap-2 text-white/75 no-underline hover:text-white">
+                <a href="mailto:support@pioneersresearch.com" className="flex items-center gap-2 py-1.5 text-white/75 no-underline hover:text-white">
                   <Icon name="mail" className="text-gold" /> support@pioneersresearch.com
                 </a>
               </li>
               {whatsapp && (
                 <li>
-                  <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" dir="ltr" className="flex items-center gap-2 text-white/75 no-underline hover:text-white">
-                    <Icon name="phone" className="text-gold" /> +{whatsapp}
+                  <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 py-1.5 text-white/75 no-underline hover:text-white">
+                    <Icon name="phone" className="text-gold" /> <span dir="ltr">+{whatsapp}</span>
                   </a>
                 </li>
               )}
-              <li className="flex items-center gap-2 text-white/75">
+              <li className="flex items-center gap-2 py-1.5 text-white/75">
                 <Icon name="mapPin" className="text-gold" /> {t('footer.city')}
               </li>
             </ul>
@@ -270,7 +270,7 @@ export function MarketingLayout() {
         </div>
         {/* Legal identity — payment gateways (e.g. Moyasar) require it on the site. */}
         <div className="relative border-t border-white/10">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-[11.5px] leading-6 text-white/45 md:flex-row md:items-center md:justify-between md:px-16">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-[11.5px] leading-6 text-white/65 md:flex-row md:items-center md:justify-between md:px-16">
             <span>{t('footer.legal')}</span>
             <span className="shrink-0">{t('footer.copyright')}</span>
           </div>
