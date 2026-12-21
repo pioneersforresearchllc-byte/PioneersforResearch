@@ -35,6 +35,14 @@ html.is-app .sticky.top-\[65px\] {
 html.is-app .fixed.inset-0 {
   top: var(--sat);
 }
+/* Phone menu: its own height leaves out the status bar and gesture bar. */
+html.is-app .ink-flip.sticky.top-0 > .overflow-y-auto {
+  max-height: calc(100dvh - 65px - var(--sat) - var(--sab));
+}
+/* Details sheet sits on the bottom edge: keep its buttons off the gesture bar. */
+html.is-app .fixed.inset-0.items-end > [role='dialog'] > .border-t:last-child {
+  padding-bottom: calc(1rem + var(--sab));
+}
 /* Full-screen views (video call, document viewers). */
 html.is-app .fixed.inset-0.flex-col {
   padding-bottom: var(--sab);
