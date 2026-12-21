@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { changePassword, getMyNationalId, saveMyNationalId, updateAvatarUrl, updateProfileDetails, uploadAvatar } from '@/lib/account'
+import { IS_APP } from '@/lib/platform'
 import { disablePush, enablePush, getPushState, type PushState } from '@/lib/push'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatPhone, getMyPhone, normalizePhone, savePhone } from '@/lib/phone'
@@ -18,7 +19,7 @@ function initials(name: string) {
 
 /** Enable/disable Web Push notifications on this device. */
 function NotificationsCard({ userId }: { userId: string }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [state, setState] = useState<PushState | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -54,7 +55,12 @@ function NotificationsCard({ userId }: { userId: string }) {
       <div className="mb-1.5 text-[14px] font-semibold text-navy">{t('notif.title')}</div>
       <p className="mb-4 text-[12.5px] leading-6 text-muted">{t('notif.subtitle')}</p>
 
-      {state === 'unsupported' && <div className="text-[13px] text-muted">{t('notif.unsupported')}</div>}
+      {state === 'unsupported' && (
+        <div className="text-[13px] text-muted">
+          {/* The site's text is about browsers and the home screen. */}
+          {IS_APP ? (lang === 'ar' ? 'إشعارات التطبيق غير متاحة بعد. تصلك التنبيهات داخل حسابك.' : 'App notifications are not available yet. Alerts appear inside your account.') : t('notif.unsupported')}
+        </div>
+      )}
 
       {state === 'denied' && (
         <div className="rounded-lg border border-border bg-bg-soft px-3.5 py-3 text-[12.5px] leading-6 text-muted-2">

@@ -1,3 +1,4 @@
+import { IS_APP } from '@/lib/platform'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
@@ -31,7 +32,7 @@ export function StudentCoursesPage() {
           title={t('sCourses.emptyPrefix')}
           action={
             <Link
-              to="/#courses"
+              to={IS_APP ? '/courses' : '/#courses'}
               className="inline-flex items-center rounded-lg bg-navy px-4 py-2 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-navy-hover"
             >
               {t('sCourses.browse')}

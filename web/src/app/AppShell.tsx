@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { APP_URL_SCHEME } from '@/lib/platform'
 import { SITE_URL } from '@/seo/site'
+import { AppTabBar } from './AppTabBar'
 import './app.css'
 
 /** An address inside the app, rewritten to the same page on the public site. */
@@ -100,5 +101,5 @@ export function AppShell() {
     }
   }, [])
 
-  return null
+  return <AppTabBar />
 }

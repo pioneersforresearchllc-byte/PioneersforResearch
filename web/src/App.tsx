@@ -22,6 +22,11 @@ const page = <M,>(load: () => Promise<M>, name: keyof M) =>
 // Android / iOS only. The mode is tested in place, not through IS_APP: only
 // then does the website build drop the import() and the files behind it.
 const AppShell = import.meta.env.MODE === 'app' ? page(() => import('@/app/AppShell'), 'AppShell') : null
+const AppLayout = import.meta.env.MODE === 'app' ? page(() => import('@/app/AppLayout'), 'AppLayout') : null
+const AppHome = import.meta.env.MODE === 'app' ? page(() => import('@/app/screens'), 'AppHome') : null
+const AppCourses = import.meta.env.MODE === 'app' ? page(() => import('@/app/screens'), 'AppCourses') : null
+const AppServices = import.meta.env.MODE === 'app' ? page(() => import('@/app/screens'), 'AppServices') : null
+const AppMore = import.meta.env.MODE === 'app' ? page(() => import('@/app/screens'), 'AppMore') : null
 
 // Dashboards (shell + tabs)
 const StudentDashboard = page(() => import('@/routes/dashboards'), 'StudentDashboard')
@@ -145,11 +150,12 @@ export default function App() {
       )}
       <Suspense fallback={<FullPageLoader />}>
       <Routes>
-        <Route element={<MarketingLayout />}>
-          <Route path="/" element={<MarketingHome />} />
+        <Route element={AppLayout ? <AppLayout /> : <MarketingLayout />}>
+          {AppMore && <Route path="/more" element={<AppMore />} />}
+          <Route path="/" element={AppHome ? <AppHome /> : <MarketingHome />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/courses" element={<MarketingCoursesPage />} />
-          <Route path="/services" element={<MarketingServicesPage />} />
+          <Route path="/courses" element={AppCourses ? <AppCourses /> : <MarketingCoursesPage />} />
+          <Route path="/services" element={AppServices ? <AppServices /> : <MarketingServicesPage />} />
           <Route path="/institutions" element={<InstitutionsPage />} />
           <Route path="/contact" element={<MarketingContactPage />} />
           <Route path="/course/:id" element={<CourseDetailPage />} />

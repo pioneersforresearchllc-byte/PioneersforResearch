@@ -99,7 +99,7 @@ export function ChatPage() {
   if (!profile) return null
 
   return (
-    <div className="flex h-[calc(100vh-120px)] overflow-hidden rounded-2xl border border-border bg-white shadow-[0_12px_44px_-26px_rgba(11,31,58,0.3)]">
+    <div className="chat-frame flex h-[calc(100vh-120px)] overflow-hidden rounded-2xl border border-border bg-white shadow-[0_12px_44px_-26px_rgba(11,31,58,0.3)]">
       <ConversationList
         conversations={conversations}
         activeId={activeId}

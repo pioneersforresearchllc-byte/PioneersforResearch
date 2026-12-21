@@ -7,6 +7,12 @@ import type { ReactNode, SVGProps } from 'react'
  * place of emoji, which render differently on every device and read as casual.
  */
 const PATHS = {
+  home: (
+    <>
+      <path d="m3 10.5 9-7.5 9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z" />
+      <path d="M9.5 21.5V14h5v7.5" />
+    </>
+  ),
   paperclip: <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />,
   lock: (
     <>

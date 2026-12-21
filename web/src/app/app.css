@@ -4,6 +4,7 @@
 html.is-app {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
+  --tabbar: 0px;
   -webkit-tap-highlight-color: transparent;
 }
 html.is-app body {
@@ -24,7 +25,7 @@ html.is-app[data-site-theme='dark'] body::before {
   background: var(--color-ink);
 }
 html.is-app .min-h-screen {
-  min-height: calc(100vh - var(--sat));
+  min-height: calc(100vh - var(--sat) - var(--tabbar) - var(--sab));
 }
 html.is-app :is(.glass, .ink-flip).sticky.top-0 {
   top: var(--sat);
@@ -35,10 +36,6 @@ html.is-app .sticky.top-\[65px\] {
 html.is-app .fixed.inset-0 {
   top: var(--sat);
 }
-/* Phone menu: its own height leaves out the status bar and gesture bar. */
-html.is-app .ink-flip.sticky.top-0 > .overflow-y-auto {
-  max-height: calc(100dvh - 65px - var(--sat) - var(--sab));
-}
 /* Details sheet sits on the bottom edge: keep its buttons off the gesture bar. */
 html.is-app .fixed.inset-0.items-end > [role='dialog'] > .border-t:last-child {
   padding-bottom: calc(1rem + var(--sab));
@@ -48,13 +45,13 @@ html.is-app .fixed.inset-0.flex-col {
   padding-bottom: var(--sab);
 }
 html.is-app .fixed.bottom-0 {
-  padding-bottom: calc(1rem + var(--sab));
+  padding-bottom: calc(1rem + var(--sab) + var(--tabbar));
 }
 html.is-app .fixed.bottom-4 {
-  bottom: calc(1rem + var(--sab));
+  bottom: calc(1rem + var(--sab) + var(--tabbar));
 }
 html.is-app .fixed.bottom-5 {
-  bottom: calc(1.25rem + var(--sab));
+  bottom: calc(1.25rem + var(--sab) + var(--tabbar));
 }
 @media (max-width: 639px) {
   html.is-app .fixed.top-16 {
@@ -64,4 +61,253 @@ html.is-app .fixed.bottom-5 {
 /* iOS zooms the whole page when a field smaller than 16px gets focus. */
 html.is-app :is(input, select, textarea) {
   font-size: max(16px, 1em);
+}
+
+/* ── App look: bottom bar, header and phone-sized screens ─────────────────── */
+html.is-app[data-tabbar] {
+  --tabbar: 80px;
+}
+html.is-app body {
+  padding-bottom: calc(var(--tabbar) + var(--sab));
+}
+
+/* Floating glass bar. Each tab is one share wide and the current one --grow
+   shares, so the pill's place is arithmetic, not measurement, and mirrors
+   itself in Arabic through the logical inset. */
+.app-tabbar {
+  --grow: 2.5;
+  --spring: 0.5s cubic-bezier(0.3, 1.35, 0.5, 1);
+  position: fixed;
+  z-index: 35;
+  inset-inline: 14px;
+  bottom: calc(10px + var(--sab));
+  max-width: 480px;
+  height: 62px;
+  margin-inline: auto;
+  padding: 6px;
+  display: flex;
+  border-radius: 24px;
+  border: 1px solid rgba(11, 31, 58, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(246, 249, 253, 0.92));
+  box-shadow: inset 0 1px 0 #fff, 0 14px 34px -14px rgba(11, 31, 58, 0.45);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+.app-tabbar[data-hidden] {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.app-tabbar-pill {
+  --share: calc((100% - 12px) / (var(--n) - 1 + var(--grow)));
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: calc(6px + var(--share) * var(--i));
+  width: calc(var(--share) * var(--grow));
+  border-radius: 18px;
+  border: 1px solid rgba(133, 96, 31, 0.4);
+  background: linear-gradient(180deg, rgba(201, 162, 75, 0.32), rgba(201, 162, 75, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: inset-inline-start var(--spring);
+}
+.app-tabbar a {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #55657c;
+  text-decoration: none;
+  transition: flex-grow var(--spring), color 0.2s;
+}
+.app-tabbar a[aria-current] {
+  flex-grow: var(--grow);
+  color: #6f4f16;
+}
+.app-tabbar-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  transition: max-width var(--spring), opacity 0.25s, margin 0.3s;
+}
+.app-tabbar a[aria-current] .app-tabbar-label {
+  max-width: 84px;
+  margin-inline-start: 7px;
+  opacity: 1;
+}
+html[data-site-theme='dark'] .app-tabbar {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(115deg, rgba(58, 73, 100, 0.93), rgba(18, 30, 53, 0.93) 45%, rgba(16, 28, 50, 0.95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 36px -12px rgba(0, 0, 0, 0.8);
+}
+html[data-site-theme='dark'] .app-tabbar a {
+  color: #b4c0d2;
+}
+html[data-site-theme='dark'] .app-tabbar a[aria-current] {
+  color: #f0cd7f;
+}
+html[data-site-theme='dark'] .app-tabbar-pill {
+  border-color: rgba(240, 205, 127, 0.45);
+  background: linear-gradient(180deg, rgba(224, 187, 104, 0.3), rgba(224, 187, 104, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding-inline: 16px 8px;
+  background: var(--color-ink);
+  border-bottom: 1px solid var(--color-border);
+}
+.app-header-btn {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+}
+.app-header > .app-header-btn:first-child {
+  margin-inline-start: -10px;
+}
+
+.app-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 16px 16px 20px;
+}
+.app-card {
+  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+}
+html[data-site-theme='dark'] .app-card {
+  background: #0e1c34;
+}
+a.app-card:active {
+  border-color: var(--color-gold);
+}
+.app-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  color: var(--color-accent);
+  background: rgba(201, 162, 75, 0.14);
+}
+.app-tile.h-14 {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+}
+/* Two buttons side by side on a 360px screen. */
+.app-btn {
+  padding-inline: 10px;
+}
+.app-group-title {
+  margin: 0 6px 8px;
+  color: var(--color-muted);
+}
+/* The hero stays navy in both looks. */
+.app-hero {
+  --color-white: #fff;
+  padding: 20px 18px 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(224, 187, 104, 0.28);
+  background: linear-gradient(150deg, #173761, #0b1f3a 62%);
+  color: #fff;
+}
+
+/* Type and spacing of the site's own pages, sized for a phone. */
+.app-main {
+  overflow-x: clip;
+}
+.app-main h1 {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.app-main h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.app-main h2.app-group-title {
+  font-size: 14px;
+}
+.app-main h3 {
+  font-size: 17px;
+  line-height: 1.55;
+}
+@media (max-width: 767px) {
+  .app-main :is(.py-12, .py-14, .py-16, .py-20, .py-24) {
+    padding-block: 22px;
+  }
+  .app-main .mb-10 {
+    margin-bottom: 18px;
+  }
+  .app-main :is(.gap-6, .gap-10) {
+    gap: 14px;
+  }
+}
+.app-main .ink-surface::before {
+  display: none;
+}
+.app-main :is(.glass-card, .tilt-card) {
+  transform: none;
+  will-change: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.app-main :is(.min-h-8, .min-h-10) {
+  min-height: 44px;
+}
+/* Finger-sized targets. Padding on an inline link widens its touch area
+   without moving the text around it. */
+.app-main button.rounded-full,
+html.is-app:not([data-tabbar]) .page-in button:not(.absolute) {
+  min-height: 44px;
+}
+.app-main p a,
+html.is-app:not([data-tabbar]) .page-in a:not(label a) {
+  padding-block: 12px;
+}
+/* Dashboards: solid header, and a chat that ends above the bar. */
+html.is-app .glass.sticky {
+  background: #fff;
+}
+html.is-app .glass.sticky button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+html.is-app:not([data-site-theme]) body {
+  background: var(--color-bg-soft);
+}
+html.is-app .chat-frame {
+  height: calc(100dvh - 120px - var(--sat) - var(--sab) - var(--tabbar));
+  min-height: 420px;
+}
+/* The header has its own back button. */
+.app-main a.mb-5.inline-block.text-muted {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tabbar,
+  .app-tabbar * {
+    transition: none;
+  }
 }

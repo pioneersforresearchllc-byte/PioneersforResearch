@@ -13,6 +13,7 @@ import { TermsGate } from '@/components/TermsGate'
 import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
 import { Icon } from '@/components/ui/Icon'
+import { IS_APP } from '@/lib/platform'
 
 export interface DashboardTab {
   key: string
@@ -262,7 +263,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
                 </button>
               </div>
               <NavList tabs={tabs} badges={badges} onNavigate={() => setDrawer(false)} />
-              <BackToSite onNavigate={() => setDrawer(false)} />
+              {!IS_APP && <BackToSite onNavigate={() => setDrawer(false)} />}
               <UserGuideLink role={profile?.role} onNavigate={() => setDrawer(false)} />
             </div>
           </div>
