@@ -57,7 +57,7 @@ export function OwnerOverviewPage() {
 
   const weekly = data
     ? [
-        { icon: 'graduation' as IconName, accent: 'from-navy to-navy-hover', label: t('oOverview.newStudents'), cur: data.students_this_week, prev: data.students_last_week, display: String(data.students_this_week) },
+        { icon: 'graduation' as IconName, accent: 'from-[#0b1f3a] to-[#1a3f6e]', label: t('oOverview.newStudents'), cur: data.students_this_week, prev: data.students_last_week, display: String(data.students_this_week) },
         { icon: 'book' as IconName, accent: 'from-[#1c4577] to-[#0d2748]', label: t('oOverview.newEnrollments'), cur: data.enrollments_this_week, prev: data.enrollments_last_week, display: String(data.enrollments_this_week) },
         { icon: 'folder' as IconName, accent: 'from-[#8a6d2f] to-[#6b5426]', label: t('oOverview.newRequests'), cur: data.requests_this_week, prev: data.requests_last_week, display: String(data.requests_this_week) },
         { icon: 'wallet' as IconName, accent: 'from-[#1f8a5b] to-[#146341]', label: t('oOverview.weekRevenue'), cur: data.revenue_this_week_cents, prev: data.revenue_last_week_cents, display: fmtSar(data.revenue_this_week_cents) },

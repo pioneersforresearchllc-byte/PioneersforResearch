@@ -132,7 +132,7 @@ export function TeacherAssignedRequestsPage() {
                       active ? 'border-navy bg-navy/[0.04] shadow-sm' : 'border-border bg-white hover:border-navy/40 hover:bg-bg-soft'
                     }`}
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-navy to-[#14335c] text-[13px] font-bold text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0b1f3a] to-[#14335c] text-[13px] font-bold text-white">
                       {initials(r.full_name)}
                     </span>
                     <span className="min-w-0 flex-1">

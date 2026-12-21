@@ -174,21 +174,21 @@ export function StudentOverviewPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Link
               to="/student/courses"
-              className="rounded-xl border border-border bg-white p-5 text-center no-underline transition-colors hover:border-navy"
+              className="dash-lift rounded-xl border border-border bg-white p-5 text-center no-underline"
             >
               <div className="font-heading text-[26px] font-bold text-navy">{courses.length}</div>
               <div className="mt-1.5 text-[12.5px] text-muted">{t('sOverview.enrolledCourses')}</div>
             </Link>
             <Link
               to="/student/assignments"
-              className="rounded-xl border border-border bg-white p-5 text-center no-underline transition-colors hover:border-navy"
+              className="dash-lift rounded-xl border border-border bg-white p-5 text-center no-underline"
             >
               <div className="font-heading text-[26px] font-bold text-navy">{pendingCount}</div>
               <div className="mt-1.5 text-[12.5px] text-muted">{t('sOverview.pendingAssignments')}</div>
             </Link>
             <Link
               to="/student/requests"
-              className="rounded-xl border border-border bg-white p-5 text-center no-underline transition-colors hover:border-navy"
+              className="dash-lift rounded-xl border border-border bg-white p-5 text-center no-underline"
             >
               <div className="font-heading text-[26px] font-bold text-navy">{activeRequests.length}</div>
               <div className="mt-1.5 text-[12.5px] text-muted">{ar ? 'طلبات خدمات نشطة' : 'Active service requests'}</div>

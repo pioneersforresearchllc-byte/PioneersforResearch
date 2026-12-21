@@ -12,7 +12,7 @@
     <!-- Public pages: set the saved light/dark theme before first paint. Same key
          and path rule as src/lib/siteTheme.ts. -->
     <script>
-      if (!/^\/(student|teacher|institution|owner|call|group-call|attend)(\/|$)|^\/verify\/./.test(location.pathname)) {
+      if (!/^\/(call|group-call|attend)(\/|$)|^\/verify\/./.test(location.pathname)) {
         var siteTheme = 'dark'
         try { if (localStorage.getItem('site-theme') === 'light') siteTheme = 'light' } catch (e) {}
         document.documentElement.dataset.siteTheme = siteTheme

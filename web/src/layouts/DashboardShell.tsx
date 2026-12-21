@@ -13,6 +13,7 @@ import { TermsGate } from '@/components/TermsGate'
 import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
 import { Icon } from '@/components/ui/Icon'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export interface DashboardTab {
   key: string
@@ -77,7 +78,7 @@ function NavList({ tabs, badges, onNavigate }: { tabs: DashboardTab[]; badges?: 
     <nav className="flex flex-col gap-0.5">
       {sections.map((s, si) => (
         <div key={si} className={si > 0 ? 'mt-3' : ''}>
-          {s.title && <div className="mb-1 px-3.5 text-[11px] font-bold uppercase tracking-[1.5px] text-navy/40">{s.title}</div>}
+          {s.title && <div className="mb-1 px-3.5 text-[11px] font-bold uppercase tracking-[1.5px] text-accent/80">{s.title}</div>}
           {s.items.map((tab) => (
             <NavLink
               key={tab.key}
@@ -87,14 +88,14 @@ function NavList({ tabs, badges, onNavigate }: { tabs: DashboardTab[]; badges?: 
               className={({ isActive }) =>
                 `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition-all duration-150 ${
                   isActive
-                    ? 'bg-gradient-to-l from-navy to-[#14335c] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(11,31,58,0.5)]'
+                    ? 'dash-active font-semibold text-navy'
                     : 'font-normal text-navy/80 hover:bg-navy/[0.055] hover:text-navy'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <span className={isActive ? 'text-gold' : 'text-navy/45 transition-colors group-hover:text-navy'}>{navIcon(tab.key)}</span>
+                  <span className={isActive ? 'text-gold' : 'text-navy/50 transition-colors group-hover:text-gold'}>{navIcon(tab.key)}</span>
                   <span className="flex-1">{t(tab.labelKey)}</span>
                   <Badge count={badges?.[tab.key] ?? 0} />
                 </>
@@ -176,8 +177,8 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
   )
 
   return (
-    <div dir={dir} lang={lang} className="flex min-h-screen flex-col">
-      <header className="glass elev-1 sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border/70 px-3 py-3 md:px-8">
+    <div dir={dir} lang={lang} className="dash-root flex min-h-screen flex-col">
+      <header className="dash-bar sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border px-3 py-3 md:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
@@ -209,6 +210,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
             {t('shell.visitSite')}
           </Link>
           <NotificationBell />
+          <ThemeToggle className="h-9 w-9 border-border text-navy hover:border-gold" />
           <button
             onClick={toggleLang}
             className="whitespace-nowrap rounded-lg border border-border px-3 py-2 text-[12.5px] text-navy hover:border-navy md:text-[13px]"
@@ -238,7 +240,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
 
       <div className="flex flex-1">
         {/* Desktop sidebar */}
-        <aside className="sticky top-[65px] hidden max-h-[calc(100vh-65px)] w-[248px] shrink-0 flex-col self-start overflow-y-auto border-border bg-white p-3 md:flex ltr:border-r rtl:border-l">
+        <aside className="sticky top-[65px] hidden max-h-[calc(100vh-65px)] w-[248px] shrink-0 flex-col self-start overflow-y-auto border-border dash-side p-3 md:flex ltr:border-r rtl:border-l">
           <NavList tabs={tabs} badges={badges} />
           <BackToSite />
           <UserGuideLink role={profile?.role} />
@@ -248,7 +250,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
         {drawer && (
           <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true">
             <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={() => setDrawer(false)} />
-            <div className="page-in absolute inset-y-0 flex w-[82%] max-w-[320px] flex-col overflow-y-auto bg-white p-4 shadow-2xl ltr:left-0 rtl:right-0">
+            <div className="page-in absolute inset-y-0 flex w-[82%] max-w-[320px] flex-col overflow-y-auto dash-side dash-side-solid p-4 shadow-2xl ltr:left-0 rtl:right-0">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   {avatar}
@@ -268,7 +270,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
           </div>
         )}
 
-        <main className="min-w-0 flex-1 bg-bg-soft px-4 py-5 md:px-10 md:py-8">
+        <main className="dash-main min-w-0 flex-1 px-4 py-5 md:px-10 md:py-8">
           <div className="mx-auto w-full max-w-6xl">
             {/* Where am I — breadcrumb */}
             {current && (

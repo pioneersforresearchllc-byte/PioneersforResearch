@@ -112,7 +112,7 @@ export function TeacherOverviewPage() {
           <Link
             key={c.to}
             to={c.to}
-            className={`rounded-xl border bg-white p-5 text-center no-underline transition-all hover:-translate-y-0.5 hover:border-navy ${c.hot ? 'border-gold' : 'border-border'}`}
+            className={`dash-lift rounded-xl border bg-white p-5 text-center no-underline ${c.hot ? 'border-gold' : 'border-border'}`}
           >
             <div className="mb-1.5 flex justify-center text-accent"><Icon name={c.icon} size={20} /></div>
             <div className="font-heading text-[26px] font-bold text-navy">{c.value}</div>

@@ -5,9 +5,9 @@ import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 
 export function OwnerApplicationsPage() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const queryClient = useQueryClient()
-  const { data, isLoading } = useQuery({ queryKey: ['pending-teachers'], queryFn: listPendingTeachers })
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['pending-teachers'], queryFn: listPendingTeachers })
 
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['pending-teachers'] })
 
@@ -30,6 +30,14 @@ export function OwnerApplicationsPage() {
       <div className="mb-5 font-heading text-xl font-bold text-navy">{t('oApps.title')}</div>
 
       {isLoading && <LoadingState />}
+      {isError && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/40 bg-error-bg px-4 py-3 text-[13.5px] text-error" role="alert">
+          <span>{lang === 'ar' ? 'تعذّر تحميل طلبات المدرّبين. تحقق من الاتصال ثم أعد المحاولة.' : 'Could not load trainer applications. Check your connection and try again.'}</span>
+          <button type="button" onClick={() => void refetch()} className="rounded-lg border border-error px-3.5 py-1.5 font-semibold hover:bg-error hover:text-white">
+            {lang === 'ar' ? 'إعادة المحاولة' : 'Try again'}
+          </button>
+        </div>
+      )}
       {data && data.length === 0 && <EmptyState title={t('oApps.none')} />}
 
       <div className="flex flex-col gap-4">

@@ -1,14 +1,14 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 
-// Light / dark look of the public site (marketing + sign-in pages). The whole
-// page follows one theme; the colours live in index.css under
-// html[data-site-theme]. Dashboards and calls never carry the attribute.
+// Light / dark look of the site: public pages, sign-in and the dashboards. The
+// whole page follows one theme; the colours live in index.css under
+// html[data-site-theme]. Calls, attendance and certificate pages never carry it.
 // index.html sets it before first paint with the same key and path rule, so
 // keep the two in step.
 export type SiteTheme = 'dark' | 'light'
 
 const KEY = 'site-theme'
-const UNTHEMED = /^\/(student|teacher|institution|owner|call|group-call|attend)(\/|$)|^\/verify\/./
+const UNTHEMED = /^\/(call|group-call|attend)(\/|$)|^\/verify\/./
 
 function read(): SiteTheme {
   try {
