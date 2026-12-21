@@ -7,7 +7,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 // Pill buttons: a 1px border on every variant so heights line up, flat fills
 // (no glow, sheen or press-scale) and a colour-only hover.
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-full border font-semibold no-underline ' +
+  'inline-flex items-center justify-center gap-2 rounded-full border text-center font-semibold no-underline ' +
   'transition-colors duration-150 ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55'
 

@@ -14,7 +14,7 @@ export const translations = {
   'nav.resources': { ar: 'الموارد', en: 'Resources' },
   'nav.institutions': { ar: 'للمؤسسات', en: 'For organizations' },
   'nav.contact': { ar: 'تواصل', en: 'Contact' },
-  'nav.backToDashboard': { ar: '→ رجوع للوحة التحكم', en: '→ Back to Dashboard' },
+  'nav.backToDashboard': { ar: '→ رجوع للوحة التحكم', en: '← Back to Dashboard' },
   'nav.myDashboard': { ar: 'لوحتي', en: 'My Dashboard' },
   'nav.accountMenu': { ar: 'حسابي', en: 'My account' },
   'carousel.prev': { ar: 'السابق', en: 'Previous' },
@@ -120,9 +120,9 @@ export const translations = {
   'team.mona.role': { ar: 'استشارية إحصاء وتحليل بيانات', en: 'Statistics & Data Analysis Consultant' },
   'team.faisal.role': { ar: 'منسق المحتوى العلمي', en: 'Academic Content Coordinator' },
 
-  'course.back': { ar: '→ رجوع للبرامج', en: '→ Back to Programs' },
+  'course.back': { ar: '→ رجوع للبرامج', en: '← Back to Programs' },
   'course.notFound': { ar: 'لم يتم العثور على هذا البرنامج.', en: 'This program was not found.' },
-  'course.backHome': { ar: '→ رجوع للرئيسية', en: '→ Back to Home' },
+  'course.backHome': { ar: '→ رجوع للرئيسية', en: '← Back to Home' },
   'course.ratingCount': { ar: '{count} تقييم', en: '{count} ratings' },
   'course.seatsLeft': { ar: '{count} مقعد متبقٍ', en: '{count} seats left' },
   'course.free': { ar: 'مجاني', en: 'Free' },
@@ -149,7 +149,7 @@ export const translations = {
   'course.dismiss': { ar: 'إخفاء', en: 'Dismiss' },
   'course.enrollError': { ar: 'تعذر التسجيل، حاول مجددًا', en: "Couldn't enroll, try again" },
 
-  'article.back': { ar: '→ رجوع للموارد', en: '→ Back to Resources' },
+  'article.back': { ar: '→ رجوع للموارد', en: '← Back to Resources' },
   'article.notFound': { ar: 'لم يتم العثور على هذا المقال.', en: 'This article was not found.' },
   'article.byAuthor': { ar: 'بقلم {name}', en: 'By {name}' },
   'article.unlike': { ar: 'إلغاء الإعجاب', en: 'Unlike' },
@@ -234,7 +234,7 @@ export const translations = {
   'verify.course': { ar: 'الدورة / البرنامج', en: 'Course / program' },
   'verify.certificate': { ar: 'الشهادة', en: 'Certificate' },
   'verify.date': { ar: 'تاريخ الإصدار', en: 'Issued on' },
-  'verify.backHome': { ar: '→ العودة للموقع', en: '→ Back to site' },
+  'verify.backHome': { ar: '→ العودة للموقع', en: '← Back to site' },
   'login.teacherRejected': { ar: 'تم رفض طلب انضمامك كمدرّب', en: 'Your trainer application was rejected' },
   'login.noAccountYet': { ar: 'ليس لديك حساب؟', en: "Don't have an account?" },
   'login.createAccount': { ar: 'إنشاء حساب', en: 'Create Account' },
@@ -242,7 +242,7 @@ export const translations = {
   'login.applyAsTeacher': { ar: 'قدّم طلب انضمام كمدرّب', en: 'Apply to become a trainer' },
   'login.notInstitutionYet': { ar: 'ليس لديك حساب مؤسسة؟', en: 'No institution account yet?' },
   'login.registerInstitution': { ar: 'سجّل مؤسستك', en: 'Register your institution' },
-  'login.backHome': { ar: '→ رجوع للرئيسية', en: '→ Back to Home' },
+  'login.backHome': { ar: '→ رجوع للرئيسية', en: '← Back to Home' },
   'login.forgotPassword': { ar: 'نسيت كلمة السر؟', en: 'Forgot password?' },
   'login.passwordResetDone': { ar: 'تم تغيير كلمة المرور بنجاح، سجّل الدخول بكلمة المرور الجديدة', en: 'Password changed successfully, log in with your new password' },
 
@@ -284,7 +284,7 @@ export const translations = {
   },
   'register.haveAccount': { ar: 'لديك حساب؟', en: 'Already have an account?' },
   'register.login': { ar: 'تسجيل الدخول', en: 'Log In' },
-  'register.backHome': { ar: '→ رجوع للرئيسية', en: '→ Back to Home' },
+  'register.backHome': { ar: '→ رجوع للرئيسية', en: '← Back to Home' },
 
   'teacherApply.title': { ar: 'طلب انضمام كمدرّب', en: 'Trainer Application' },
   'teacherApply.subtitle': {
@@ -330,7 +330,7 @@ export const translations = {
     en: "Couldn't upload the CV file, try again",
   },
   'teacherApply.submit': { ar: 'إرسال الطلب', en: 'Submit Application' },
-  'teacherApply.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '→ Back to Login' },
+  'teacherApply.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '← Back to Login' },
 
   'teacherPending.title': { ar: 'طلبك قيد المراجعة', en: 'Your Application Is Under Review' },
   'teacherPending.body': {
@@ -354,7 +354,7 @@ export const translations = {
     ar: 'حسابات الإدارة تُنشأ فقط من داخل لوحة الإدارة نفسها',
     en: 'Admin accounts can only be created from within the admin dashboard itself',
   },
-  'ownerLogin.backHome': { ar: '→ رجوع للرئيسية', en: '→ Back to Home' },
+  'ownerLogin.backHome': { ar: '→ رجوع للرئيسية', en: '← Back to Home' },
 
   'ownerOtp.title': { ar: 'تحقق البريد الإلكتروني', en: 'Verify Your Email' },
   'ownerOtp.subtitle': { ar: 'أرسلنا رمز تحقق من 6 أرقام إلى {email}', en: 'We sent a 6-digit verification code to {email}' },
@@ -366,7 +366,7 @@ export const translations = {
   'ownerOtp.submit': { ar: 'تأكيد والدخول', en: 'Confirm & Log In' },
   'ownerOtp.invalidCode': { ar: 'رمز غير صحيح', en: 'Invalid code' },
   'ownerOtp.resend': { ar: 'إعادة إرسال الرمز', en: 'Resend Code' },
-  'ownerOtp.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '→ Back to Login' },
+  'ownerOtp.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '← Back to Login' },
   'ownerOtp.rateLimited': {
     ar: 'انتظر {minutes} دقيقة قبل طلب رمز جديد',
     en: 'Wait {minutes} minute(s) before requesting a new code',
@@ -390,7 +390,7 @@ export const translations = {
     ar: 'تم التحقق، لكن تعذر إكمال إنشاء الحساب. تواصل مع الإدارة',
     en: 'Verified, but account creation failed. Please contact support',
   },
-  'registerOtp.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '→ Back to Login' },
+  'registerOtp.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '← Back to Login' },
   'registerOtp.rateLimited': {
     ar: 'انتظر {minutes} دقيقة قبل طلب رمز جديد',
     en: 'Wait {minutes} minute(s) before requesting a new code',
@@ -404,7 +404,7 @@ export const translations = {
   'forgotPassword.emailPh': { ar: 'البريد الإلكتروني', en: 'Email' },
   'forgotPassword.fillField': { ar: 'يرجى إدخال البريد الإلكتروني', en: 'Please enter your email' },
   'forgotPassword.submit': { ar: 'إرسال رمز التحقق', en: 'Send Verification Code' },
-  'forgotPassword.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '→ Back to Login' },
+  'forgotPassword.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '← Back to Login' },
   'forgotPassword.emailNotFound': {
     ar: 'لا يوجد حساب مرتبط بهذا البريد الإلكتروني',
     en: 'No account is associated with this email',
@@ -440,7 +440,7 @@ export const translations = {
   'resetPassword.genericError': { ar: 'رمز غير صحيح أو منتهي الصلاحية', en: 'Invalid or expired code' },
   'resetPassword.submit': { ar: 'تأكيد كلمة المرور الجديدة', en: 'Confirm New Password' },
   'resetPassword.resend': { ar: 'إعادة إرسال الرمز', en: 'Resend Code' },
-  'resetPassword.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '→ Back to Login' },
+  'resetPassword.backToLogin': { ar: '→ رجوع لتسجيل الدخول', en: '← Back to Login' },
   'resetPassword.backToForgot': { ar: '→ نسيت كلمة السر؟', en: '→ Forgot password?' },
   'resetPassword.rateLimited': {
     ar: 'انتظر {minutes} دقيقة قبل طلب رمز جديد',
@@ -903,7 +903,7 @@ export const translations = {
   'shell.studentSubtitle': { ar: 'منصة الطالب', en: 'Student Portal' },
   'shell.teacherSubtitle': { ar: 'لوحة المدرّب', en: 'Trainer Dashboard' },
   'shell.ownerSubtitle': { ar: 'لوحة الإدارة', en: 'Admin Dashboard' },
-  'shell.home': { ar: '→ الرئيسية', en: '→ Home' },
+  'shell.home': { ar: '→ الرئيسية', en: '← Home' },
   'shell.visitSite': { ar: 'الموقع الرئيسي', en: 'Main website' },
   'shell.visitSiteHint': { ar: 'تصفّح الخدمات والدورات', en: 'Browse services & courses' },
   'shell.signOut': { ar: 'تسجيل الخروج', en: 'Sign Out' },
@@ -937,7 +937,7 @@ export const translations = {
 
   'service.notFound': { ar: 'الخدمة غير موجودة', en: 'Service not found' },
   'service.price': { ar: 'السعر', en: 'Price' },
-  'service.back': { ar: '→ رجوع للخدمات', en: '→ Back to Services' },
+  'service.back': { ar: '→ رجوع للخدمات', en: '← Back to Services' },
   'service.choosePackage': { ar: 'اختر الباقة', en: 'Choose a package' },
   'service.contactUs': { ar: 'تواصل معنا', en: 'Contact us' },
   'service.formTitle': { ar: 'تفاصيل الطلب', en: 'Request details' },
@@ -1247,14 +1247,14 @@ export const translations = {
   },
 
   // ── Course detail (student + teacher) ────────────────────────────────
-  'cDetail.backToMine': { ar: '→ رجوع لدوراتي', en: '→ Back to my courses' },
+  'cDetail.backToMine': { ar: '→ رجوع لدوراتي', en: '← Back to my courses' },
   'cDetail.notEnrolled': { ar: 'أنت غير مسجّل بهذه الدورة.', en: 'You are not enrolled in this course.' },
   'cDetail.sessions': { ar: 'الحصص', en: 'Sessions' },
   'cDetail.content': { ar: 'محتوى الكورس', en: 'Course content' },
   'cDetail.fullscreen': { ar: 'ملء الشاشة', en: 'Fullscreen' },
   'cDetail.noSessions': { ar: 'لا توجد حصص مجدولة بعد.', en: 'No sessions scheduled yet.' },
   'cDetail.sessionLink': { ar: 'رابط الحصة', en: 'Session link' },
-  'cDetail.backToTeaching': { ar: '→ رجوع للدورات', en: '→ Back to courses' },
+  'cDetail.backToTeaching': { ar: '→ رجوع للدورات', en: '← Back to courses' },
   'cDetail.notAssigned': { ar: 'أنت غير مكلّف بهذه الدورة.', en: 'You are not assigned to this course.' },
 
   // ── Teacher dashboard ────────────────────────────────────────────────

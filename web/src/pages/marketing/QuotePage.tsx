@@ -264,11 +264,11 @@ export function QuotePage() {
         </div>
 
         {/* progress */}
-        <div className="mb-6 flex items-center gap-2">
+        <div className="mb-6 flex items-start gap-2">
           {steps.map((s, i) => (
             <div key={s} className="flex flex-1 flex-col items-center gap-1.5">
               <div className={`h-1.5 w-full rounded-full transition-colors ${i <= step ? 'bg-gold' : 'bg-navy/10'}`} />
-              <span className={`text-[12px] ${i === step ? 'font-bold text-navy' : 'text-muted'}`}>{s}</span>
+              <span className={`text-center text-[12px] leading-4 ${i === step ? 'font-bold text-navy' : 'text-muted'}`}>{s}</span>
             </div>
           ))}
         </div>
