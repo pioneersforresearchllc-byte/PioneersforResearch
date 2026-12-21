@@ -5,6 +5,7 @@ on:
     branches: [test/apk-install]
 permissions:
   contents: read
+  actions: read
 jobs:
   install:
     runs-on: ubuntu-26.04
@@ -20,9 +21,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Download and verify the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           B=https://github.com/${{ github.repository }}/releases/download
-          curl -sSfL -o new.apk $B/android-test-bdbbfcc/alruwad-test.apk
+          curl -sSfL -o prev.apk $B/android-test-bdbbfcc/alruwad-test.apk
+          gh run download 50842257955 -n pioneers-android-test -D art && mv art/*.apk new.apk
           curl -sSfL -o old.apk $B/android-test-3a8a0c0/alruwad-test.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $BT/apksigner verify --verbose --print-certs new.apk || true
@@ -35,3 +39,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: bash scripts/apk-install.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shot-${{ matrix.api }}
+          path: shot.png
