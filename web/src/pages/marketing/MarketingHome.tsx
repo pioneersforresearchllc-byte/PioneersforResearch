@@ -509,8 +509,8 @@ export function MarketingHome() {
             <p className={`font-heading mb-5 font-bold leading-[1.1] text-white ${lang === 'en' ? 'text-[40px] sm:text-[52px] xl:text-[64px]' : 'text-[44px] sm:text-[58px] xl:text-[76px]'}`}>
               {lang === 'en' ? 'Your research starts here.' : 'بحثك يبدأ هنا.'}
               <br />
-              {lang === 'en' ? 'And ends ' : 'وينتهي '}
-              <span className="text-gold-light">{lang === 'en' ? 'published.' : 'منشورًا.'}</span>
+              {lang === 'en' ? 'And reaches ' : 'ويصل '}
+              <span className="text-gold-light">{lang === 'en' ? 'publication-ready.' : 'جاهزًا للنشر.'}</span>
             </p>
             <h1 className="mb-3 text-[18px] font-semibold leading-8 text-white/90 md:text-[21px]">{ct('home.hero.title')}</h1>
             <p className="mb-8 max-w-2xl text-[15.5px] leading-8 text-[#a9b6c9] md:text-[17px]">{ct('home.hero.subtitle')}</p>
