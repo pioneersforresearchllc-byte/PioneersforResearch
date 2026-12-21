@@ -4,7 +4,7 @@ name: Mobile apps
 
 on:
   push:
-    branches: [feat/mobile-app]
+    branches: [feat/mobile-app, feat/mobile-app-2030]
     paths: ['web/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
 
@@ -45,8 +45,19 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run build:app
+      - name: Prepare the test signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          test -n "$KEYSTORE"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/test.p12"
       - run: bash ./gradlew assembleDebug --no-daemon
         working-directory: web/android
+        env:
+          ANDROID_TEST_KEYSTORE_FILE: ${{ runner.temp }}/test.p12
+          ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+          # Android refuses to replace a build with one that has a lower number.
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
       - uses: actions/upload-artifact@v7
         with:
           name: pioneers-android-test

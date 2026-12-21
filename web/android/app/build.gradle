@@ -13,13 +13,27 @@ android {
     defaultConfig {
         applicationId "com.pioneersresearch.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
+        versionCode Integer.parseInt(System.getenv('ANDROID_VERSION_CODE') ?: '1')
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Test builds share one key, so a new one installs over the last. The key is a
+    // repository secret; without it Gradle uses this machine's own debug key.
+    def testKeystore = System.getenv('ANDROID_TEST_KEYSTORE_FILE')
+    if (testKeystore) {
+        signingConfigs {
+            debug {
+                storeFile file(testKeystore)
+                storeType 'pkcs12'
+                storePassword System.getenv('ANDROID_TEST_KEYSTORE_PASSWORD')
+                keyAlias 'test'
+                keyPassword System.getenv('ANDROID_TEST_KEYSTORE_PASSWORD')
+            }
         }
     }
     buildTypes {

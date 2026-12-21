@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { App as NativeApp } from '@capacitor/app'
+import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { useAuth } from '@/context/AuthContext'
@@ -35,6 +36,19 @@ export function AppShell() {
     if (profile && window.location.pathname === '/') navigate(`/${profile.role}`, { replace: true })
     requestAnimationFrame(() => void SplashScreen.hide().catch(() => {}))
   }, [loading, profile, navigate])
+
+  // Clock and icons: light on the dark look of the public pages, dark elsewhere.
+  useEffect(() => {
+    const root = document.documentElement
+    const apply = () => {
+      const style = root.dataset.siteTheme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
+      void SystemBars.setStyle({ style }).catch(() => {})
+    }
+    apply()
+    const observer = new MutationObserver(apply)
+    observer.observe(root, { attributeFilter: ['data-site-theme'] })
+    return () => observer.disconnect()
+  }, [])
 
   // Return trip from Google sign-in, which runs in the system browser because
   // Google refuses to load inside an embedded web view.

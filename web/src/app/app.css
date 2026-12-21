@@ -10,7 +10,8 @@ html.is-app body {
   padding-top: var(--sat);
   overscroll-behavior-y: none;
 }
-/* White strip behind the clock, above everything that scrolls under it. */
+/* Strip behind the clock, above everything that scrolls under it. White, or the
+   page colour in the dark look (AppShell switches the clock and icons with it). */
 html.is-app body::before {
   content: '';
   position: fixed;
@@ -19,10 +20,13 @@ html.is-app body::before {
   background: #fff;
   z-index: 1000;
 }
+html.is-app[data-site-theme='dark'] body::before {
+  background: var(--color-ink);
+}
 html.is-app .min-h-screen {
   min-height: calc(100vh - var(--sat));
 }
-html.is-app .glass.sticky.top-0 {
+html.is-app :is(.glass, .ink-flip).sticky.top-0 {
   top: var(--sat);
 }
 html.is-app .sticky.top-\[65px\] {
