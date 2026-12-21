@@ -107,10 +107,11 @@
          after 250 ms, so a fast start shows only the background. */
       .atom-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: linear-gradient(180deg, #fff, #f5f7fb); color: #5b6b80; }
       html[data-site-theme="dark"] .atom-screen { background: radial-gradient(120% 90% at 50% 40%, #14315a, #0b1a31); color: #a9b6c9; }
-      .atom-screen > * { animation: atm-in .35s ease .25s both; }
+      .atom-screen > *, .atom-inline { animation: atm-in .35s ease .25s both; }
       .atm { position: relative; width: 140px; height: 140px; }
       .atm-core { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fff3cf, #e6c476 45%, #a9822f); box-shadow: 0 0 28px rgba(230,196,118,.55); animation: atm-pulse 2.2s ease-in-out infinite; }
       .atm-orbit { position: absolute; left: 0; top: 50%; width: 140px; height: 50px; margin-top: -25px; box-sizing: border-box; border: 1.5px solid rgba(201,162,75,.55); border-radius: 50%; }
+      .atom-inline .atm-orbit { border-width: 3.5px; border-color: rgba(169,130,47,.6); } .atom-inline .atm-orbit i { width: 14px; height: 14px; }
       .atm-o1 { transform: rotate(30deg); } .atm-o2 { transform: rotate(-30deg); }
       .atm-orbit i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #f3d999; box-shadow: 0 0 10px 2px rgba(230,196,118,.8); offset-path: path("M70,0 A70,25 0 1,1 70,50 A70,25 0 1,1 70,0"); offset-rotate: 0deg; animation: atm-run 1.8s linear infinite; }
       .atm-o2 i { animation-duration: 2.6s; animation-direction: reverse; }
@@ -118,7 +119,7 @@
       @keyframes atm-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
       @keyframes atm-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
       @keyframes atm-in { from { opacity: 0; transform: scale(.94); } }
-      @media (prefers-reduced-motion: reduce) { .atm-core, .atm-orbit i { animation: none; } .atm-orbit i { offset-distance: 25%; } .atom-screen > * { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .atm-core, .atm-orbit i { animation: none; } .atm-orbit i { offset-distance: 25%; } .atom-screen > *, .atom-inline { animation: none; } }
       /* Prerendered page text (scripts/prerender.mjs): read by crawlers, and
          shown only if the app bundle never loads. The splash covers it, so the
          page does not scroll underneath while the app starts. */
