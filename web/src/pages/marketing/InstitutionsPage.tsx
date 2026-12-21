@@ -5,6 +5,8 @@ import { useLanguage } from '@/lib/i18n'
 import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { fetchSiteContent, resolveWhatsapp } from '@/lib/content'
 import { Reveal } from '@/components/Reveal'
+import { TiltCard } from '@/components/home/Future'
+import { buttonClasses } from '@/components/ui/Button'
 import { featureLines, pkgText, resolveOrgPackages, type OrgPackage } from '@/lib/orgPackages'
 import { CheckItem, DetailsDialog } from '@/components/DetailsDialog'
 import { Price } from '@/components/Riyal'
@@ -15,16 +17,16 @@ type Tx = (a: string, e: string) => string
 
 function PackageHeader({ p, index, ar, tx }: { p: OrgPackage; index: number; ar: boolean; tx: Tx }) {
   return (
-    <div className={`px-5 pb-4 pt-5 text-white ${p.featured ? 'bg-gradient-to-br from-navy to-[#14335c]' : 'bg-navy'}`}>
+    <div className="px-6 pb-4 pt-6">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-heading text-[13px] font-bold tracking-[2px] text-gold" dir="ltr">
+        <span className="font-heading text-[15px] font-bold tracking-[2px] text-accent" dir="ltr">
           {String(index + 1).padStart(2, '0')}
         </span>
         {p.featured && <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-navy">{tx('الأكثر طلبًا', 'Most requested')}</span>}
       </div>
-      <h3 className="font-heading text-[19px] font-bold">{pkgText(p, 'name', ar)}</h3>
+      <h3 className="font-heading text-[20px] font-bold text-navy">{pkgText(p, 'name', ar)}</h3>
       {pkgText(p, 'duration', ar) && (
-        <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-white/75">
+        <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
@@ -38,7 +40,7 @@ function PackageHeader({ p, index, ar, tx }: { p: OrgPackage; index: number; ar:
 
 function PriceBox({ p, ar, tx }: { p: OrgPackage; ar: boolean; tx: Tx }) {
   return (
-    <div className="mb-4 rounded-xl bg-bg-soft px-4 py-3 text-center">
+    <div className="mb-4 rounded-2xl border border-navy/10 bg-navy/[0.04] px-4 py-3 text-center">
       {p.price_from ? (
         <>
           <div className="text-[11.5px] text-muted">{tx('ابتداءً من', 'Starting from')}</div>
@@ -104,11 +106,12 @@ export function InstitutionsPage() {
   return (
     <div>
       {/* Hero */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy to-[#14335c] px-4 py-16 text-white md:px-16 md:py-24">
-        <div className="pointer-events-none absolute -top-24 h-80 w-80 rounded-full bg-gold/15 blur-[110px] ltr:right-0 rtl:left-0" />
+      <div className="ink-surface overflow-hidden px-4 py-16 text-white md:px-16 md:py-24">
         <div className="relative mx-auto max-w-4xl text-center">
-          <div className="mb-3 text-[13px] font-semibold tracking-[2px] text-gold">{tx('للمؤسسات والجهات', 'FOR ORGANIZATIONS')}</div>
-          <h1 className="font-heading mb-5 text-[30px] font-bold leading-tight md:text-[44px]">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-[13px] font-semibold text-gold-light">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold-light" /> {tx('للمؤسسات والجهات', 'For organizations')}
+          </div>
+          <h1 className="font-heading mb-5 text-[32px] font-bold leading-tight md:text-[54px]">
             {tx('نطوّر القدرات البحثية لفرقكم الصحية', 'We build the research capacity of your health teams')}
           </h1>
           <p className="mx-auto mb-8 max-w-2xl text-[15.5px] leading-8 text-white/75">
@@ -118,11 +121,11 @@ export function InstitutionsPage() {
             )}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+            <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3.5 text-[15px] font-bold text-ink no-underline hover:bg-gold-light">
               {tx('اطلب عرض سعر لجهتك', 'Request a quote for your organization')}
             </Link>
             {wa && (
-              <a href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/40 px-7 py-3 text-[15px] font-bold text-white no-underline hover:border-white">
+              <a href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/30 bg-white/[0.06] px-7 py-3.5 text-[15px] font-bold text-white no-underline hover:border-white/60">
                 {tx('تواصل عبر واتساب', 'Chat on WhatsApp')}
               </a>
             )}
@@ -136,12 +139,12 @@ export function InstitutionsPage() {
           <h2 className="font-heading mb-10 text-center text-2xl font-bold text-navy md:text-[30px]">{tx('مع من نعمل', 'Who we work with')}</h2>
         </Reveal>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {audiences.map((a) => (
-            <Reveal key={a.h} className="rounded-2xl border border-border bg-white p-6 text-center shadow-[0_10px_30px_-20px_rgba(11,31,58,0.35)]">
+          {audiences.map((a, i) => (
+            <TiltCard key={a.h} delay={i * 80} className="p-6 text-center">
               <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name={a.icon} size={26} /></div>
               <h3 className="mb-2 text-[16px] font-bold text-navy">{a.h}</h3>
               <p className="text-[13.5px] leading-7 text-muted">{a.p}</p>
-            </Reveal>
+            </TiltCard>
           ))}
         </div>
       </div>
@@ -156,14 +159,14 @@ export function InstitutionsPage() {
             </p>
           </Reveal>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {offerings.map((o) => (
-              <Reveal key={o.h} className="flex gap-4 rounded-2xl border border-border bg-white p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-navy/5 text-navy"><Icon name={o.icon} size={22} /></div>
+            {offerings.map((o, i) => (
+              <TiltCard key={o.h} delay={(i % 2) * 80} className="flex gap-4 p-6">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold/15 text-accent"><Icon name={o.icon} size={22} /></div>
                 <div>
                   <h3 className="mb-1.5 text-[17px] font-bold text-navy">{o.h}</h3>
                   <p className="text-[14px] leading-7 text-muted-2">{o.p}</p>
                 </div>
-              </Reveal>
+              </TiltCard>
             ))}
           </div>
         </div>
@@ -181,12 +184,9 @@ export function InstitutionsPage() {
           </Reveal>
           <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${packages.length >= 4 ? 'lg:grid-cols-4' : packages.length === 3 ? 'lg:grid-cols-3' : ''}`}>
             {packages.map((p, i) => (
-              <Reveal
-                key={p.id}
-                className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white ${p.featured ? 'border-gold shadow-[0_18px_40px_-22px_rgba(201,162,75,0.75)]' : 'border-border shadow-[0_10px_30px_-22px_rgba(11,31,58,0.35)]'}`}
-              >
+              <TiltCard key={p.id} delay={(i % 4) * 80} className={`flex flex-col ${p.featured ? 'is-featured' : ''}`}>
                 <PackageHeader p={p} index={i} ar={ar} tx={tx} />
-                <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-1 flex-col px-6 pb-6">
                   <p className="mb-4 border-b border-border pb-4 text-[13.5px] leading-7 text-muted">{pkgText(p, 'audience', ar)}</p>
                   <ul className="mb-5 flex flex-1 flex-col gap-2.5">
                     {featureLines(pkgText(p, 'features', ar))
@@ -200,19 +200,19 @@ export function InstitutionsPage() {
                     <button
                       type="button"
                       onClick={() => setOpenPkg(p)}
-                      className="rounded-lg border border-navy py-2.5 text-center text-[14px] font-bold text-navy transition-colors hover:bg-navy hover:text-white"
+                      className={buttonClasses('outline', 'md')}
                     >
                       {tx('تفاصيل الباقة', 'Package details')}
                     </button>
                     <Link
                       to={`${quoteLink}&package=${encodeURIComponent(p.id)}`}
-                      className={`rounded-lg py-2.5 text-center text-[14px] font-bold no-underline transition-colors ${p.featured ? 'bg-gold text-navy hover:bg-gold/85' : 'bg-navy text-white hover:bg-navy-hover'}`}
+                      className={buttonClasses(p.featured ? 'gold' : 'primary', 'md')}
                     >
                       {tx('اطلب عرض سعر', 'Request a quote')}
                     </Link>
                   </div>
                 </div>
-              </Reveal>
+              </TiltCard>
             ))}
           </div>
           <p className="mt-6 text-center text-[12.5px] leading-6 text-muted">
@@ -296,11 +296,11 @@ export function InstitutionsPage() {
           </Reveal>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
-              <Reveal key={s.h} className="rounded-2xl border border-border bg-white p-6">
+              <TiltCard key={s.h} delay={i * 80} className="p-6">
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gold text-[16px] font-bold text-navy">{i + 1}</div>
                 <h3 className="mb-1.5 text-[16px] font-bold text-navy">{s.h}</h3>
                 <p className="text-[13.5px] leading-7 text-muted">{s.p}</p>
-              </Reveal>
+              </TiltCard>
             ))}
           </div>
         </div>
@@ -339,7 +339,7 @@ export function InstitutionsPage() {
           {tx('أرسلوا احتياجكم ونعود إليكم بمقترح برنامج وعرض سعر رسمي خلال أيام عمل قليلة.', 'Send us your needs and we’ll return a program proposal and official quote within a few business days.')}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to={quoteLink} className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+          <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3.5 text-[15px] font-bold text-ink no-underline hover:bg-gold-light">
             {tx('اطلب عرض سعر', 'Request a quote')}
           </Link>
           <Link to="/register-institution" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">

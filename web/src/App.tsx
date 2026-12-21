@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { useApplySiteTheme } from '@/lib/siteTheme'
 import { MarketingLayout } from '@/layouts/MarketingLayout'
 import { RequireRole } from '@/routes/RequireRole'
 import { Placeholder } from '@/components/Placeholder'
@@ -132,6 +133,7 @@ const InstitutionConsultationsPage = page(() => import('@/pages/dashboard/instit
 const InstitutionTeamPage = page(() => import('@/pages/dashboard/institution/TeamPage'), 'InstitutionTeamPage')
 
 export default function App() {
+  useApplySiteTheme(useLocation().pathname)
   return (
     <>
       <SeoSync />

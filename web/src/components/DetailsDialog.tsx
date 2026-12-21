@@ -5,9 +5,9 @@ import { useLanguage } from '@/lib/i18n'
 import { Icon, type IconName } from '@/components/ui/Icon'
 
 /** Gold-check list item used on package / service cards and in the details window. */
-export function CheckItem({ children }: { children: ReactNode }) {
+export function CheckItem({ children, dark }: { children: ReactNode; dark?: boolean }) {
   return (
-    <li className="flex items-start gap-2 text-[13.5px] leading-6 text-muted-2">
+    <li className={`flex items-start gap-2 text-[13.5px] leading-6 ${dark ? 'text-white/80' : 'text-muted-2'}`}>
       <svg className="mt-1 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12l5 5L20 7" />
       </svg>
@@ -104,16 +104,16 @@ export function DetailsDialog({
   const shownFacts = facts.filter((f) => f.v)
 
   return createPortal(
-    <div dir={ar ? 'rtl' : 'ltr'} className="fixed inset-0 z-50 flex items-end justify-center bg-[#0a1c34]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
+    <div dir={ar ? 'rtl' : 'ltr'} className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/70 p-0 backdrop-blur-md sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="zoom-in flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_40px_120px_-20px_rgba(0,0,0,0.7)] sm:rounded-[28px]"
       >
         {/* Header */}
-        <div className="relative shrink-0 bg-gradient-to-br from-navy to-[#14335c] px-6 pb-6 pt-6 text-white md:px-8">
+        <div className="ink-surface shrink-0 px-6 pb-6 pt-6 text-white md:px-8">
           <button
             type="button"
             onClick={onClose}
@@ -171,7 +171,7 @@ export function DetailsDialog({
         {/* Footer */}
         <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-bg-soft px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <span className="text-[13px] text-muted">{footerText}</span>
-          <Link to={cta.to} className="rounded-md bg-gold px-7 py-2.5 text-center text-[14.5px] font-bold text-navy no-underline hover:bg-gold/85">
+          <Link to={cta.to} className="rounded-full bg-gold px-7 py-2.5 text-center text-[14.5px] font-bold text-ink no-underline hover:bg-gold-light">
             {cta.label}
           </Link>
         </div>

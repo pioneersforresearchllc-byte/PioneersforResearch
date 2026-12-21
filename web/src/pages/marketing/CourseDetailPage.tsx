@@ -564,7 +564,7 @@ export function CourseDetailPage() {
                   <button
                     onClick={() => void subscribe()}
                     disabled={enrollBusy || isFull || (needsAck && !agreed)}
-                    className="btn-sheen w-full rounded-md bg-navy py-4 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
+                    className="btn-sheen w-full rounded-full bg-navy py-4 text-[15px] font-semibold text-white transition-all hover:bg-navy-hover active:scale-[0.98] disabled:opacity-50"
                   >
                     {isFull
                       ? t('course.full')
@@ -609,7 +609,7 @@ export function CourseDetailPage() {
                       <button
                         onClick={() => void redeem()}
                         disabled={!accessCode.trim() || redeeming}
-                        className="shrink-0 rounded-md bg-navy px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+                        className="shrink-0 rounded-full bg-navy px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
                       >
                         {redeeming ? t('course.redeeming') : t('course.redeem')}
                       </button>

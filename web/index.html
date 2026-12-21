@@ -9,10 +9,21 @@
          never offer "Install app". A service worker is still registered for
          web-push notifications only. -->
     <meta name="theme-color" content="#0b1f3a" />
+    <!-- Public pages: set the saved light/dark theme before first paint. Same key
+         and path rule as src/lib/siteTheme.ts. -->
+    <script>
+      if (!/^\/(student|teacher|institution|owner|call|group-call|attend)(\/|$)|^\/verify\/./.test(location.pathname)) {
+        var siteTheme = 'dark'
+        try { if (localStorage.getItem('site-theme') === 'light') siteTheme = 'light' } catch (e) {}
+        document.documentElement.dataset.siteTheme = siteTheme
+      }
+    </script>
     <!-- Fonts are self-hosted (@fontsource, imported in src/main.tsx). -->
     <!-- Open the connection to the data API while the bundle downloads. -->
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <meta name="author" content="Pioneers Consulting for Training and Research" />
+    <!-- Meta (Facebook) Business domain verification for pioneersresearch.com. -->
+    <meta name="facebook-domain-verification" content="ssyj67l0rthr79zttcvu5g5qmtx43e" />
     <!-- Plain-text guide to the site for AI assistants (https://llmstxt.org). -->
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 

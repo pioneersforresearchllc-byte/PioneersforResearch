@@ -102,7 +102,7 @@ export function PaymentReturnPage() {
       <h1 className="mb-2 font-heading text-[22px] font-bold text-navy">{v.title}</h1>
       <p className="mb-7 text-[14px] leading-7 text-muted">{v.text}</p>
       {status !== 'checking' && (
-        <Link to={back} className="inline-block rounded-md bg-navy px-6 py-3 text-[14px] font-semibold text-white no-underline hover:bg-navy-hover">
+        <Link to={back} className="inline-block rounded-full bg-navy px-6 py-3 text-[14px] font-semibold text-white no-underline hover:bg-navy-hover">
           {tx('متابعة', 'Continue')}
         </Link>
       )}

@@ -4,6 +4,8 @@
   --font-heading: "El Messiri", serif;
   --font-body: "IBM Plex Sans Arabic", sans-serif;
 
+  --color-ink: #050d1c;
+  --color-ink-2: #0a1830;
   --color-navy: #0b1f3a;
   --color-navy-hover: #14335c;
   --color-gold: #c9a24b;
@@ -72,6 +74,10 @@
 
   html {
     scroll-behavior: smooth;
+  }
+  /* In-page anchors (#services, #journey…) land below the sticky header. */
+  [id] {
+    scroll-margin-top: 84px;
   }
 
   /* Site-wide button polish: smooth colour changes + a subtle tactile press.
@@ -190,15 +196,15 @@
   transform: none;
 }
 
-/* Primary call-to-action buttons (marked .btn-sheen across the site).
-   Kept deliberately formal: a modest 6px corner, a flat fill with no glow,
-   no light sweep and no press-scale. Unlayered, so it wins over the
-   rounded-xl / shadow utilities still written on some of those buttons. */
+/* Primary call-to-action buttons (marked .btn-sheen across the site): a pill
+   with a flat fill, no glow, no light sweep and no press-scale. Unlayered, so
+   it wins over the rounded-xl / shadow utilities still written on some of
+   those buttons. */
 .btn-sheen,
 .btn-sheen:hover,
 .btn-sheen:active {
   position: relative;
-  border-radius: 6px;
+  border-radius: 999px;
   box-shadow: none;
   /* Tailwind v4 drives scale-* / translate-* through these properties. */
   transform: none;
@@ -241,6 +247,217 @@
 .nav-underline:hover::after,
 .nav-underline[data-active="true"]::after { transform: scaleX(1); }
 
+/* ── 2030 layer: dark "ink" surfaces, CSS-only 3D, tilt cards ──────────────
+   Everything here is decoration on top of normal markup; under
+   prefers-reduced-motion it all stands still (see the block below). */
+.ink-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-ink);
+  color: #e8edf5;
+}
+/* Fine dot grid + one soft gold glow, drawn behind the section's content. */
+.ink-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(closest-side, rgba(201, 162, 75, 0.2), transparent) ,
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 760px 760px, 28px 28px;
+  background-repeat: no-repeat, repeat;
+  background-position: calc(100% + 220px) -260px, 0 0;
+}
+/* The glow sits behind the visual side: top-right in English, top-left in Arabic. */
+.ink-surface:dir(rtl)::before { background-position: -220px -260px, 0 0; }
+.ink-surface.glow-bottom::before { background-position: -220px calc(100% + 260px), 0 0; }
+.ink-surface.glow-bottom:dir(rtl)::before { background-position: calc(100% + 220px) calc(100% + 260px), 0 0; }
+
+/* Frosted card on ink. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* 3D atom (hero). Rings sit in 3D space and spin; the scene tilts toward the
+   pointer through --rx / --ry set from script. */
+.scene-3d { perspective: 1100px; }
+.p3 { transform-style: preserve-3d; }
+.scene-tilt {
+  transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, -14deg));
+  transition: transform 0.25s ease-out;
+}
+@keyframes orbitSpin { to { transform: rotateZ(360deg); } }
+@keyframes corePulse {
+  0%, 100% { box-shadow: 0 0 40px 8px rgba(224, 187, 104, 0.35); }
+  50% { box-shadow: 0 0 70px 20px rgba(224, 187, 104, 0.55); }
+}
+.orbit-ring { animation: orbitSpin 9s linear infinite; }
+.orbit-ring.slow { animation-duration: 13s; }
+.orbit-ring.slower { animation-duration: 17s; }
+.atom-core { animation: corePulse 4s ease-in-out infinite; }
+
+/* Cards that lean back in 3D under the pointer (desktop pointers). The exact
+   angle follows the cursor via --tx / --ty; plain hover gives a default lean. */
+.tilt-card {
+  transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translateZ(0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card:hover { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+}
+
+/* Cursor-following glass: a soft sheen on the face (::after) and a bright rim
+   (::before) around the point the pointer is over, via --mx / --my. */
+.tilt-card { position: relative; }
+.tilt-card::before,
+.tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.tilt-card::after {
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), var(--sheen, rgba(255, 255, 255, 0.13)), transparent 65%);
+}
+.tilt-card::before {
+  padding: 1.5px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--rim, rgba(255, 236, 196, 0.95)), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card:hover::before,
+  .tilt-card:hover::after { opacity: 1; }
+}
+.glass-card.is-featured { border-color: var(--color-gold); }
+
+/* Liquid-glass lens that glides between the header links (GlassNav). */
+.glass-lens {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  opacity: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(70px circle at var(--lx, 50%) 0%, rgba(255, 255, 255, 0.34), transparent 75%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 12px rgba(255, 255, 255, 0.1),
+    0 8px 22px -8px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px) saturate(180%) brightness(1.15);
+  -webkit-backdrop-filter: blur(6px) saturate(180%) brightness(1.15);
+  transition: opacity 0.25s ease, top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), bottom 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform, width;
+}
+/* Under the pointer the lens swells a little past the bar, like a magnifier. */
+.glass-nav[data-hover] .glass-lens { top: -3px; bottom: -3px; }
+
+/* ── Site themes ───────────────────────────────────────────────────────────
+   One look per page: html[data-site-theme] (lib/siteTheme) is set on public
+   pages only. Most utilities read the --color-* variables, so each theme
+   re-points those; the few rules after them cover classes where one colour
+   serves as both surface and text. */
+html[data-site-theme="dark"] {
+  color-scheme: dark;
+  --color-navy: #e9eef6;
+  --color-navy-hover: #ffffff;
+  --color-accent: #dcb768;
+  --color-muted: #a3b1c6;
+  --color-muted-2: #c0cbdb;
+  --color-border: #22324c;
+  --color-border-2: #1a2940;
+  --color-bg-soft: #091528;
+  --color-faint: #8292a9;
+  --color-success: #5fd3a0;
+  --color-success-bg: #10342a;
+  --color-error: #ff9d94;
+  --color-error-bg: #3a1a1c;
+}
+html[data-site-theme="dark"] body,
+html[data-site-theme="dark"] .site-root { background-color: var(--color-ink); }
+html[data-site-theme="dark"] :is(.bg-white, .hover\:bg-white:hover):not(.site-root) { background-color: #0e1c34; }
+html[data-site-theme="dark"] :is(.bg-navy, .hover\:bg-navy:hover) { background-color: #1d4272; }
+html[data-site-theme="dark"] .hover\:bg-navy-hover:hover { background-color: #28568f; }
+html[data-site-theme="dark"] .bg-navy.border-navy { border-color: #1d4272; }
+html[data-site-theme="dark"] .from-navy { --tw-gradient-from: #12294a; }
+html[data-site-theme="dark"] .to-white { --tw-gradient-to: var(--color-ink); }
+html[data-site-theme="dark"] .bg-white\/95 { background-color: rgba(14, 28, 52, 0.95); }
+/* Text on gold stays dark in both themes. */
+html[data-site-theme] :is(.bg-gold, .bg-gold-light) :is(.text-navy, .text-ink, .text-navy\/80),
+html[data-site-theme] :is(.bg-gold, .bg-gold-light):is(.text-navy, .text-ink),
+html[data-site-theme] :is(.bg-gold, .bg-gold-light):is(.text-navy, .text-ink):hover { color: #050d1c; }
+
+html[data-site-theme="light"] { color-scheme: light; --color-accent: #85601f; }
+html[data-site-theme="light"] .glass-card { background: #fff; border-color: var(--color-border); box-shadow: 0 14px 34px -26px rgba(11, 31, 58, 0.45); }
+html[data-site-theme="light"] .glass-card.is-featured { border-color: var(--color-gold); }
+html[data-site-theme="light"] .tilt-card { --sheen: rgba(201, 162, 75, 0.16); --rim: rgba(201, 162, 75, 0.95); }
+html[data-site-theme="light"] .tilt-card:hover { box-shadow: 0 30px 60px -32px rgba(11, 31, 58, 0.45); }
+/* The dark "ink" stages turn light: white-based utilities become navy-based. */
+html[data-site-theme="light"] :is(.ink-surface, .ink-flip) {
+  --color-white: #0b1f3a;
+  --color-ink: #ffffff;
+  --color-ink-2: #ffffff;
+  --color-gold-light: #85601f;
+  color: #0b1f3a;
+}
+html[data-site-theme="light"] .ink-surface { background-color: #f3f6fb; }
+html[data-site-theme="light"] .ink-surface::before {
+  background-image:
+    radial-gradient(closest-side, rgba(201, 162, 75, 0.22), transparent),
+    radial-gradient(rgba(11, 31, 58, 0.09) 1px, transparent 1px);
+}
+html[data-site-theme="light"] :is(.ink-surface, .ink-flip) .text-gold { color: #85601f; }
+html[data-site-theme="light"] .ink-surface :is(.text-\[\#a9b6c9\], .text-\[\#c4cede\]) { color: var(--color-muted); }
+html[data-site-theme="light"] .ink-surface .text-\[\#e8b4ac\] { color: var(--color-error); }
+html[data-site-theme="light"] .ink-surface .bg-gold-light { background-color: #e0bb68; }
+html[data-site-theme="light"] :is(.ink-surface, .ink-flip) .hover\:bg-gold-light:hover { background-color: #e0bb68; border-color: #e0bb68; }
+html[data-site-theme="light"] .ink-surface .bg-\[\#0c1a32\]\/80 { background-color: #fff; box-shadow: 0 18px 40px -20px rgba(11, 31, 58, 0.4); }
+/* Navy blocks keep white text, also when they sit on a flipped stage. */
+html[data-site-theme="light"] .bg-navy { --color-white: #fff; }
+html[data-site-theme="light"] .glass-lens {
+  background:
+    radial-gradient(70px circle at var(--lx, 50%) 0%, rgba(255, 255, 255, 0.95), transparent 75%),
+    linear-gradient(180deg, rgba(11, 31, 58, 0.05), rgba(11, 31, 58, 0.11));
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -1px 1px rgba(11, 31, 58, 0.12),
+    0 8px 20px -8px rgba(11, 31, 58, 0.4);
+}
+
+/* Dialogs and step panels open with a short zoom. */
+@keyframes zoomIn { from { opacity: 0; transform: scale(0.94) translateY(18px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
+.zoom-in { animation: zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.fade-in { animation: fadeIn 0.3s ease both; }
+.rise-in { animation: riseIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .atom-core,
+  .zoom-in,
+  .fade-in,
+  .rise-in { animation: none !important; }
+  .scene-tilt,
+  .tilt-card { transform: none !important; transition: none !important; }
+  .tilt-card::before,
+  .tilt-card::after { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1 !important;
@@ -256,6 +473,7 @@
 
 /* Print: show only the marked statement area, cleanly, for official copies. */
 @media print {
+  html[data-site-theme] body { background: #fff; }
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; padding: 24px; background: #fff; }

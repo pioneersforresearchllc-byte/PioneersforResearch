@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
 import { Reveal } from '@/components/Reveal'
+import { TiltCard } from '@/components/home/Future'
 
 /** Illustration: an individual researcher / graduate. */
 function IndividualsArt() {
@@ -71,13 +72,15 @@ export function AudienceSection() {
   ]
 
   return (
-    <div id="audience" className="bg-bg-soft px-4 py-12 md:px-16 md:py-20">
+    <div id="audience" className="bg-bg-soft px-4 py-16 md:px-16 md:py-24">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <div className="mb-3 text-center text-[13px] font-semibold tracking-[2px] text-accent">
-            {t('audience.eyebrow')}
+          <div className="mb-3 text-center">
+            <span className="inline-flex items-center gap-2 rounded-full bg-gold/12 px-3.5 py-1 text-[13px] font-semibold text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {t('audience.eyebrow')}
+            </span>
           </div>
-          <h2 className="font-heading mb-3 text-center text-2xl font-bold text-navy md:text-[30px]">
+          <h2 className="font-heading mb-3 text-center text-[28px] font-bold leading-tight text-navy md:text-[42px]">
             {t('audience.title')}
           </h2>
           <p className="mx-auto mb-11 max-w-2xl text-center text-[15px] leading-8 text-muted">
@@ -87,10 +90,7 @@ export function AudienceSection() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {cards.map((c) => (
-            <div
-              key={c.to}
-              className="flex flex-col rounded-2xl border border-border bg-white p-7 transition-all duration-200 hover:-translate-y-1 hover:border-navy hover:shadow-[0_16px_36px_rgba(11,31,58,0.12)]"
-            >
+            <TiltCard key={c.to} className="flex flex-col p-8">
               <div className="mb-4 flex items-center gap-4">
                 {c.art}
                 <div>
@@ -105,11 +105,11 @@ export function AudienceSection() {
               </ul>
               <Link
                 to={c.to}
-                className="rounded-md bg-navy py-3 text-center text-[14px] font-semibold text-white no-underline hover:bg-navy-hover"
+                className="rounded-full bg-navy py-3 text-center text-[14px] font-semibold text-white no-underline hover:bg-navy-hover"
               >
                 {c.cta}
               </Link>
-            </div>
+            </TiltCard>
           ))}
         </div>
       </div>

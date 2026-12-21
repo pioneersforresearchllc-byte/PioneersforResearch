@@ -1,6 +1,7 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface AuthCardProps {
   width?: number
@@ -29,25 +30,19 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
     : ['Practical courses with verifiable certificates', 'Personal mentoring by health-research specialists', 'Track requests, sessions and messages in one place', 'Full confidentiality for your data and files']
 
   return (
-    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'bg-[#0a1c34]' : 'bg-white'}`}>
+    <div dir={dir} lang={lang} className={`flex min-h-screen ${dark ? 'bg-[#0a1c34]' : 'site-root bg-white'}`}>
       {/* Brand panel (desktop) */}
       {!dark && (
-        <aside className="relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0d2748] via-navy to-[#14335c] p-12 text-white lg:flex">
-          <div className="pointer-events-none absolute -top-24 h-96 w-96 rounded-full bg-gold/20 blur-[110px] ltr:right-[-6rem] rtl:left-[-6rem]" />
-          <div className="pointer-events-none absolute bottom-[-10rem] h-[28rem] w-[28rem] rounded-full bg-[#1f4a7a]/60 blur-[120px] ltr:left-[-8rem] rtl:right-[-8rem]" />
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)', backgroundSize: '22px 22px' }}
-          />
+        <aside className="ink-surface relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-12 text-white lg:flex">
           <Link to="/" className="relative flex items-center gap-3 no-underline">
             <img src="/logo.png" alt="" className="h-12 w-12" />
             <span className="flex flex-col leading-tight">
-              <span className="font-heading text-[19px] font-bold text-white">Pioneers Consulting for Training and Research</span>
-              <span className="text-[12.5px] text-white/65">الرواد الاستشارية للتدريب والأبحاث</span>
+              <span className="font-heading text-[19px] font-bold text-white">{ar ? 'الرواد الاستشارية للتدريب والأبحاث' : 'Pioneers Consulting for Training and Research'}</span>
+              <span className="text-[12.5px] text-white/65">{ar ? 'Pioneers Consulting for Training and Research' : 'الرواد الاستشارية للتدريب والأبحاث'}</span>
             </span>
           </Link>
           <div className="relative">
-            <h2 className="font-heading mb-3 text-[34px] font-bold leading-[1.35]">
+            <h2 className="font-heading mb-3 text-[40px] font-bold leading-[1.2]">
               {ar ? 'رحلتك البحثية تبدأ من هنا' : 'Your research journey starts here'}
             </h2>
             <p className="mb-8 max-w-md text-[15.5px] leading-8 text-white/75">
@@ -62,7 +57,7 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
               ))}
             </ul>
           </div>
-          <div className="relative text-[12.5px] text-white/50">© {new Date().getFullYear()} Pioneers Consulting for Training and Research</div>
+          <div className="relative text-[12.5px] text-white/50">© {new Date().getFullYear()} {ar ? 'الرواد الاستشارية للتدريب والأبحاث' : 'Pioneers Consulting for Training and Research'}</div>
         </aside>
       )}
 
@@ -75,30 +70,33 @@ export function AuthCard({ width = 420, dark = false, children }: AuthCardProps)
             <div className="animate-float pointer-events-none absolute bottom-[-8rem] h-96 w-96 rounded-full bg-[#1a3f6e]/50 blur-[110px] ltr:left-[-6rem] rtl:right-[-6rem]" />
           </>
         ) : (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#eef2f8] via-bg-soft/60 to-white lg:from-white lg:via-white" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg-soft via-bg-soft/60 to-transparent lg:from-transparent lg:via-transparent" />
         )}
 
         <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between md:inset-x-6 md:top-6">
           <Link
             to="/"
-            className={`rounded-lg px-3 py-2 text-[13px] font-semibold no-underline transition-colors ${
+            className={`rounded-full px-3 py-2 text-[13px] font-semibold no-underline transition-colors ${
               dark ? 'text-white/80 hover:bg-white/10' : 'text-navy hover:bg-bg-soft'
             }`}
           >
             {ar ? '→ الرئيسية' : '← Home'}
           </Link>
-          <button
-            onClick={toggleLang}
-            className={`rounded-lg border px-3.5 py-2 text-[13px] transition-colors ${
-              dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-border bg-white text-navy hover:border-navy'
-            }`}
-          >
-            {t('lang.toggle')}
-          </button>
+          <div className="flex items-center gap-2">
+            {!dark && <ThemeToggle className="border-border bg-white text-navy hover:border-navy" />}
+            <button
+              onClick={toggleLang}
+              className={`rounded-full border px-3.5 py-2 text-[13px] transition-colors ${
+                dark ? 'border-white/30 text-white hover:bg-white/10' : 'border-border bg-white text-navy hover:border-navy'
+              }`}
+            >
+              {t('lang.toggle')}
+            </button>
+          </div>
         </div>
 
         <div
-          className={`page-in relative z-10 w-full overflow-hidden rounded-2xl bg-white p-6 md:p-9 ${
+          className={`page-in relative z-10 w-full overflow-hidden rounded-[28px] bg-white p-6 md:p-9 ${
             dark ? 'shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/10' : 'elev-3 ring-1 ring-border/60 lg:shadow-none lg:ring-0'
           }`}
           style={{ maxWidth: width }}

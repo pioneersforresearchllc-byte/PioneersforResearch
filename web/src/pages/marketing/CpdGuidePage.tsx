@@ -132,7 +132,7 @@ export function CpdGuidePage() {
               'CPD hours are credited after the requirements are met: content completion and session attendance, passing the assessment at the stated mark, and completing the evaluation. Hours and the accreditation number appear only after the Commission has accredited the activity.',
             )}
           </p>
-          <Link to="/cpd" className="shrink-0 rounded-md bg-gold px-5 py-2.5 text-[13.5px] font-bold text-navy no-underline">
+          <Link to="/cpd" className="shrink-0 rounded-full bg-gold px-5 py-2.5 text-[13.5px] font-bold text-navy no-underline">
             {tx('صفحة التعليم المستمر', 'The CPD page')}
           </Link>
         </div>

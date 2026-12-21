@@ -7,7 +7,8 @@ import { useStaticPageMeta } from '@/lib/useDocumentMeta'
 import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
 import { Icon, type IconName } from '@/components/ui/Icon'
-import { ExpertTeam, HowItWorks, TrustBadges } from '@/components/home/HomeExtras'
+import { ExpertTeam, TrustBadges } from '@/components/home/HomeExtras'
+import { JourneyShowcase } from '@/components/home/Future'
 
 export function AboutPage() {
   const { lang } = useLanguage()
@@ -92,13 +93,13 @@ export function AboutPage() {
 
       <TrustBadges />
       <ExpertTeam />
-      <HowItWorks />
+      <JourneyShowcase />
 
       <div className="px-4 py-14 text-center md:px-16">
         <h2 className="font-heading mb-3 text-[24px] font-bold text-navy md:text-[28px]">{ar ? 'جاهز تبدأ بحثك معنا؟' : 'Ready to start your research with us?'}</h2>
         <p className="mb-6 text-[15px] text-muted">{ar ? 'أرسل تفاصيل طلبك ونرسل لك عرضًا وخطة تناسبك.' : 'Send your request details and we’ll send a tailored quote and plan.'}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link to="/quote" className="rounded-md bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
+          <Link to="/quote" className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
             {ar ? 'اطلب عرض سعر' : 'Get a quote'}
           </Link>
           <Link to="/services" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">

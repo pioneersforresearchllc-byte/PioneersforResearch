@@ -17,7 +17,7 @@ export function VerifyLookupPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-[#e9eef5] to-white px-4 py-16 md:py-24">
+    <div className="bg-gradient-to-b from-bg-soft to-white px-4 py-16 md:py-24">
       <div className="mx-auto max-w-xl rounded-3xl border border-border bg-white p-7 text-center shadow-[0_20px_50px_-30px_rgba(11,31,58,0.45)] md:p-10">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold/15 text-accent"><Icon name="award" size={30} /></div>
         <h1 className="font-heading mb-2 text-[24px] font-bold text-navy md:text-[30px]">{ar ? 'التحقق من شهادة' : 'Verify a certificate'}</h1>
@@ -34,7 +34,7 @@ export function VerifyLookupPage() {
             placeholder={ar ? 'رقم الشهادة' : 'Certificate number'}
             className="flex-1 rounded-xl border border-border px-4 py-3 text-center text-[15px] focus:border-navy focus:outline-none sm:text-start"
           />
-          <button type="submit" disabled={!code.trim()} className="rounded-md bg-navy px-6 py-3 text-[15px] font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={!code.trim()} className="rounded-full bg-navy px-6 py-3 text-[15px] font-semibold text-white disabled:opacity-50">
             {ar ? 'تحقّق' : 'Verify'}
           </button>
         </form>
