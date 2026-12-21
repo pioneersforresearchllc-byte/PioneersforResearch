@@ -37,12 +37,6 @@ android {
         }
     }
     buildTypes {
-        // A separate app on the phone: earlier test builds and the store version
-        // cannot block it, and phones refuse debuggable apps more often.
-        debug {
-            applicationIdSuffix '.test'
-            debuggable false
-        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
