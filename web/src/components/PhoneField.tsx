@@ -23,7 +23,7 @@ export function PhoneField({
         value={country}
         onChange={(e) => onCountry(e.target.value)}
         aria-label={ar ? 'رمز الدولة' : 'Country code'}
-        className="w-[118px] shrink-0 rounded-xl border border-border bg-white px-2 py-3 text-[14px] text-navy focus:border-navy focus:outline-none"
+        className="w-[140px] md:w-[118px] shrink-0 rounded-xl border border-border bg-white px-2 py-3 text-[14px] text-navy focus:border-navy focus:outline-none"
       >
         {PHONE_COUNTRIES.map((c) => (
           <option key={c.code} value={c.code}>
