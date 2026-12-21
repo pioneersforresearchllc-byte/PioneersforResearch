@@ -17,6 +17,7 @@
         try { if (localStorage.getItem('site-theme') === 'light') siteTheme = 'light' } catch (e) {}
         document.documentElement.dataset.siteTheme = siteTheme
       }
+      try { if (localStorage.getItem('pfr-lang') === 'en') document.documentElement.dataset.uiLang = 'en' } catch (e) {}
     </script>
     <!-- Fonts are self-hosted (@fontsource, imported in src/main.tsx). -->
     <!-- Open the connection to the data API while the bundle downloads. -->
@@ -100,22 +101,29 @@
     <!-- Branded first-paint splash: the logo fills with liquid until the app
          mounts (React replaces #root's contents, removing it). -->
     <style>
-      #app-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; z-index: 9999; }
-      #app-splash .asp-box { position: relative; width: 104px; height: 104px; animation: asp-pulse 2s ease-in-out infinite; }
-      #app-splash .asp-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-      #app-splash .asp-jar { position: absolute; inset: 0; overflow: hidden; opacity: .55; -webkit-mask: url(/logo.png) center/contain no-repeat; mask: url(/logo.png) center/contain no-repeat; }
-      #app-splash .asp-water { position: absolute; left: 0; right: 0; bottom: 0; height: 8%; background: linear-gradient(180deg, #e6c476, #c9a24b 48%, #17406f); animation: asp-fill 2.9s cubic-bezier(.45,0,.25,1) infinite alternate; }
-      #app-splash .asp-water::before, #app-splash .asp-water::after { content: ""; position: absolute; left: 50%; top: 0; width: 200%; height: 200%; transform: translate(-50%, -75%); }
-      #app-splash .asp-water::before { background: #c9a24b; border-radius: 41%; animation: asp-swirl 6s linear infinite; }
-      #app-splash .asp-water::after { background: rgba(230,196,118,.55); border-radius: 46%; animation: asp-swirl 10s linear infinite reverse; }
-      @keyframes asp-fill { 0% { height: 8%; } 100% { height: 100%; } }
-      @keyframes asp-swirl { to { transform: translate(-50%, -75%) rotate(360deg); } }
-      @keyframes asp-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) { #app-splash .asp-water, #app-splash .asp-water::before, #app-splash .asp-water::after, #app-splash .asp-box { animation: none; } #app-splash .asp-water { height: 100%; } }
+      /* First-open screen: the gold atom on the page's theme (dark by default,
+         light on dashboards or when chosen). The same classes draw
+         FullPageLoader (src/components/LogoLoader.tsx). The atom fades in
+         after 250 ms, so a fast start shows only the background. */
+      .atom-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: linear-gradient(180deg, #fff, #f5f7fb); color: #5b6b80; }
+      html[data-site-theme="dark"] .atom-screen { background: radial-gradient(120% 90% at 50% 40%, #14315a, #0b1a31); color: #a9b6c9; }
+      .atom-screen > * { animation: atm-in .35s ease .25s both; }
+      .atm { position: relative; width: 140px; height: 140px; }
+      .atm-core { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fff3cf, #e6c476 45%, #a9822f); box-shadow: 0 0 28px rgba(230,196,118,.55); animation: atm-pulse 2.2s ease-in-out infinite; }
+      .atm-orbit { position: absolute; left: 0; top: 50%; width: 140px; height: 50px; margin-top: -25px; box-sizing: border-box; border: 1.5px solid rgba(201,162,75,.55); border-radius: 50%; }
+      .atm-o1 { transform: rotate(30deg); } .atm-o2 { transform: rotate(-30deg); }
+      .atm-orbit i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #f3d999; box-shadow: 0 0 10px 2px rgba(230,196,118,.8); offset-path: path("M70,0 A70,25 0 1,1 70,50 A70,25 0 1,1 70,0"); offset-rotate: 0deg; animation: atm-run 1.8s linear infinite; }
+      .atm-o2 i { animation-duration: 2.6s; animation-direction: reverse; }
+      .atm-cap { font: 500 13px/1 "IBM Plex Sans Arabic", system-ui, sans-serif; letter-spacing: .3px; }
+      @keyframes atm-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+      @keyframes atm-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+      @keyframes atm-in { from { opacity: 0; transform: scale(.94); } }
+      @media (prefers-reduced-motion: reduce) { .atm-core, .atm-orbit i { animation: none; } .atm-orbit i { offset-distance: 25%; } .atom-screen > * { animation: none; } }
       /* Prerendered page text (scripts/prerender.mjs): read by crawlers, and
          shown only if the app bundle never loads. The splash covers it, so the
          page does not scroll underneath while the app starts. */
       body:has(#app-splash) { overflow: hidden; }
+      .asp-cap-en { display: none; } html[data-ui-lang="en"] .asp-cap-ar { display: none; } html[data-ui-lang="en"] .asp-cap-en { display: inline; }
       .pr { max-width: 880px; margin: 0 auto; padding: 24px 18px 48px; font: 16px/1.9 "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #24344a; }
       .pr a { color: #0b1f3a; }
       .pr h1, .pr h2, .pr h3 { color: #0b1f3a; line-height: 1.5; font-weight: 700; margin: 1.2em 0 .5em; }
@@ -134,11 +142,9 @@
   </head>
   <body>
     <div id="root">
-      <div id="app-splash">
-        <div class="asp-box">
-          <img class="asp-logo" src="/logo.png" alt="Pioneers Consulting for Training and Research" />
-          <div class="asp-jar"><div class="asp-water"></div></div>
-        </div>
+      <div id="app-splash" class="atom-screen" role="status" aria-label="جارٍ التحميل · Loading">
+        <div class="atm" aria-hidden="true"><span class="atm-orbit atm-o1"><i></i></span><span class="atm-orbit atm-o2"><i></i></span><span class="atm-core"></span></div>
+        <span class="atm-cap"><span class="asp-cap-ar">جارٍ التحميل</span><span class="asp-cap-en">Loading</span></span>
       </div>
       <!--pr:body-->
     </div>

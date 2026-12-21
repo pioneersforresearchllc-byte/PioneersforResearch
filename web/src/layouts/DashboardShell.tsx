@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react'
-import { LogoLoader } from '@/components/LogoLoader'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import type { translations } from '@/lib/translations'
@@ -285,7 +285,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
             <MarketingPrompt />
             <PageTransition>
               {/* Pages are lazy chunks (App.tsx): keep the shell up while one loads. */}
-              <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center"><LogoLoader /></div>}>
+              <Suspense fallback={<PageSkeleton />}>
                 <Outlet />
               </Suspense>
             </PageTransition>

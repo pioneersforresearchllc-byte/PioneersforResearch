@@ -51,11 +51,27 @@ export function LogoLoader({ size = 64, label }: { size?: number; label?: string
   )
 }
 
-/** Full-viewport branded loader for app-level waits (auth bootstrapping). */
+/**
+ * Full-screen loader for the first open (and waits such as sign-in checks):
+ * the gold atom of the homepage, on the page's theme. Its styles live in
+ * index.html (.atom-screen) so the same picture shows before the app starts.
+ */
 export function FullPageLoader() {
+  const en = typeof document !== 'undefined' && document.documentElement.dataset.uiLang === 'en'
   return (
-    <div className="flex min-h-screen items-center justify-center bg-white">
-      <LogoLoader size={92} />
+    <div className="atom-screen" role="status" aria-label={en ? 'Loading' : 'جارٍ التحميل'}>
+      <AtomMark />
+      <span className="atm-cap">{en ? 'Loading' : 'جارٍ التحميل'}</span>
+    </div>
+  )
+}
+
+export function AtomMark() {
+  return (
+    <div className="atm" aria-hidden="true">
+      <span className="atm-orbit atm-o1"><i /></span>
+      <span className="atm-orbit atm-o2"><i /></span>
+      <span className="atm-core" />
     </div>
   )
 }

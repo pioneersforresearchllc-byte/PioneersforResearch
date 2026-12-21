@@ -8,6 +8,8 @@ import { CookieConsent } from '@/components/CookieConsent'
 import { FullPageLoader } from '@/components/LogoLoader'
 import { SeoSync } from '@/lib/useDocumentMeta'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { RouteProgress } from '@/components/RouteProgress'
+import { trackLoad } from '@/lib/routeProgress'
 import { MarketingHome } from '@/pages/marketing/MarketingHome'
 
 // Code splitting: the homepage (where ads and search land) is the only page in
@@ -16,7 +18,7 @@ import { MarketingHome } from '@/pages/marketing/MarketingHome'
 // MarketingLayout / DashboardShell (around <Outlet/>) and around <Routes> below.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const page = <M,>(load: () => Promise<M>, name: keyof M) =>
-  lazy(() => load().then((m) => ({ default: m[name] as ComponentType<any> })))
+  lazy(() => trackLoad(load()).then((m) => ({ default: m[name] as ComponentType<any> })))
 
 // Dashboards (shell + tabs)
 const StudentDashboard = page(() => import('@/routes/dashboards'), 'StudentDashboard')
@@ -131,6 +133,7 @@ export default function App() {
   return (
     <>
       <SeoSync />
+      <RouteProgress />
       <ScrollToTop />
       <Suspense fallback={<FullPageLoader />}>
       <Routes>

@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react'
-import { LogoLoader } from '@/components/LogoLoader'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
@@ -176,7 +176,7 @@ export function MarketingLayout() {
 
       <PageTransition>
         {/* Pages are lazy chunks (App.tsx): keep header/footer up while one loads. */}
-        <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><LogoLoader /></div>}>
+        <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>
       </PageTransition>
