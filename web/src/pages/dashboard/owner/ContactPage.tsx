@@ -46,6 +46,7 @@ export function OwnerContactPage() {
     <button
       type="button"
       onClick={() => setFilter(key)}
+      aria-pressed={filter === key}
       className={`rounded-full px-4 py-1.5 text-[13px] font-semibold ${filter === key ? 'bg-navy text-white' : 'bg-white text-navy ring-1 ring-border'}`}
     >
       {label}
@@ -64,7 +65,7 @@ export function OwnerContactPage() {
         )}
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-seg="" className="mb-4 flex flex-wrap items-center gap-2">
         {tabBtn('unread', ar ? 'غير مقروءة' : 'Unread', unreadCount)}
         {tabBtn('quotes', ar ? 'طلبات عروض الأسعار' : 'Quote requests')}
         {tabBtn('all', ar ? 'الكل' : 'All', all.length)}

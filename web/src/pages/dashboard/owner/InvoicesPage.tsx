@@ -138,11 +138,12 @@ export function OwnerInvoicesPage() {
       )}
 
       {/* Period controls */}
-      <div className="no-print mb-5 flex flex-wrap items-center gap-2">
+      <div data-seg="" className="no-print mb-5 flex flex-wrap items-center gap-2">
         {(['all', 'month', 'range'] as Period[]).map((p) => (
           <button
             key={p}
             onClick={() => setPeriod(p)}
+            aria-pressed={period === p}
             className={`rounded-lg border px-3.5 py-1.5 text-[12.5px] font-medium transition ${
               period === p ? 'border-navy bg-navy text-white' : 'border-border bg-white text-muted-2 hover:border-navy'
             }`}

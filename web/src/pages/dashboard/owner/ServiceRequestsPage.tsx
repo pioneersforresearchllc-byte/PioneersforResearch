@@ -507,6 +507,7 @@ export function OwnerServiceRequestsPage() {
       key={key}
       type="button"
       onClick={() => setTab(key)}
+      aria-pressed={tab === key}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${
         tab === key ? 'bg-navy text-white' : 'border border-border bg-white text-navy hover:border-navy'
       }`}
@@ -520,7 +521,7 @@ export function OwnerServiceRequestsPage() {
     <div>
       <div className="mb-4 font-heading text-xl font-bold text-navy">{t('adminRequests.title')}</div>
 
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+      <div data-seg="" className="mb-3 flex gap-2 overflow-x-auto pb-1">
         {tabBtn('all', tx('الكل', 'All'), (requests ?? []).length)}
         {STAGE_ORDER.map((s) => tabBtn(s, stageLabel(s, lang), counts[s] ?? 0))}
       </div>

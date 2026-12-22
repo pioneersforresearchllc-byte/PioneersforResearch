@@ -179,12 +179,13 @@ export function OwnerProfitPage() {
       )}
 
       {/* Period filter — one row above everything it controls */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div data-seg="" className="mb-5 flex flex-wrap items-center gap-2">
         {periods.map((p) => (
           <button
             key={p.k}
             type="button"
             onClick={() => setPeriod(p.k)}
+            aria-pressed={period === p.k}
             className={`rounded-full px-4 py-1.5 text-[13px] font-semibold ${period === p.k ? 'bg-navy text-white' : 'bg-white text-navy ring-1 ring-border'}`}
           >
             {p.label}

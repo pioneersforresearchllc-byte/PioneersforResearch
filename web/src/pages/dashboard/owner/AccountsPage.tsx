@@ -333,11 +333,12 @@ export function OwnerAccountsPage() {
         className="mb-3 w-full max-w-100 rounded-md border border-border px-3.5 py-2.5 text-[14px]"
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-seg="" className="mb-4 flex flex-wrap items-center gap-2">
         {filters.map((f) => (
           <button
             key={f.key}
             onClick={() => setRoleFilter(f.key)}
+            aria-pressed={roleFilter === f.key}
             className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
               roleFilter === f.key ? 'bg-navy text-white' : 'border border-border text-navy hover:border-navy'
             }`}

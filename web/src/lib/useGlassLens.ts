@@ -6,6 +6,15 @@ import { useEffect, type RefObject } from 'react'
  * the current page's link (aria-current="page"). Used by the site's top nav
  * (axis "x") and the dashboard sidebar (axis "y"). Styles: .glass-lens.
  */
+type LensOptions = {
+  /** What the lens moves between. */
+  item?: string
+  /** Where it rests when the pointer leaves. */
+  rest?: string
+  /** Items wrap onto several rows: follow each item's row and shape. */
+  wrap?: boolean
+}
+
 export function useGlassLens(
   rootRef: RefObject<HTMLElement | null>,
   lensRef: RefObject<HTMLElement | null>,
@@ -16,6 +25,16 @@ export function useGlassLens(
     const root = rootRef.current
     const el = lensRef.current
     if (!root || !el) return
+    return attachGlassLens(root, el, axis)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}
+
+/** The lens without React: returns a cleanup function. */
+export function attachGlassLens(root: HTMLElement, el: HTMLElement, axis: 'x' | 'y', opts: LensOptions = {}) {
+  {
+    const item = opts.item ?? 'a'
+    const restSel = opts.rest ?? 'a[aria-current="page"]'
     const vertical = axis === 'y'
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(pointer: fine)')
@@ -31,8 +50,13 @@ export function useGlassLens(
 
     const pos = (a: HTMLElement) => (vertical ? a.offsetTop : a.offsetLeft)
     const size = (a: HTMLElement) => (vertical ? a.offsetHeight : a.offsetWidth)
-    const resting = () => root.querySelector<HTMLElement>('a[aria-current="page"]')
+    const resting = () => root.querySelector<HTMLElement>(restSel)
     const paint = () => {
+      if (opts.wrap && target) {
+        el.style.top = `${target.offsetTop}px`
+        el.style.height = `${target.offsetHeight}px`
+        el.style.borderRadius = getComputedStyle(target).borderRadius
+      }
       const speed = Math.min(Math.abs(vp) / 3500, 0.22)
       if (vertical) {
         el.style.height = `${s}px`
@@ -85,7 +109,7 @@ export function useGlassLens(
         frame = requestAnimationFrame(tick)
       }
     }
-    const linkOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('a') : null)
+    const linkOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(item) : null)
     const onMove = (e: PointerEvent) => {
       if (!fine.matches) return
       const a = linkOf(e.target) ?? target
@@ -127,6 +151,35 @@ export function useGlassLens(
       root.removeEventListener('focusin', onFocus)
       root.removeEventListener('focusout', onBlur)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
+  }
+}
+
+/**
+ * Filter and tab rows in the dashboards: any element marked data-seg gets a
+ * glass lens that glides between its buttons and rests on the pressed one
+ * (aria-pressed="true"). Display only.
+ */
+export function watchSegments(root: HTMLElement) {
+  const live = new Map<HTMLElement, () => void>()
+  const scan = () => {
+    root.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => {
+      if (live.has(seg)) return
+      const lens = document.createElement('span')
+      lens.className = 'glass-lens is-seg'
+      lens.setAttribute('aria-hidden', 'true')
+      seg.appendChild(lens)
+      const stop = attachGlassLens(seg, lens, 'x', { item: 'button', rest: 'button[aria-pressed="true"]', wrap: true })
+      live.set(seg, () => { stop(); lens.remove() })
+    })
+    live.forEach((stop, seg) => {
+      if (!root.contains(seg)) { stop(); live.delete(seg) }
+    })
+  }
+  let frame = 0
+  const mo = new MutationObserver(() => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; scan() })
+  })
+  scan()
+  mo.observe(root, { childList: true, subtree: true })
+  return () => { cancelAnimationFrame(frame); mo.disconnect(); live.forEach((stop) => stop()); live.clear() }
 }

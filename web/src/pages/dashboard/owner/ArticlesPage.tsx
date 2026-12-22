@@ -62,11 +62,12 @@ export function OwnerArticlesPage() {
       <div className="mb-1.5 font-heading text-xl font-bold text-navy">{t('adminArticles.title')}</div>
       <div className="mb-5 text-[13.5px] text-muted">{t('adminArticles.subtitle')}</div>
 
-      <div className="mb-4 flex flex-wrap gap-1.5">
+      <div data-seg="" className="mb-4 flex flex-wrap gap-1.5">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
+            aria-pressed={filter === tab.key}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-semibold ${
               filter === tab.key ? 'bg-navy text-white' : 'border border-border bg-white text-navy hover:border-navy'
             }`}

@@ -693,3 +693,30 @@ html[data-site-theme="dark"] .dash-stat-ic { color: #e6c476; background: rgba(22
 /* File pickers shrink to fit narrow screens instead of pushing the page wide. */
 .dash-main input[type="file"] { max-width: 100%; min-width: 0; }
 .dash-main :has(> input[type="file"]) { min-width: 0; max-width: 100%; }
+
+/* Filter and tab rows (data-seg): the glass lens glides over the buttons. */
+[data-seg] { position: relative; }
+.glass-lens.is-seg { top: 0; bottom: auto; z-index: 2; transition: opacity 0.25s ease; }
+html:not([data-site-theme="dark"]) .glass-lens.is-seg {
+  background:
+    radial-gradient(60px circle at var(--lx, 50%) 0%, rgba(255, 255, 255, 0.85), transparent 75%),
+    linear-gradient(180deg, rgba(11, 31, 58, 0.03), rgba(11, 31, 58, 0.08));
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(11, 31, 58, 0.1), 0 6px 16px -8px rgba(11, 31, 58, 0.35);
+}
+
+/* Phones: dialogs rise from the bottom as a sheet. */
+@media (max-width: 639px) {
+  .dash-root .fixed.inset-0.items-center:is([class*="bg-black/"], [class*="bg-navy/"], [class*="bg-slate-900/"]) { align-items: flex-end; padding: 0; }
+  .dash-root .fixed.inset-0.items-center:is([class*="bg-black/"], [class*="bg-navy/"], [class*="bg-slate-900/"]) > :first-child {
+    width: 100%; max-width: none; max-height: 88vh; overflow-y: auto; margin: 0;
+    border-radius: 20px 20px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: sheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dash-root .fixed.inset-0 > :first-child { animation: none !important; }
+}
+
+/* Dialog panels stay solid in the dark theme so the page does not show through. */
+html[data-site-theme="dark"] .dash-root .fixed.inset-0 > .bg-white { background-color: #0f2341; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9); }

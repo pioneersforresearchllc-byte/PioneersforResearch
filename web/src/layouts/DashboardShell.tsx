@@ -14,7 +14,7 @@ import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
 import { Icon } from '@/components/ui/Icon'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { useGlassLens } from '@/lib/useGlassLens'
+import { useGlassLens, watchSegments } from '@/lib/useGlassLens'
 import { watchTables } from '@/lib/stackTables'
 
 export interface DashboardTab {
@@ -161,6 +161,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
   const { t, dir, lang, toggleLang } = useLanguage()
   const mainRef = useRef<HTMLElement>(null)
   useEffect(() => (mainRef.current ? watchTables(mainRef.current) : undefined), [])
+  useEffect(() => (mainRef.current ? watchSegments(mainRef.current) : undefined), [])
   const location = useLocation()
   const [drawer, setDrawer] = useState(false)
   const ar = lang === 'ar'
