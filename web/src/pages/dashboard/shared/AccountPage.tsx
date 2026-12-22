@@ -544,12 +544,12 @@ export function AccountPage() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder={t('account.newPasswordPh')}
-            className="flex-1 rounded-md border border-border px-3.5 py-2.5 text-[14px]"
+            className="min-w-0 flex-1 rounded-md border border-border px-3.5 py-2.5 text-[14px]"
           />
           <button
             onClick={() => void savePassword()}
             disabled={passBusy}
-            className="rounded-md bg-navy px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+            className="shrink-0 rounded-md bg-navy px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
           >
             {t('account.update')}
           </button>
