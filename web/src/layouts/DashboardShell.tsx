@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { useAuth } from '@/context/AuthContext'
@@ -14,6 +14,7 @@ import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
 import { Icon } from '@/components/ui/Icon'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { useGlassLens } from '@/lib/useGlassLens'
 
 export interface DashboardTab {
   key: string
@@ -67,6 +68,10 @@ function Badge({ count }: { count: number }) {
 
 function NavList({ tabs, badges, onNavigate }: { tabs: DashboardTab[]; badges?: Record<string, number>; onNavigate?: () => void }) {
   const { t, lang } = useLanguage()
+  const { pathname } = useLocation()
+  const nav = useRef<HTMLElement>(null)
+  const lens = useRef<HTMLSpanElement>(null)
+  useGlassLens(nav, lens, 'y', [pathname, lang, tabs.length])
   const set = tabs.length > 10 ? GROUP_SETS.find((gs) => tabs.every((tab) => gs.some((g) => g.keys.includes(tab.key)))) : undefined
   const sections = set
     ? set
@@ -75,7 +80,8 @@ function NavList({ tabs, badges, onNavigate }: { tabs: DashboardTab[]; badges?: 
     : [{ title: '', items: tabs }]
 
   return (
-    <nav className="flex flex-col gap-0.5">
+    <nav ref={nav} className="glass-side relative flex flex-col gap-0.5">
+      <span ref={lens} aria-hidden="true" className="glass-lens is-vertical" />
       {sections.map((s, si) => (
         <div key={si} className={si > 0 ? 'mt-3' : ''}>
           {s.title && <div className="mb-1 px-3.5 text-[11px] font-bold uppercase tracking-[1.5px] text-accent/80">{s.title}</div>}
@@ -86,10 +92,10 @@ function NavList({ tabs, badges, onNavigate }: { tabs: DashboardTab[]; badges?: 
               end
               onClick={onNavigate}
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition-all duration-150 ${
+                `group relative z-[1] flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition-colors duration-150 ${
                   isActive
                     ? 'dash-active font-semibold text-navy'
-                    : 'font-normal text-navy/80 hover:bg-navy/[0.055] hover:text-navy'
+                    : 'font-normal text-navy/80 hover:text-navy'
                 }`
               }
             >
