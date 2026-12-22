@@ -226,7 +226,9 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.page-in { animation: pageIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* "backwards", not "both": a transform kept after the animation would trap
+   fixed dialogs inside the page instead of the whole window. */
+.page-in { animation: pageIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 
 /* Animated underline for nav links (grows from the start edge). */
 .nav-underline {
