@@ -2,18 +2,19 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { listAllArticles } from '@/lib/articles'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 
 export function StudentArticlesPage() {
   const { t } = useLanguage()
-  const { data, isLoading } = useQuery({ queryKey: ['all-articles'], queryFn: listAllArticles })
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['all-articles'], queryFn: listAllArticles })
 
   return (
     <div>
       <div className="mb-5 font-heading text-xl font-bold text-navy">{t('sArticles.title')}</div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && <EmptyState title={t('sArticles.none')} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

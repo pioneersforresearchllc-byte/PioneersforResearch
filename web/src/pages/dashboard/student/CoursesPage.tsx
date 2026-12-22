@@ -4,13 +4,13 @@ import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listMyEnrolledCourses } from '@/lib/courses'
 import { getContentProgress } from '@/lib/courseMaterials'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 
 export function StudentCoursesPage() {
   const { profile } = useAuth()
   const { t, lang } = useLanguage()
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['my-enrolled-courses', profile?.id],
     enabled: !!profile,
     queryFn: () => listMyEnrolledCourses(profile!.id),
@@ -26,6 +26,7 @@ export function StudentCoursesPage() {
       <div className="mb-5 font-heading text-xl font-bold text-navy">{t('sCourses.title')}</div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && (
         <EmptyState
           title={t('sCourses.emptyPrefix')}

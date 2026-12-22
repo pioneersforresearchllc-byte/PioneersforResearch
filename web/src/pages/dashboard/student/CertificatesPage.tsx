@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listMyCertificates } from '@/lib/certificates'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 
 export function StudentCertificatesPage() {
   const { profile } = useAuth()
   const { t } = useLanguage()
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['my-certificates', profile?.id],
     enabled: !!profile,
     queryFn: () => listMyCertificates(profile!.id),
@@ -19,6 +19,7 @@ export function StudentCertificatesPage() {
       <div className="mb-5 font-heading text-xl font-bold text-navy">{t('sCerts.title')}</div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && <EmptyState title={t('sCerts.none')} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

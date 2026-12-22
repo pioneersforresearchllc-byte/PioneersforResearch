@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listStudentInvoices } from '@/lib/invoices'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { InvoiceStatusBadge, formatAmount } from '@/components/invoiceBits'
 
 export function StudentInvoicesPage() {
   const { profile } = useAuth()
   const { t, lang } = useLanguage()
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['student-invoices', profile?.id],
     queryFn: () => listStudentInvoices(profile!.id),
     enabled: !!profile?.id,
@@ -23,6 +23,7 @@ export function StudentInvoicesPage() {
       <p className="mb-5 text-[13px] text-muted">{t('invoices.studentSubtitle')}</p>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && <EmptyState title={t('invoices.noneStudent')} />}
 
       <div className="flex flex-col gap-2.5">

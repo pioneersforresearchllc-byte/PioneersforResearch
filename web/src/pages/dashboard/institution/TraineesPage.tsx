@@ -4,6 +4,7 @@ import { useLanguage } from '@/lib/i18n'
 import { getMyInstitution } from '@/lib/institutions'
 import { listInstitutionCourses } from '@/lib/institutionTracking'
 import { LoadingState } from '@/components/LoadingState'
+import { ErrorState } from '@/components/EmptyState'
 import { TraineeReport } from '@/components/institution/TraineeReport'
 import { Icon } from '@/components/ui/Icon'
 
@@ -13,7 +14,7 @@ export function InstitutionTraineesPage() {
   const ar = lang === 'ar'
   const tx = (a: string, e: string) => (ar ? a : e)
   const { data: inst } = useQuery({ queryKey: ['my-institution'], queryFn: getMyInstitution })
-  const { data: courses, isLoading } = useQuery({ queryKey: ['institution-courses'], queryFn: () => listInstitutionCourses() })
+  const { data: courses, isLoading, isError, refetch } = useQuery({ queryKey: ['institution-courses'], queryFn: () => listInstitutionCourses() })
   const [selected, setSelected] = useState<string | null>(null)
 
   const list = courses ?? []
@@ -28,8 +29,9 @@ export function InstitutionTraineesPage() {
       </div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
 
-      {!isLoading && list.length === 0 && (
+      {!isLoading && !isError && list.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-white px-5 py-10 text-center">
           <div className="mb-2 flex justify-center text-faint"><Icon name="chart" size={28} /></div>
           <div className="mb-1 text-[15px] font-semibold text-navy">{tx('لا توجد برامج مرتبطة بجهتكم بعد', 'No programs linked to your organization yet')}</div>

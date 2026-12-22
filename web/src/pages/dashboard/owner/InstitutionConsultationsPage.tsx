@@ -9,7 +9,7 @@ import {
   type Consultation,
   type ConsultationStatus,
 } from '@/lib/institutions'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { receiptUrl } from '@/lib/billing'
 import { LoadingState } from '@/components/LoadingState'
 
@@ -64,7 +64,7 @@ function PriceControl({ c, onSaved }: { c: Consultation; onSaved: () => void }) 
 export function OwnerInstitutionConsultationsPage() {
   const { t } = useLanguage()
   const queryClient = useQueryClient()
-  const { data, isLoading } = useQuery({ queryKey: ['inst-consultations'], queryFn: listAllConsultations })
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['inst-consultations'], queryFn: listAllConsultations })
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['inst-consultations'] })
 
   const setStatus = async (id: string, status: ConsultationStatus) => {
@@ -96,6 +96,7 @@ export function OwnerInstitutionConsultationsPage() {
     <div>
       <div className="mb-5 font-heading text-xl font-bold text-navy">{t('oConsult.title')}</div>
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && <EmptyState title={t('oConsult.empty')} />}
 
       <div className="flex flex-col gap-4">

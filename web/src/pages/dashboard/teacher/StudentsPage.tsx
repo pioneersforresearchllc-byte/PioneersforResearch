@@ -3,14 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listMyStudents } from '@/lib/courses'
-import { EmptyState } from '@/components/EmptyState'
+import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 
 export function TeacherStudentsPage() {
   const { profile } = useAuth()
   const { t, lang } = useLanguage()
   const [q, setQ] = useState('')
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['my-students', profile?.id],
     enabled: !!profile,
     queryFn: () => listMyStudents(profile!.id),
@@ -34,6 +34,7 @@ export function TeacherStudentsPage() {
       </div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
       {data && data.length === 0 && <EmptyState title={t('tStudents.none')} />}
 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">

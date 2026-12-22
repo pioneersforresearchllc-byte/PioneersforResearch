@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { legalDocsHash, listConsentEvidence, TERMS_VERSION, type AcceptanceRow, type ConsentRow } from '@/lib/legal'
 import { LoadingState } from '@/components/LoadingState'
+import { ErrorState } from '@/components/EmptyState'
 import { csvCell } from '@/lib/csv'
 
 const KIND_LABEL: Record<string, { ar: string; en: string }> = {
@@ -39,7 +40,7 @@ export function OwnerConsentsPage() {
   const ar = lang === 'ar'
   const [search, setSearch] = useState('')
   const [applied, setApplied] = useState('')
-  const { data, isLoading } = useQuery({ queryKey: ['consent-evidence', applied], queryFn: () => listConsentEvidence(applied) })
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['consent-evidence', applied], queryFn: () => listConsentEvidence(applied) })
   const { data: hash } = useQuery({ queryKey: ['legal-docs-hash', TERMS_VERSION], queryFn: legalDocsHash, staleTime: Infinity })
   const fmt = (d: string) => new Date(d).toLocaleString(ar ? 'ar-SA' : 'en-GB', { timeZone: 'Asia/Riyadh' })
   const stamp = new Date().toISOString().slice(0, 10)
@@ -73,6 +74,7 @@ export function OwnerConsentsPage() {
       </div>
 
       {isLoading && <LoadingState />}
+      {isError && <ErrorState onRetry={() => void refetch()} />}
 
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="font-heading text-[15px] font-bold text-navy">
