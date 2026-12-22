@@ -484,9 +484,9 @@ html[data-site-theme="light"] .glass-lens {
 
 /* iOS zooms the whole page when a focused field is smaller than 16px. */
 @media (max-width: 767px) {
-  :is(.site-root, .auth-dark) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
+  :is(.site-root, .auth-dark, .dash-root) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
 }
-.site-root input[type="file"]::file-selector-button {
+:is(.site-root, .dash-root) input[type="file"]::file-selector-button {
   margin-inline-end: 12px;
   padding: 8px 14px;
   border: 1px solid var(--color-border);
@@ -593,3 +593,53 @@ html:not([data-site-theme="dark"]) .glass-lens.is-vertical {
     linear-gradient(180deg, rgba(11, 31, 58, 0.04), rgba(11, 31, 58, 0.09));
   box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(11, 31, 58, 0.1), 0 8px 20px -10px rgba(11, 31, 58, 0.35);
 }
+
+/* ── Dashboard content ─────────────────────────────────────────────────────
+   One modern finish for everything inside the dashboards, applied here so it
+   reaches every page: lit glass cards, roomy fields with a gold focus ring,
+   raised primary buttons, gold check marks, and calmer tables. */
+.dash-main :is(.rounded-xl, .rounded-2xl).border:not(input, textarea, select, button, a, label) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04), 0 14px 32px -24px rgba(11, 31, 58, 0.35);
+}
+.dash-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.dash-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea):focus {
+  outline: none;
+  border-color: #c9a24b;
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.22);
+}
+.dash-main :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: #c9a24b; }
+.dash-main :is(button, a).bg-navy.text-white {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 18px -10px rgba(11, 31, 58, 0.7);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.dash-main :is(button, a).bg-navy.text-white:not(.rounded-full) { border-radius: 12px; }
+.dash-main :is(button, a).bg-navy.text-white:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 24px -12px rgba(11, 31, 58, 0.8); }
+.dash-main :is(button, a).bg-navy.text-white:active:not(:disabled) { transform: translateY(1px); }
+@media screen {
+  .dash-main table thead th { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-muted); }
+  .dash-main table tbody tr { transition: background-color 0.15s; }
+  .dash-main table tbody tr:hover { background-color: rgba(201, 162, 75, 0.06); }
+}
+html[data-site-theme="dark"] .dash-main :is(.rounded-xl, .rounded-2xl).border:not(input, textarea, select, button, a, label) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 65%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -28px rgba(0, 0, 0, 0.85);
+}
+html[data-site-theme="dark"] .dash-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  background-color: rgba(4, 12, 26, 0.55);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html[data-site-theme="dark"] .dash-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea):focus {
+  border-color: #dcb768;
+  background-color: rgba(4, 12, 26, 0.75);
+  box-shadow: 0 0 0 3px rgba(220, 183, 104, 0.2);
+}
+html[data-site-theme="dark"] .dash-main :is(button, a).bg-navy.text-white {
+  background-image: linear-gradient(180deg, #3069a8, #1d4272);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -12px rgba(0, 0, 0, 0.9);
+}
+html[data-site-theme="dark"] .dash-main :is(button, a).bg-navy.text-white:hover:not(:disabled) { background-image: linear-gradient(180deg, #3876bb, #235087); }
