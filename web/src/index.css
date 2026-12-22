@@ -643,3 +643,53 @@ html[data-site-theme="dark"] .dash-main :is(button, a).bg-navy.text-white {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -12px rgba(0, 0, 0, 0.9);
 }
 html[data-site-theme="dark"] .dash-main :is(button, a).bg-navy.text-white:hover:not(:disabled) { background-image: linear-gradient(180deg, #3876bb, #235087); }
+
+/* Overview number tiles: icon chip, large figure, a gold glow in the corner. */
+.dash-stat { position: relative; overflow: hidden; }
+.dash-stat::after {
+  content: ""; position: absolute; inset-block-start: -40px; inset-inline-end: -40px; width: 120px; height: 120px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(201, 162, 75, 0.12), transparent 70%); pointer-events: none;
+}
+.dash-stat .font-heading { font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; }
+.dash-stat-ic {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 8px;
+  border-radius: 12px; color: #a8822f; background: rgba(201, 162, 75, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.25);
+}
+html[data-site-theme="dark"] .dash-stat-ic { color: #e6c476; background: rgba(220, 183, 104, 0.12); }
+
+/* Status pills get a leading dot in their own colour. */
+.dash-main span.rounded-full:is([class*="bg-amber-"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-red-"], [class*="bg-blue-"], [class*="bg-slate-"], [class*="bg-gold"]):is(.text-xs, [class*="text-[10"], [class*="text-[11"], [class*="text-[12"])::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%;
+  background: currentColor; vertical-align: middle; opacity: 0.85;
+}
+
+/* Dialog backdrops blur what is behind them. */
+.dash-root .fixed.inset-0:is([class*="bg-black/"], [class*="bg-navy/"], [class*="bg-slate-900/"]) {
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+/* Phones: wide tables become stacked cards, one "heading: value" row per cell. */
+@media screen and (max-width: 767px) {
+  .dash-main table[data-stack] { display: block; width: 100%; min-width: 0 !important; border: 0; }
+  .dash-main table[data-stack] thead { display: none; }
+  .dash-main table[data-stack] :is(tbody, tfoot) { display: block; }
+  .dash-main table[data-stack] tr {
+    display: block; margin-bottom: 10px; padding: 6px 14px; border: 1px solid var(--color-border); border-radius: 14px;
+    background: var(--color-white, #fff);
+  }
+  .dash-main table[data-stack] :is(td, th) {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 7px 0 !important; border: 0 !important; text-align: end; white-space: normal; width: auto !important;
+  }
+  .dash-main table[data-stack] tbody td + td { border-top: 1px solid var(--color-border-2) !important; }
+  .dash-main table[data-stack] td[data-label]:not([data-label=""])::before {
+    content: attr(data-label); flex-shrink: 0; max-width: 45%; text-align: start; font-size: 12px; font-weight: 600; color: var(--color-muted);
+  }
+  .dash-main table[data-stack] td:empty { display: none; }
+  html[data-site-theme="dark"] .dash-main table[data-stack] tr { background: rgba(16, 32, 58, 0.78); border-color: rgba(255, 255, 255, 0.08); }
+  .dash-main :has(> table[data-stack]) { overflow-x: visible; }
+}
+
+/* File pickers shrink to fit narrow screens instead of pushing the page wide. */
+.dash-main input[type="file"] { max-width: 100%; min-width: 0; }
+.dash-main :has(> input[type="file"]) { min-width: 0; max-width: 100%; }

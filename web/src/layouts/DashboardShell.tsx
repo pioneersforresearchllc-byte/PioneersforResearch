@@ -15,6 +15,7 @@ import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
 import { Icon } from '@/components/ui/Icon'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useGlassLens } from '@/lib/useGlassLens'
+import { watchTables } from '@/lib/stackTables'
 
 export interface DashboardTab {
   key: string
@@ -158,6 +159,8 @@ function UserGuideLink({ role, onNavigate }: { role?: string; onNavigate?: () =>
 export function DashboardShell({ subtitleKey, userName, tabs, badges }: DashboardShellProps) {
   const { signOut, profile } = useAuth()
   const { t, dir, lang, toggleLang } = useLanguage()
+  const mainRef = useRef<HTMLElement>(null)
+  useEffect(() => (mainRef.current ? watchTables(mainRef.current) : undefined), [])
   const location = useLocation()
   const [drawer, setDrawer] = useState(false)
   const ar = lang === 'ar'
@@ -276,7 +279,7 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
           </div>
         )}
 
-        <main className="dash-main min-w-0 flex-1 px-4 py-5 md:px-10 md:py-8">
+        <main ref={mainRef} className="dash-main min-w-0 flex-1 px-4 py-5 md:px-10 md:py-8">
           <div className="mx-auto w-full max-w-6xl">
             {/* Where am I — breadcrumb */}
             {current && (
