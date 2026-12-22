@@ -577,3 +577,9 @@ html[data-site-theme="dark"] :is(.bg-blue-50, .bg-sky-50, .bg-\[\#dbeafe\]) { ba
 html[data-site-theme="dark"] :is(.text-blue-600, .text-sky-600, .text-\[\#1e46a4\], .text-\[\#259bd6\]) { color: #93c5fd; }
 html[data-site-theme="dark"] :is(.bg-slate-100, .bg-\[\#eef1f5\], .bg-\[\#f7f9fc\], .bg-\[\#dfe3e9\]) { background-color: #13243f; }
 html[data-site-theme="dark"] :is(.text-slate-700, .text-\[\#0b1f3a\], .text-\[\#8b93a0\]) { color: var(--color-muted-2); }
+/* Solid red / green fills keep white text readable on the dark theme. */
+html[data-site-theme="dark"] :is(.bg-error, .hover\:bg-error:hover):is(.text-white, :has(> .text-white)),
+html[data-site-theme="dark"] .bg-error.text-white { background-color: #c2372d; }
+html[data-site-theme="dark"] :is(.bg-success, .hover\:bg-success:hover):is(.text-white, :has(> .text-white)),
+html[data-site-theme="dark"] .bg-success.text-white { background-color: #1f8a5b; }
+html[data-site-theme="dark"] .hover\:bg-error:hover { background-color: #c2372d; color: #fff; }
