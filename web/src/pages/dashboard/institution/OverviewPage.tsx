@@ -49,7 +49,7 @@ export function InstitutionOverviewPage() {
 
       <div className="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {stats.map((s) => (
-          <Link key={s.label} to="/institution/consultations" className="dash-lift rounded-xl border border-border bg-white p-4 text-center no-underline">
+          <Link key={s.label} to="/institution/consultations" className="dash-lift dash-stat rounded-xl border border-border bg-white p-4 text-center no-underline">
             <div className={`font-heading text-[26px] font-bold ${s.color}`}>{s.value}</div>
             <div className="mt-1 text-[12.5px] text-muted">{s.label}</div>
           </Link>

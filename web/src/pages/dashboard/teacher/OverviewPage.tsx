@@ -112,9 +112,9 @@ export function TeacherOverviewPage() {
           <Link
             key={c.to}
             to={c.to}
-            className={`dash-lift rounded-xl border bg-white p-5 text-center no-underline ${c.hot ? 'border-gold' : 'border-border'}`}
+            className={`dash-lift dash-stat rounded-xl border bg-white p-5 text-center no-underline ${c.hot ? 'border-gold' : 'border-border'}`}
           >
-            <div className="mb-1.5 flex justify-center text-accent"><Icon name={c.icon} size={20} /></div>
+            <span className="dash-stat-ic"><Icon name={c.icon} size={18} /></span>
             <div className="font-heading text-[26px] font-bold text-navy">{c.value}</div>
             <div className="mt-1 text-[12.5px] text-muted">{c.label}</div>
           </Link>
