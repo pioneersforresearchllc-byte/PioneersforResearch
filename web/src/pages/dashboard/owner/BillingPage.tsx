@@ -17,6 +17,10 @@ import {
 import { Price } from '@/components/Riyal'
 import { LoadingState } from '@/components/LoadingState'
 import { Icon } from '@/components/ui/Icon'
+import { InvoiceWhatsappButton } from '@/components/InvoiceWhatsappButton'
+import type { WhatsappInvoice } from '@/lib/invoiceWhatsapp'
+import { invoiceNumber } from '@/lib/identity'
+import { listAllPhones } from '@/lib/phone'
 
 const field = 'w-full rounded-md border border-border px-3 py-2 text-[13.5px]'
 
@@ -27,7 +31,9 @@ const STATUS_KEY = {
   cancelled: 'billing.status.cancelled',
 } as const
 
-function CreateForm({ onCreated }: { onCreated: () => void }) {
+type Phones = Map<string, string> | undefined
+
+function CreateForm({ phones, onCreated }: { phones: Phones; onCreated: () => void }) {
   const { t } = useLanguage()
   const { data: students } = useQuery({ queryKey: ['students-list'], queryFn: listStudents })
   const { data: titles } = useQuery({ queryKey: ['service-titles'], queryFn: listServiceTitles })
@@ -35,21 +41,27 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
-  const [done, setDone] = useState(false)
+  const [issued, setIssued] = useState<{ inv: WhatsappInvoice; name?: string; userId?: string } | null>(null)
 
   const create = useMutation({
     // Create the invoice only — fast. The email is fired in the background
     // (onSuccess) so the UI never waits on the SMTP round-trip, which is slow
     // and can even report a false failure after actually delivering.
-    mutationFn: () => createInvoice(username, title, description, Math.round((Number(amount) || 0) * 100)),
-    onSuccess: (id) => {
-      setDone(true)
+    mutationFn: async () => {
+      const cents = Math.round((Number(amount) || 0) * 100)
+      const student = (students ?? []).find((s) => s.username === username)
+      const id = await createInvoice(username, title, description, cents)
+      return { inv: { id, title, amount_cents: cents, status: 'unpaid' as const }, name: student?.name, userId: student?.id }
+    },
+    onMutate: () => setIssued(null),
+    onSuccess: (created) => {
+      setIssued(created)
       setUsername('')
       setTitle('')
       setDescription('')
       setAmount('')
       onCreated()
-      void sendInvoiceEmail(id)
+      void sendInvoiceEmail(created.inv.id)
     },
   })
 
@@ -96,9 +108,14 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
           {t('ownerBilling.createError')}
         </div>
       )}
-      {done && (
+      {issued && (
         <div className="mt-3 rounded-lg border border-success bg-success-bg px-3.5 py-2.5 text-[13px] font-semibold text-success">
-          {t('ownerBilling.issuedEmailed')}
+          {t('ownerBilling.issuedEmailed')} <span dir="ltr">{invoiceNumber(issued.inv.id)}</span>
+          {phones && (
+            <div className="mt-2">
+              <InvoiceWhatsappButton inv={issued.inv} clientName={issued.name} phone={phones.get(issued.userId ?? '') ?? null} />
+            </div>
+          )}
         </div>
       )}
       <div className="mt-3 flex justify-end">
@@ -114,7 +131,7 @@ function CreateForm({ onCreated }: { onCreated: () => void }) {
   )
 }
 
-function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => void }) {
+function InvoiceRow({ inv, phones, onChanged }: { inv: StudentInvoice; phones: Phones; onChanged: () => void }) {
   const { t, lang } = useLanguage()
   const locale = lang === 'ar' ? 'ar-SA' : 'en-US'
   const pay = useMutation({ mutationFn: () => markInvoicePaid(inv.id), onSuccess: onChanged })
@@ -157,7 +174,7 @@ function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => 
             </div>
           )}
           <div className="text-[12px] text-muted">
-            {t(STATUS_KEY[inv.status])} · <Price cents={inv.amount_cents} locale={locale} />
+            <span dir="ltr">{invoiceNumber(inv.id)}</span> · {t(STATUS_KEY[inv.status])} · <Price cents={inv.amount_cents} locale={locale} />
           </div>
           {inv.description && <div className="mt-0.5 text-[12px] text-muted">{inv.description}</div>}
           {inv.status === 'unpaid' && (
@@ -187,6 +204,7 @@ function InvoiceRow({ inv, onChanged }: { inv: StudentInvoice; onChanged: () => 
               {lang === 'ar' ? 'حذف' : 'Delete'}
             </button>
           )}
+          {phones && <InvoiceWhatsappButton inv={inv} clientName={inv.studentName} phone={phones.get(inv.user_id) ?? null} />}
           {inv.receipt_path && (
             <button onClick={() => void viewReceipt()} className="rounded-md border border-border px-2.5 py-1 text-[11.5px] text-navy hover:bg-bg-soft">
               {t('ownerBilling.viewReceipt')}
@@ -228,6 +246,7 @@ export function OwnerBillingPage() {
   const { t } = useLanguage()
   const qc = useQueryClient()
   const { data, isLoading } = useQuery({ queryKey: ['all-invoices'], queryFn: listAllInvoices })
+  const { data: phones } = useQuery({ queryKey: ['admin-phones'], queryFn: listAllPhones })
   const refresh = () => void qc.invalidateQueries({ queryKey: ['all-invoices'] })
 
   return (
@@ -235,13 +254,13 @@ export function OwnerBillingPage() {
       <div className="mb-1.5 font-heading text-xl font-bold text-navy">{t('ownerBilling.title')}</div>
       <div className="mb-5 text-[13.5px] text-muted">{t('ownerBilling.subtitle')}</div>
 
-      <CreateForm onCreated={refresh} />
+      <CreateForm phones={phones} onCreated={refresh} />
 
       <div className="mt-5 flex flex-col gap-2.5">
         {isLoading && <LoadingState />}
         {!isLoading && (data ?? []).length === 0 && <div className="text-[13px] text-muted">{t('ownerBilling.none')}</div>}
         {(data ?? []).map((inv) => (
-          <InvoiceRow key={inv.id} inv={inv} onChanged={refresh} />
+          <InvoiceRow key={inv.id} inv={inv} phones={phones} onChanged={refresh} />
         ))}
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { OAUTH_NEXT_KEY } from '@/components/GoogleButton'
+import { safeInternalPath } from '@/lib/safePath'
 
 const dashboardPathFor = (role: string) =>
   role === 'student'
@@ -37,7 +38,10 @@ export function AuthCallbackPage() {
       // storage blocked
     }
     if (profile) {
-      navigate(dashboardPathFor(profile.role), { replace: true })
+      // A client who opened an invoice link and signed in with Google goes on
+      // to that invoice.
+      const invoice = profile.role === 'student' && next?.startsWith('/student/billing') ? safeInternalPath(next) : null
+      navigate(invoice ?? dashboardPathFor(profile.role), { replace: true })
     } else {
       // A new Google user who started from the teacher application goes back
       // to it (allow-listed, never an arbitrary path); everyone else signs up

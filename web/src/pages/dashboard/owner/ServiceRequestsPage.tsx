@@ -31,22 +31,15 @@ import { listAgreementSigners } from '@/lib/consultantAgreement'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { Icon } from '@/components/ui/Icon'
+import { InvoiceWhatsappButton } from '@/components/InvoiceWhatsappButton'
+import { waNumber } from '@/lib/invoiceWhatsapp'
+import { invoiceNumber } from '@/lib/identity'
 
 const INVOICE_STATUS: Record<RequestInvoice['status'], [string, string, string]> = {
   unpaid: ['غير مدفوعة', 'Unpaid', 'bg-gold/15 text-accent'],
   submitted: ['إيصال بانتظار تأكيدك', 'Receipt to confirm', 'bg-accent/10 text-accent'],
   paid: ['مدفوعة', 'Paid', 'bg-success/10 text-success'],
   cancelled: ['ملغاة', 'Cancelled', 'bg-bg-soft text-muted'],
-}
-
-/** Saudi mobile → wa.me number (05xxxxxxxx → 9665xxxxxxxx). */
-function waNumber(phone: string | null | undefined): string | null {
-  const d = (phone ?? '').replace(/\D/g, '')
-  if (!d) return null
-  if (d.startsWith('966')) return d
-  if (d.startsWith('05')) return `966${d.slice(1)}`
-  if (d.startsWith('5') && d.length === 9) return `966${d}`
-  return d
 }
 
 /**
@@ -230,10 +223,13 @@ function MoneyPanel({
             <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white px-3 py-2 text-[12.5px]">
               <span className="text-navy">
                 {i.kind === 'deposit' ? tx('المقدم', 'Deposit') : i.kind === 'final' ? tx('الدفعة النهائية', 'Final') : i.title} ·{' '}
-                <b><Price cents={i.amount_cents} /></b>
+                <b><Price cents={i.amount_cents} /></b> · <span dir="ltr" className="text-muted">{invoiceNumber(i.id)}</span>
               </span>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${INVOICE_STATUS[i.status][2]}`}>
-                {INVOICE_STATUS[i.status][lang === 'ar' ? 0 : 1]}
+              <span className="flex flex-wrap items-center gap-2">
+                <InvoiceWhatsappButton inv={i} clientName={r.full_name} phone={waNumber(r.phone)} />
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${INVOICE_STATUS[i.status][2]}`}>
+                  {INVOICE_STATUS[i.status][lang === 'ar' ? 0 : 1]}
+                </span>
               </span>
             </li>
           ))}

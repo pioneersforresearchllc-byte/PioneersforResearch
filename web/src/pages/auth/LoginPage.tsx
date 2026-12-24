@@ -121,7 +121,7 @@ export function LoginPage() {
       )}
 
       <div className="mb-4">
-        <GoogleButton />
+        <GoogleButton next={redirect?.startsWith('/student/billing') ? redirect : undefined} />
       </div>
       <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
         <div className="h-px flex-1 bg-border" />

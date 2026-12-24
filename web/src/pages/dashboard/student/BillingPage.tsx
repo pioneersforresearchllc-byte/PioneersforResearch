@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import { useAuth } from '@/context/AuthContext'
@@ -321,6 +322,17 @@ export function StudentBillingPage() {
   const bankDetails = content?.['bank.details']?.[lang] ?? content?.['bank.details']?.en ?? ''
   const refresh = () => void qc.invalidateQueries({ queryKey: ['my-invoices'] })
 
+  // ?invoice=<id> comes from the WhatsApp invoice message: bring that invoice
+  // into view. RLS returns only the signed-in client's own invoices, so an id
+  // that isn't theirs is simply not in the list.
+  const [params] = useSearchParams()
+  const wanted = params.get('invoice')
+  const wantedRef = useRef<HTMLDivElement>(null)
+  const wantedFound = !!wanted && (invoices ?? []).some((i) => i.id === wanted)
+  useEffect(() => {
+    if (wantedFound) wantedRef.current?.scrollIntoView({ block: 'start' })
+  }, [wanted, wantedFound])
+
   return (
     <div>
       <div className="mb-1.5 font-heading text-xl font-bold text-navy">{t('billing.title')}</div>
@@ -333,6 +345,13 @@ export function StudentBillingPage() {
       </div>
 
       {isLoading && <LoadingState />}
+      {wanted && invoices && !wantedFound && (
+        <div role="status" className="mb-3 rounded-lg border border-border-2 bg-bg-soft px-4 py-3 text-[13px] leading-6 text-navy">
+          {lang === 'ar'
+            ? 'الفاتورة المطلوبة غير موجودة في هذا الحساب. إن كان لديك حساب آخر فسجّل الدخول به، أو تواصل معنا.'
+            : 'This invoice is not in this account. If you have another account, sign in with it, or contact us.'}
+        </div>
+      )}
       {!isLoading && (invoices ?? []).length === 0 && (
         <div className="rounded-xl border border-dashed border-border-2 bg-bg-soft px-4 py-10 text-center text-[13.5px] text-muted">
           {t('billing.empty')}
@@ -341,16 +360,21 @@ export function StudentBillingPage() {
 
       <div className="flex flex-col gap-3">
         {(invoices ?? []).map((inv) => (
-          <InvoiceCard
+          <div
             key={inv.id}
-            inv={inv}
-            studentName={profile?.name ?? ''}
-            clientEmail={session?.user.email ?? null}
-            clientPhone={myPhone ?? null}
-            bankDetails={bankDetails}
-            cardOn={cardPaymentsOn(content)}
-            onChanged={refresh}
-          />
+            ref={inv.id === wanted ? wantedRef : undefined}
+            className={inv.id === wanted ? 'scroll-mt-24 rounded-xl ring-2 ring-gold' : undefined}
+          >
+            <InvoiceCard
+              inv={inv}
+              studentName={profile?.name ?? ''}
+              clientEmail={session?.user.email ?? null}
+              clientPhone={myPhone ?? null}
+              bankDetails={bankDetails}
+              cardOn={cardPaymentsOn(content)}
+              onChanged={refresh}
+            />
+          </div>
         ))}
       </div>
     </div>
