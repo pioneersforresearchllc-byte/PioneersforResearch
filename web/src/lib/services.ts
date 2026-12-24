@@ -162,6 +162,55 @@ export async function submitServiceRequest(input: ServiceRequestInput) {
   if (error) throw error
 }
 
+/**
+ * Owner adds an existing account to a service on their behalf. It lands as a
+ * normal new ('pending') request; price and payment are handled afterwards
+ * from the service-requests page, exactly like a request the client sent.
+ */
+export async function addServiceForUser(input: {
+  userId: string
+  fullName: string
+  email: string
+  phone: string
+  service: Pick<Service, 'id' | 'title'>
+  packageId: string | null
+  deliveryDate: string
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from('service_requests')
+    .insert({
+      service_id: input.service.id,
+      package_id: null,
+      user_id: input.userId,
+      full_name: input.fullName,
+      email: input.email,
+      phone: input.phone,
+      subject: input.service.title,
+      delivery_date: input.deliveryDate,
+      details: {},
+      status: 'pending',
+      student_unseen: true,
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+  // The package is attached in a second step on purpose: when an owner inserts
+  // a row with a fixed-price package, a trigger (0030) moves it straight to
+  // 'awaiting_payment'. Client requests start as 'pending', so this one does too.
+  if (input.packageId) {
+    const { error: pkgError } = await supabase
+      .from('service_requests')
+      .update({ package_id: input.packageId })
+      .eq('id', data.id)
+    if (pkgError) {
+      // Don't leave a half-made request behind for a retry to duplicate.
+      await supabase.from('service_requests').delete().eq('id', data.id)
+      throw pkgError
+    }
+  }
+  triggerPush('service_request', data.id as string)
+}
+
 export type RequestStatus =
   | 'pending'
   | 'negotiating'

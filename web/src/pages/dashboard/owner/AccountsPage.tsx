@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import {
@@ -13,6 +14,14 @@ import {
   type AccountRow,
 } from '@/lib/owner'
 import { listCoursesWithMeta } from '@/lib/courses'
+import {
+  addServiceForUser,
+  deleteServiceRequest,
+  listAllServicesForOwner,
+  listMyServiceRequests,
+  type RequestStatus,
+} from '@/lib/services'
+import { STAGE_STYLES, stageLabel } from '@/lib/requestStages'
 import { supabase } from '@/lib/supabase'
 import { formatPhone, listAllPhones } from '@/lib/phone'
 import { EmptyState } from '@/components/EmptyState'
@@ -28,6 +37,175 @@ function formatDate(iso: string | null, lang: string, never: string) {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+/** Stages with no invoice or payment yet, so removing the request is safe here. */
+const REMOVABLE: RequestStatus[] = ['pending', 'negotiating']
+
+/** yyyy-mm-dd in local time, `days` from today. */
+function dateFromToday(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** The services a student is in, and adding them to another one. */
+function ServicesBox({
+  account,
+  busy,
+  run,
+}: {
+  account: AccountRow
+  busy: boolean
+  run: (fn: () => Promise<void>) => Promise<void>
+}) {
+  const { t, lang } = useLanguage()
+  const queryClient = useQueryClient()
+  const [serviceId, setServiceId] = useState('')
+  const [packageId, setPackageId] = useState('')
+  const [deliveryDate, setDeliveryDate] = useState(() => dateFromToday(14))
+
+  const services = useQuery({ queryKey: ['owner-services'], queryFn: listAllServicesForOwner })
+  const phones = useQuery({ queryKey: ['admin-phones'], queryFn: listAllPhones })
+  const requests = useQuery({
+    queryKey: ['user-service-requests', account.id],
+    queryFn: () => listMyServiceRequests(account.id),
+  })
+
+  // Clients can't read an inactive service, so only active ones are offered.
+  const active = (services.data ?? []).filter((s) => s.active)
+  const service = active.find((s) => s.id === serviceId)
+  const label = (x: { title: string; title_en: string | null }) => (lang === 'en' ? x.title_en || x.title : x.title)
+
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['user-service-requests', account.id] })
+    void queryClient.invalidateQueries({ queryKey: ['service-requests'] })
+  }
+
+  const add = () => {
+    if (!service || !deliveryDate) return
+    void run(async () => {
+      await addServiceForUser({
+        userId: account.id,
+        fullName: account.name,
+        email: account.email ?? '',
+        phone: phones.data?.get(account.id) ?? '',
+        service,
+        packageId: packageId || null,
+        deliveryDate,
+      })
+      setServiceId('')
+      setPackageId('')
+      refresh()
+    })
+  }
+
+  const remove = (id: string) => {
+    if (!confirm(t('adminAccounts.removeServiceConfirm'))) return
+    void run(async () => {
+      await deleteServiceRequest(id)
+      refresh()
+    })
+  }
+
+  return (
+    <div className="rounded-xl border border-border p-3.5">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[13.5px] font-semibold text-navy">{t('adminAccounts.servicesTitle')}</span>
+        <Link to="/owner/service-requests" className="text-[12px] font-semibold text-accent">
+          {t('adminAccounts.openRequests')}
+        </Link>
+      </div>
+      {requests.isLoading ? (
+        <LoadingState />
+      ) : requests.isError ? (
+        <div className="mb-2.5 text-[12.5px] text-error">{t('adminAccounts.servicesFailed')}</div>
+      ) : (requests.data ?? []).length === 0 ? (
+        <div className="mb-2.5 text-[12.5px] text-muted">{t('adminAccounts.noServices')}</div>
+      ) : (
+        <div className="mb-2.5 flex flex-col gap-1.5">
+          {(requests.data ?? []).map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-2 rounded-lg bg-bg-soft px-3 py-2">
+              <span className="min-w-0 text-[13px] text-navy">
+                {r.serviceTitle || r.subject}
+                {r.packageTitle ? ` · ${r.packageTitle}` : ''}
+              </span>
+              <span className="flex shrink-0 items-center gap-2.5">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STAGE_STYLES[r.status]}`}>
+                  {stageLabel(r.status, lang)}
+                </span>
+                {REMOVABLE.includes(r.status) && (
+                  <button
+                    onClick={() => remove(r.id)}
+                    disabled={busy}
+                    className="text-[12px] font-semibold text-error hover:underline disabled:opacity-50"
+                  >
+                    {t('adminAccounts.unenroll')}
+                  </button>
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {services.isError && <div className="mb-2.5 text-[12.5px] text-error">{t('adminAccounts.servicesFailed')}</div>}
+      <div className="flex items-center gap-2">
+        <select
+          value={serviceId}
+          onChange={(e) => {
+            setServiceId(e.target.value)
+            setPackageId('')
+          }}
+          aria-label={t('adminAccounts.selectService')}
+          className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-[13px]"
+        >
+          <option value="">{t('adminAccounts.selectService')}</option>
+          {active.map((s) => (
+            <option key={s.id} value={s.id}>
+              {label(s)}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={add}
+          disabled={busy || !service || !deliveryDate || phones.isLoading}
+          className="rounded-lg bg-navy px-4 py-2 text-[13px] font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+        >
+          {t('adminAccounts.addService')}
+        </button>
+      </div>
+      {service && (
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          {service.packages.length > 0 && (
+            <select
+              value={packageId}
+              onChange={(e) => setPackageId(e.target.value)}
+              aria-label={t('adminAccounts.noPackage')}
+              className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-[13px]"
+            >
+              <option value="">{t('adminAccounts.noPackage')}</option>
+              {service.packages.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {label(p)}
+                </option>
+              ))}
+            </select>
+          )}
+          <label className="text-[11.5px] font-semibold text-muted">
+            {t('adminAccounts.serviceDelivery')}
+            <input
+              type="date"
+              value={deliveryDate}
+              min={dateFromToday(0)}
+              onChange={(e) => setDeliveryDate(e.target.value)}
+              className="mt-1 block rounded-lg border border-border px-3 py-2 text-[13px] text-navy"
+            />
+          </label>
+        </div>
+      )}
+      <div className="mt-2 text-[12px] text-muted">{t('adminAccounts.serviceHint')}</div>
+    </div>
+  )
 }
 
 function ManageUserModal({ account, onClose, onChanged }: { account: AccountRow; onClose: () => void; onChanged: () => void }) {
@@ -240,6 +418,9 @@ function ManageUserModal({ account, onClose, onChanged }: { account: AccountRow;
             </div>
           </div>
         )}
+
+        {/* Services (students only, like courses) */}
+        {isStudent && <ServicesBox account={account} busy={busy} run={run} />}
 
         {/* Password reset */}
         <div className="rounded-xl border border-border p-3.5">
