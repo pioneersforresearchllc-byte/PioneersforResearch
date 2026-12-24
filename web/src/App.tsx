@@ -5,6 +5,7 @@ import { MarketingLayout } from '@/layouts/MarketingLayout'
 import { RequireRole } from '@/routes/RequireRole'
 import { Placeholder } from '@/components/Placeholder'
 import { CookieConsent } from '@/components/CookieConsent'
+import { PhoneGate } from '@/components/PhoneGate'
 import { FullPageLoader } from '@/components/LogoLoader'
 import { SeoSync } from '@/lib/useDocumentMeta'
 import { ScrollToTop } from '@/components/ScrollToTop'
@@ -262,6 +263,7 @@ export default function App() {
       </Routes>
       </Suspense>
       <CookieConsent />
+      <PhoneGate />
     </>
   )
 }

@@ -4,12 +4,15 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { AuthCard, FieldError, inputClass } from '@/components/AuthCard'
 import { useLanguage } from '@/lib/i18n'
+import { PhoneField } from '@/components/PhoneField'
+import { normalizePhone, savePhone } from '@/lib/phone'
 import { fnErrorBody, isUsernameConflict, isValidUsername } from '@/lib/authHelpers'
 
 /**
  * One-time step for a brand-new OAuth (Google) user who has a session but no
  * profile yet. Google gives us their email and name but not a username or
- * role, so we collect a username here and create a student profile. Teachers
+ * role, so we collect a username and a mobile number (both required) here and
+ * create a student profile. Teachers
  * still go through the application form (we need their CV/credentials).
  */
 export function CompleteProfilePage() {
@@ -24,6 +27,8 @@ export function CompleteProfilePage() {
 
   const [name, setName] = useState(googleName)
   const [username, setUsername] = useState('')
+  const [phoneCountry, setPhoneCountry] = useState('966')
+  const [phoneNumber, setPhoneNumber] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -48,8 +53,13 @@ export function CompleteProfilePage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    if (!name.trim() || !username.trim()) {
+    if (!name.trim() || !username.trim() || !phoneNumber.trim()) {
       setError(t('completeProfile.fillFields'))
+      return
+    }
+    const phone = normalizePhone(phoneCountry, phoneNumber)
+    if (!phone) {
+      setError(t('phone.invalid'))
       return
     }
     if (!isValidUsername(username.trim())) {
@@ -66,6 +76,8 @@ export function CompleteProfilePage() {
         setError(isUsernameConflict(await fnErrorBody(fnErr)) ? t('completeProfile.usernameTaken') : t('completeProfile.genericError'))
         return
       }
+      // If this fails, PhoneGate asks for the number again before the dashboard opens.
+      await savePhone(session.user.id, phone).catch(() => undefined)
       await refreshProfile()
       navigate('/student', { replace: true })
     } finally {
@@ -95,6 +107,10 @@ export function CompleteProfilePage() {
           onChange={(e) => setUsername(e.target.value)}
           className={inputClass}
         />
+        <div>
+          <PhoneField country={phoneCountry} number={phoneNumber} onCountry={setPhoneCountry} onNumber={setPhoneNumber} />
+          <div className="mt-1.5 text-[12px] leading-5 text-muted">{t('phone.hint')}</div>
+        </div>
         <FieldError>{error}</FieldError>
         <button
           type="submit"

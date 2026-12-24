@@ -8,7 +8,6 @@ import { navIcon } from './navIcons'
 import { NotificationBell } from '@/components/NotificationBell'
 import { PageTransition } from '@/components/ui/motion'
 import { PushPrompt } from '@/components/PushPrompt'
-import { PhoneGate } from '@/components/PhoneGate'
 import { TermsGate } from '@/components/TermsGate'
 import { MarketingPrompt } from '@/components/Consent'
 import { ConsultantAgreementGate } from '@/components/ConsultantAgreementGate'
@@ -291,7 +290,6 @@ export function DashboardShell({ subtitleKey, userName, tabs, badges }: Dashboar
               </div>
             )}
             <PushPrompt />
-            <PhoneGate />
             <TermsGate />
             <ConsultantAgreementGate />
             <MarketingPrompt />

@@ -1,6 +1,6 @@
 // The four role dashboards (shell + tabs + badge counters). Kept out of App.tsx
 // so the whole dashboard layer — DashboardShell and its gates (terms, trainer
-// agreement, phone) — lives in its own lazy chunk that public visitors never
+// agreement) — lives in its own lazy chunk that public visitors never
 // download.
 import { useQuery } from '@tanstack/react-query'
 import { DashboardShell, type DashboardTab } from '@/layouts/DashboardShell'
