@@ -117,6 +117,7 @@ const OwnerContactPage = page(() => import('@/pages/dashboard/owner/ContactPage'
 const OwnerHomeContentPage = page(() => import('@/pages/dashboard/owner/HomeContentPage'), 'OwnerHomeContentPage')
 const OwnerCpdReportsPage = page(() => import('@/pages/dashboard/owner/CpdReportsPage'), 'OwnerCpdReportsPage')
 const OwnerReviewsPage = page(() => import('@/pages/dashboard/owner/ReviewsPage'), 'OwnerReviewsPage')
+const OwnerAdResultsPage = page(() => import('@/pages/dashboard/owner/AdResultsPage'), 'OwnerAdResultsPage')
 const OwnerProfitPage = page(() => import('@/pages/dashboard/owner/ProfitPage'), 'OwnerProfitPage')
 const OwnerArticlesPage = page(() => import('@/pages/dashboard/owner/ArticlesPage'), 'OwnerArticlesPage')
 const OwnerDiscountsPage = page(() => import('@/pages/dashboard/owner/DiscountsPage'), 'OwnerDiscountsPage')
@@ -240,6 +241,7 @@ export default function App() {
             <Route path="/owner/home-content" element={<OwnerHomeContentPage />} />
             <Route path="/owner/cpd" element={<OwnerCpdReportsPage />} />
         <Route path="/owner/reviews" element={<OwnerReviewsPage />} />
+            <Route path="/owner/ad-results" element={<OwnerAdResultsPage />} />
         <Route path="/owner/profit" element={<OwnerProfitPage />} />
             <Route path="/owner/articles" element={<OwnerArticlesPage />} />
             <Route path="/owner/discounts" element={<OwnerDiscountsPage />} />

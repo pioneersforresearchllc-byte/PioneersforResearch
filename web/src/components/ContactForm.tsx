@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useLanguage } from '@/lib/i18n'
+import { leadSourceLine } from '@/lib/attribution'
 
 /** Self-contained contact form (dark theme). Inserts into contact_messages,
  * which the owner reads in the dashboard's "Contact Messages" tab. */
 export function ContactForm() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -21,7 +22,7 @@ export function ContactForm() {
     }
     const { error: err } = await supabase
       .from('contact_messages')
-      .insert({ name: name.trim(), email: email.trim(), message: message.trim() })
+      .insert({ name: name.trim(), email: email.trim(), message: `${message.trim()}\n\n${leadSourceLine(lang)}` })
     if (err) {
       setError(t('home.contact.errorSubmit'))
       return

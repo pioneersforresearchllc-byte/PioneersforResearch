@@ -6,6 +6,7 @@ import { AuthCard, FieldError, inputClass } from '@/components/AuthCard'
 import { useLanguage } from '@/lib/i18n'
 import { PhoneField } from '@/components/PhoneField'
 import { normalizePhone, savePhone } from '@/lib/phone'
+import { trackSignUp } from '@/lib/marketing'
 import { fnErrorBody, isUsernameConflict, isValidUsername } from '@/lib/authHelpers'
 
 /**
@@ -76,6 +77,7 @@ export function CompleteProfilePage() {
         setError(isUsernameConflict(await fnErrorBody(fnErr)) ? t('completeProfile.usernameTaken') : t('completeProfile.genericError'))
         return
       }
+      trackSignUp()
       // If this fails, PhoneGate asks for the number again before the dashboard opens.
       await savePhone(session.user.id, phone).catch(() => undefined)
       await refreshProfile()

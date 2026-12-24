@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext'
 import { fnErrorBody, isUsernameConflict, isValidUsername, reportSiteError } from '@/lib/authHelpers'
 import { savePhone } from '@/lib/phone'
 import { recordTermsAcceptance } from '@/lib/legal'
+import { trackSignUp } from '@/lib/marketing'
 
 interface RegisterOtpState {
   email: string
@@ -93,6 +94,8 @@ export function RegisterOtpPage() {
         setError(t('registerOtp.completeError'))
         return
       }
+
+      if (payload.role === 'student') trackSignUp()
 
       // Best effort — the dashboard's phone prompt catches a failure here.
       if (state.phone && typeof payload.user_id === 'string') {

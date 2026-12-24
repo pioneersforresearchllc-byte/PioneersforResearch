@@ -1,3 +1,4 @@
+import { leadSourceLine } from '@/lib/attribution'
 import { useState, type FormEvent } from 'react'
 import { RequestConsent } from '@/components/Consent'
 import { recordConsent } from '@/lib/legal'
@@ -245,7 +246,11 @@ export function ServiceDetailPage() {
         reference_file_url: referencePath,
         delivery_date: deliveryDate,
         details: !hasCustom && software ? { software } : {},
-        custom_answers: customAnswers,
+        // Where the visitor came from, for the owner's "Ad results" page.
+        custom_answers: [
+          ...(customAnswers ?? []),
+          { label: 'مصدر الزيارة', label_en: 'Visit source', type: 'short', value: leadSourceLine(lang).replace(/^[^:]+:\s*/, '') },
+        ],
       })
       const who = { userId: session?.user.id ?? null, email: email.trim(), name: fullName.trim(), ref: `service:${service.slug}` }
       await Promise.all([recordConsent('service_request_terms', who), recordConsent('sensitive_data', who)])

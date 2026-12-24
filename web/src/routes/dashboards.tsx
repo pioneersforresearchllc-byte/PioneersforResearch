@@ -61,6 +61,7 @@ const ownerTabs: DashboardTab[] = [
   { key: 'broadcast', labelKey: 'tab.broadcast', to: '/owner/broadcast' },
   { key: 'messages', labelKey: 'tab.messages', to: '/owner/messages' },
   { key: 'contact', labelKey: 'tab.contactMessages', to: '/owner/contact' },
+  { key: 'ad-results', labelKey: 'tab.adResults', to: '/owner/ad-results' },
   { key: 'home-content', labelKey: 'tab.homeContent', to: '/owner/home-content' },
   { key: 'reviews', labelKey: 'tab.reviews', to: '/owner/reviews' },
   { key: 'articles', labelKey: 'tab.manageArticles', to: '/owner/articles' },

@@ -69,6 +69,7 @@ const MAP: Record<string, ReactNode> = {
   cpd: chart,
   reviews: award,
   profit: chart,
+  'ad-results': chart,
 }
 
 export function navIcon(key: string): ReactNode {
