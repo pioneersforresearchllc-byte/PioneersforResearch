@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
@@ -15,13 +15,13 @@ const GATED = /^\/(student|teacher|course|service|quote)(\/|$)/
 /**
  * Students and teachers must have a contact (WhatsApp) number, however they
  * signed in. An account without one (typically Google sign-in) gets this
- * full-screen step, which can't be dismissed: save a number or sign out. The
- * number is format-checked only, no code is sent. Owner/admin and institution
+ * full-screen step, which can't be dismissed: save a number or go back to
+ * the home page. The number is format-checked only, no code is sent. Owner/admin and institution
  * accounts are never asked. If the lookup itself fails (getMyPhone → undefined)
  * nobody is blocked.
  */
 export function PhoneGate() {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
   const { pathname } = useLocation()
   const { lang, t } = useLanguage()
   const ar = lang === 'ar'
@@ -104,9 +104,9 @@ export function PhoneGate() {
         >
           {busy ? '...' : ar ? 'حفظ ومتابعة' : 'Save and continue'}
         </button>
-        <button type="button" onClick={() => void signOut()} className="mt-3 w-full text-[13px] text-muted hover:text-navy">
-          {t('shell.signOut')}
-        </button>
+        <Link to="/" className="mt-3 block text-center text-[13px] text-muted no-underline hover:text-navy">
+          {ar ? 'الرجوع للرئيسية' : 'Back to home'}
+        </Link>
       </form>
     </div>,
     document.body,
