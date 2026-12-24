@@ -1,36 +1,23 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '@/lib/i18n'
+import { isPrivatePath, loadGoogleTag, setAdsConsent, useAdsConsent } from '@/lib/googleTag'
 
-const KEY = 'pfr-cookie-consent'
-
-/** Bottom cookie/privacy notice. We only use essential storage (sign-in +
- * preferences), so this is a one-time acknowledgement, remembered per browser. */
+/** Bottom privacy notice on the public pages. Essential storage always runs;
+ * the Google tag loads only after "accept". The choice is kept per browser and
+ * can be changed from the footer. */
 export function CookieConsent() {
   const { t, dir } = useLanguage()
-  const [show, setShow] = useState(false)
+  const { pathname } = useLocation()
+  const consent = useAdsConsent()
 
   useEffect(() => {
-    let seen = false
-    try {
-      seen = localStorage.getItem(KEY) === '1'
-    } catch {
-      seen = true // storage blocked — don't nag
-    }
-    if (!seen) setShow(true)
-  }, [])
+    if (consent === 'granted') loadGoogleTag()
+  }, [consent, pathname])
 
-  const accept = () => {
-    setShow(false)
-    try {
-      localStorage.setItem(KEY, '1')
-    } catch {
-      // ignore
-    }
-  }
+  if (consent !== 'unset' || isPrivatePath(pathname)) return null
 
-  if (!show) return null
-
+  const button = 'rounded-md border border-navy px-5 py-2 text-[13px] font-semibold'
   return (
     <div
       dir={dir}
@@ -43,12 +30,14 @@ export function CookieConsent() {
             {t('cookie.learnMore')}
           </Link>
         </p>
-        <button
-          onClick={accept}
-          className="shrink-0 rounded-md bg-navy px-5 py-2 text-[13px] font-semibold text-white hover:bg-navy-hover"
-        >
-          {t('cookie.accept')}
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={() => setAdsConsent('denied')} className={`${button} bg-white text-navy hover:bg-bg-soft`}>
+            {t('cookie.reject')}
+          </button>
+          <button type="button" onClick={() => setAdsConsent('granted')} className={`${button} bg-navy text-white hover:bg-navy-hover`}>
+            {t('cookie.accept')}
+          </button>
+        </div>
       </div>
     </div>
   )

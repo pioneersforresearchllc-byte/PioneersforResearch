@@ -10,6 +10,7 @@ import { CheckItem, DetailsDialog, lines } from '@/components/DetailsDialog'
 import { listServices, type Service } from '@/lib/services'
 import { listTeamMembers } from '@/lib/team'
 import { Reveal } from '@/components/Reveal'
+import { pushTagEvent } from '@/lib/googleTag'
 import { leadSourceLine } from '@/lib/attribution'
 import {
   ConsultCta,
@@ -493,6 +494,7 @@ export function MarketingHome() {
       setContactError(t('home.contact.errorSubmit'))
       return
     }
+    pushTagEvent('generate_lead')
     setContactSubmitted(true)
   }
 

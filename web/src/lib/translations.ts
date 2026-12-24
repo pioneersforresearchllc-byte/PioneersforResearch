@@ -28,11 +28,13 @@ export const translations = {
   'footer.privacy': { ar: 'سياسة الخصوصية', en: 'Privacy Policy' },
 
   'cookie.text': {
-    ar: 'نستخدم ملفات ضرورية وتخزينًا محليًا لتشغيل تسجيل الدخول وحفظ تفضيلاتك فقط — بلا تتبّع إعلاني.',
-    en: 'We use essential files and local storage only to run sign-in and save your preferences — no ad tracking.',
+    ar: 'نستخدم ملفات ضرورية لتشغيل الموقع. وبموافقتك فقط نستخدم أداة من Google لقياس نتائج إعلاناتنا، ويمكنك الرفض دون أن يتأثر استخدامك للموقع.',
+    en: 'We use essential files to run the site. Only with your consent, we use a Google tool to measure our ads. You can decline and the site works the same.',
   },
   'cookie.learnMore': { ar: 'اعرف المزيد', en: 'Learn more' },
-  'cookie.accept': { ar: 'موافق', en: 'Got it' },
+  'cookie.accept': { ar: 'موافق', en: 'Accept' },
+  'cookie.reject': { ar: 'رفض', en: 'Decline' },
+  'cookie.settings': { ar: 'إعدادات الخصوصية', en: 'Privacy settings' },
 
   'register.mustAgree': {
     ar: 'يجب الموافقة على شروط الخدمة وسياسة الخصوصية للمتابعة.',

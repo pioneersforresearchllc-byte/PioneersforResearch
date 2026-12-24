@@ -7,6 +7,7 @@ import { useLanguage } from '@/lib/i18n'
 import { listServices, submitServiceRequest } from '@/lib/services'
 import { canonicalServiceSlug } from '@/lib/serviceSlugs'
 import { fetchSiteContent, resolveWhatsapp } from '@/lib/content'
+import { pushTagEvent } from '@/lib/googleTag'
 import { getLeadSource, leadSourceLine } from '@/lib/attribution'
 import { resolveOrgPackages } from '@/lib/orgPackages'
 import { Icon } from '@/components/ui/Icon'
@@ -184,6 +185,7 @@ export function QuotePage() {
             answer(tx('مصدر الزيارة', 'Visit source'), leadSourceLine(lang).replace(/^[^:]+:\s*/, '')),
           ],
         })
+        pushTagEvent('service_request')
         setSent('request')
       } catch {
         setError(tx('تعذر إرسال الطلب، حاول مجددًا أو أرسل عبر واتساب.', 'Could not send the request. Try again or use WhatsApp.'))
@@ -203,6 +205,7 @@ export function QuotePage() {
         setError(tx('تعذر الإرسال، حاول مجددًا أو أرسل عبر واتساب.', 'Could not send. Try again or use WhatsApp.'))
         return
       }
+      pushTagEvent('generate_lead')
       setSent('message')
     } finally {
       setBusy(false)

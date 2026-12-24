@@ -1,3 +1,4 @@
+import { setAdsConsent } from '@/lib/googleTag'
 import { Suspense, useState } from 'react'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { Link, NavLink, Outlet } from 'react-router-dom'
@@ -234,6 +235,7 @@ export function MarketingLayout() {
             <ul className="flex flex-col text-[13.5px]">
               <li><Link to="/terms" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.terms')}</Link></li>
               <li><Link to="/privacy" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.privacy')}</Link></li>
+              <li><button type="button" onClick={() => setAdsConsent('unset')} className="inline-block py-1.5 text-white/70 hover:text-white">{t('cookie.settings')}</button></li>
               <li><Link to="/refund" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.refund')}</Link></li>
               <li><Link to="/disclosure-policy" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.disclosure')}</Link></li>
               <li><Link to="/verify" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.verifyCert')}</Link></li>

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { isPrivatePath, pushTagEvent } from '@/lib/googleTag'
 import { channelOf, leadChannel, visitChannel, visitKey, type Channel } from '@/lib/attribution'
 
 /**
@@ -19,6 +20,7 @@ function log(event: MarketingEvent, channel: Channel) {
 
 export function trackSignUp() {
   log('sign_up', leadChannel())
+  pushTagEvent('sign_up')
 }
 
 /** Call once on app start, after captureLeadSource(). */
@@ -43,6 +45,7 @@ export function startMarketingCounters() {
       const link = e.target instanceof Element ? e.target.closest('a') : null
       if (!link || !/^https:\/\/wa\.me\/\d/.test(link.href) || DASHBOARD.test(window.location.pathname)) return
       log('whatsapp_click', leadChannel())
+      if (!isPrivatePath(window.location.pathname)) pushTagEvent('whatsapp_click')
     },
     { capture: true },
   )

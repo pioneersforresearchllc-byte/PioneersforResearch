@@ -1,3 +1,4 @@
+import { pushTagEvent } from '@/lib/googleTag'
 import { leadSourceLine } from '@/lib/attribution'
 import { useState, type FormEvent } from 'react'
 import { RequestConsent } from '@/components/Consent'
@@ -254,6 +255,7 @@ export function ServiceDetailPage() {
       })
       const who = { userId: session?.user.id ?? null, email: email.trim(), name: fullName.trim(), ref: `service:${service.slug}` }
       await Promise.all([recordConsent('service_request_terms', who), recordConsent('sensitive_data', who)])
+      pushTagEvent('service_request')
       setSubmitted(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : t('service.errSubmit'))

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useLanguage } from '@/lib/i18n'
+import { pushTagEvent } from '@/lib/googleTag'
 import { leadSourceLine } from '@/lib/attribution'
 
 /** Self-contained contact form (dark theme). Inserts into contact_messages,
@@ -27,6 +28,7 @@ export function ContactForm() {
       setError(t('home.contact.errorSubmit'))
       return
     }
+    pushTagEvent('generate_lead')
     setSubmitted(true)
   }
 
