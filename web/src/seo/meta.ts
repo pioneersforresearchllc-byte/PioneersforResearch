@@ -65,6 +65,12 @@ export const PAGE_META: Record<string, Bilingual> = {
     `Request a quote | ${EN}`,
     `Send your research request — field, stage and deadline — and receive a detailed quote and timeline from ${EN}.`,
   ),
+  '/book': m(
+    `احجز موعد استشارة بحثية | ${AR}`,
+    `اختر اليوم والوقت المناسبين واحجز اجتماع فيديو لمدة 30 دقيقة مع ${AR}، من الأحد إلى الخميس.`,
+    `Book a research consultation | ${EN}`,
+    `Pick a day and time and book a 30-minute video meeting with ${EN}, Sunday to Thursday.`,
+  ),
   '/cpd': m(
     `التعليم الطبي المستمر (CPD) | ${AR}`,
     'إدارة التطوير المهني المستمر في الرواد: الرسالة، والهيكل التنظيمي، واللجنة العلمية، وآلية تخطيط الأنشطة وتقييمها والتحقق من الحضور.',

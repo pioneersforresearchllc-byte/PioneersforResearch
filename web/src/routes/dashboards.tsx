@@ -47,6 +47,7 @@ const ownerTabs: DashboardTab[] = [
   { key: 'cpd', labelKey: 'tab.cpd', to: '/owner/cpd' },
   { key: 'services', labelKey: 'tab.services', to: '/owner/services' },
   { key: 'service-requests', labelKey: 'tab.serviceRequests', to: '/owner/service-requests' },
+  { key: 'appointments', labelKey: 'tab.appointments', to: '/owner/appointments' },
   { key: 'workshops', labelKey: 'tab.workshops', to: '/owner/workshops' },
   { key: 'billing', labelKey: 'tab.billingIssue', to: '/owner/billing' },
   { key: 'invoices', labelKey: 'tab.finance', to: '/owner/invoices' },

@@ -563,6 +563,7 @@ export const translations = {
   'tab.consents': { ar: 'سجل الموافقات', en: 'Consent records' },
   'tab.invoices': { ar: 'سجل المدفوعات', en: 'Payment History' },
   'tab.myServices': { ar: 'خدماتي', en: 'My Services' },
+  'tab.appointments': { ar: 'المواعيد', en: 'Appointments' },
   'tab.workshops': { ar: 'الورش المباشرة', en: 'Live Workshops' },
   'tab.billing': { ar: 'الفواتير المستحقة', en: 'Payments Due' },
   'tab.billingIssue': { ar: 'إصدار الفواتير', en: 'Issue Invoices' },
@@ -690,6 +691,12 @@ export const translations = {
     en: 'You are about to enter a live workshop. After joining, you will wait briefly until the host admits you.',
   },
   'call.enterWorkshop': { ar: 'دخول الورشة', en: 'Enter workshop' },
+  'call.appointment': { ar: 'موعد استشارة', en: 'Consultation' },
+  'call.appointmentNote': {
+    ar: 'بعد الدخول ستنتظر لحظات حتى يستقبلك المستشار في الغرفة.',
+    en: 'After joining, you will wait briefly until the consultant admits you.',
+  },
+  'call.enterAppointment': { ar: 'دخول الاجتماع', en: 'Join meeting' },
   'call.identityNote': { ar: 'يُعرض اسمك وبريدك داخل الغرفة لأغراض التوثيق.', en: 'Your name and email are shown in the room for verification.' },
 
   // Live workshops (attendee view)
@@ -1511,6 +1518,7 @@ export const translations = {
     en: 'The link you opened is incorrect or the page has moved.',
   },
   'placeholder.home': { ar: 'العودة للرئيسية', en: 'Back to Home' },
+  'book.cta': { ar: 'احجز موعدًا', en: 'Book a meeting' },
   'quote.cta': { ar: 'اطلب عرض سعر', en: 'Get a quote' },
   'footer.about': {
     ar: 'منصة سعودية للتدريب والإشراف على البحث العلمي الصحي — نرافق الطلاب والباحثين والمؤسسات من الفكرة حتى النشر.',
@@ -1541,7 +1549,7 @@ export const translations = {
   'cms.lbl.proofProjects': { ar: 'عدد الأبحاث المنجزة (مثال: 300+)', en: 'Projects completed (e.g. 300+)' },
   'cms.lbl.proofSpecialties': { ar: 'عدد التخصصات (مثال: 15)', en: 'Specialties (e.g. 15)' },
   'cms.lbl.proofSatisfaction': { ar: 'نسبة الرضا (مثال: 98%)', en: 'Satisfaction (e.g. 98%)' },
-  'cms.lbl.bookingUrl': { ar: 'رابط حجز الاستشارة (Calendly وغيره) — فارغ = واتساب', en: 'Consultation booking link (Calendly etc.) — empty = WhatsApp' },
+  'cms.lbl.bookingUrl': { ar: 'رابط حجز خارجي (Calendly وغيره) — فارغ = صفحة «احجز موعدًا»', en: 'External booking link (Calendly etc.) — empty = the site booking page' },
   'service.anySoftware': { ar: 'أي برنامج', en: 'Any software' },
 
   // Homepage content editor (CMS)

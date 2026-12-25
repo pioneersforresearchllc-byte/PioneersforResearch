@@ -15,6 +15,8 @@ export interface GroupSession {
   created_at: string
   /** Invite-only (migration 0088). Absent before that migration runs. */
   is_private?: boolean
+  /** The room of a consultation booking (migration 0099), not a workshop. */
+  is_appointment?: boolean
 }
 
 export interface GroupSignupRow {
@@ -29,30 +31,34 @@ export interface GroupSignupRow {
 
 const BASE_COLS = 'id, title, description, scheduled_at, duration_min, capacity, seats_taken, host_id, status, created_at'
 
-// Reads ask for is_private too, but fall back to the original columns if
-// migration 0088 hasn't been applied yet (42703 = undefined column), so the
+// Reads ask for the newer columns too, but fall back step by step if migration
+// 0099 or 0088 hasn't been applied yet (42703 = undefined column), so the
 // workshops pages keep working either way.
 async function selectSessions(
   run: (cols: string) => PromiseLike<{ data: unknown; error: { code?: string } | null }>,
 ): Promise<unknown> {
-  let res = await run(`${BASE_COLS}, is_private`)
+  let res = await run(`${BASE_COLS}, is_private, is_appointment`)
+  if (res.error?.code === '42703') res = await run(`${BASE_COLS}, is_private`)
   if (res.error?.code === '42703') res = await run(BASE_COLS)
   if (res.error) throw res.error
   return res.data
 }
+
+// Consultation bookings share the table but have their own pages.
+const workshopsOnly = (data: unknown) => ((data ?? []) as GroupSession[]).filter((s) => !s.is_appointment)
 
 /** Upcoming + live workshops the caller may see (RLS hides others' private ones). */
 export async function listOpenWorkshops(): Promise<GroupSession[]> {
   const data = await selectSessions((cols) =>
     supabase.from('group_sessions').select(cols).in('status', ['scheduled', 'live']).order('scheduled_at', { ascending: true }),
   )
-  return (data ?? []) as GroupSession[]
+  return workshopsOnly(data)
 }
 
 /** All workshops (admin view), newest first. */
 export async function listAllWorkshops(): Promise<GroupSession[]> {
   const data = await selectSessions((cols) => supabase.from('group_sessions').select(cols).order('scheduled_at', { ascending: false }))
-  return (data ?? []) as GroupSession[]
+  return workshopsOnly(data)
 }
 
 export async function getWorkshop(id: string): Promise<GroupSession | null> {

@@ -154,9 +154,14 @@ export function JourneyShowcase() {
               <span className="text-gold-light">{ar ? 'خطوة بخطوة' : 'step by step'}</span>
             </h2>
           </div>
-          <Link to="/quote" className={buttonClasses('gold', 'lg')}>
-            {ar ? 'ابدأ طلبك الآن' : 'Start your request'} <span aria-hidden>{ar ? '←' : '→'}</span>
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/quote" className={buttonClasses('gold', 'lg')}>
+              {ar ? 'ابدأ طلبك الآن' : 'Start your request'} <span aria-hidden>{ar ? '←' : '→'}</span>
+            </Link>
+            <Link to="/book" className={buttonClasses('glass', 'lg')}>
+              {ar ? 'احجز موعدًا' : 'Book a meeting'}
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">

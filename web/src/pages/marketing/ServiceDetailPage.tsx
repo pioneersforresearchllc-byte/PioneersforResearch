@@ -18,6 +18,8 @@ import {
   type ServicePackage,
   type ServiceQuestion,
 } from '@/lib/services'
+import { buttonClasses } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { GatedPrice } from '@/components/GatedPrice'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -304,6 +306,9 @@ export function ServiceDetailPage() {
                 </span>
               ))}
             </div>
+            <Link to="/book" className={buttonClasses('outline', 'md', 'mt-5')}>
+              <Icon name="calendar" /> {t('book.cta')}
+            </Link>
           </div>
         </div>
 

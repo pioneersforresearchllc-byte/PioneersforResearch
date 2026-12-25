@@ -124,6 +124,9 @@ export function InstitutionsPage() {
             <Link to={quoteLink} className="rounded-full bg-gold px-7 py-3.5 text-[15px] font-bold text-ink no-underline hover:bg-gold-light">
               {tx('اطلب عرض سعر لجهتك', 'Request a quote for your organization')}
             </Link>
+            <Link to="/book" className="rounded-full border border-white/30 bg-white/[0.06] px-7 py-3.5 text-[15px] font-bold text-white no-underline hover:border-white/60">
+              {tx('احجز موعدًا', 'Book a meeting')}
+            </Link>
             {wa && (
               <a href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/30 bg-white/[0.06] px-7 py-3.5 text-[15px] font-bold text-white no-underline hover:border-white/60">
                 {tx('تواصل عبر واتساب', 'Chat on WhatsApp')}

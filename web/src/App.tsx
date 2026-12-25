@@ -47,6 +47,7 @@ const CpdPage = page(() => import('@/pages/marketing/CpdPage'), 'CpdPage')
 const CpdFormsPage = page(() => import('@/pages/marketing/CpdFormsPage'), 'CpdFormsPage')
 const CpdGuidePage = page(() => import('@/pages/marketing/CpdGuidePage'), 'CpdGuidePage')
 const QuotePage = page(() => import('@/pages/marketing/QuotePage'), 'QuotePage')
+const BookingPage = page(() => import('@/pages/marketing/BookingPage'), 'BookingPage')
 const VerifyLookupPage = page(() => import('@/pages/marketing/VerifyLookupPage'), 'VerifyLookupPage')
 const VerifyCertificatePage = page(() => import('@/pages/marketing/VerifyCertificatePage'), 'VerifyCertificatePage')
 
@@ -106,6 +107,7 @@ const OwnerCourseSpacePage = page(() => import('@/pages/dashboard/owner/CourseSp
 const OwnerServicesPage = page(() => import('@/pages/dashboard/owner/ServicesPage'), 'OwnerServicesPage')
 const OwnerServiceRequestsPage = page(() => import('@/pages/dashboard/owner/ServiceRequestsPage'), 'OwnerServiceRequestsPage')
 const OwnerWorkshopsPage = page(() => import('@/pages/dashboard/owner/WorkshopsPage'), 'OwnerWorkshopsPage')
+const OwnerAppointmentsPage = page(() => import('@/pages/dashboard/owner/AppointmentsPage'), 'OwnerAppointmentsPage')
 const OwnerBillingPage = page(() => import('@/pages/dashboard/owner/BillingPage'), 'OwnerBillingPage')
 const OwnerInvoicesPage = page(() => import('@/pages/dashboard/owner/InvoicesPage'), 'OwnerInvoicesPage')
 const OwnerCertificatesPage = page(() => import('@/pages/dashboard/owner/CertificatesPage'), 'OwnerCertificatesPage')
@@ -160,6 +162,7 @@ export default function App() {
         <Route path="/cpd/forms" element={<CpdFormsPage />} />
         <Route path="/cpd/guide" element={<CpdGuidePage />} />
         <Route path="/quote" element={<QuotePage />} />
+        <Route path="/book" element={<BookingPage />} />
         <Route path="/verify" element={<VerifyLookupPage />} />
         </Route>
 
@@ -229,6 +232,7 @@ export default function App() {
             <Route path="/owner/services" element={<OwnerServicesPage />} />
             <Route path="/owner/service-requests" element={<OwnerServiceRequestsPage />} />
             <Route path="/owner/workshops" element={<OwnerWorkshopsPage />} />
+            <Route path="/owner/appointments" element={<OwnerAppointmentsPage />} />
             <Route path="/owner/billing" element={<OwnerBillingPage />} />
             <Route path="/owner/invoices" element={<OwnerInvoicesPage />} />
             <Route path="/owner/certificates" element={<OwnerCertificatesPage />} />

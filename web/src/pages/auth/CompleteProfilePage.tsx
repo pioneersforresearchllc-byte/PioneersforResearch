@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { AuthCard, FieldError, inputClass } from '@/components/AuthCard'
+import { isBookingPath } from '@/lib/safePath'
 import { useLanguage } from '@/lib/i18n'
 import { PhoneField } from '@/components/PhoneField'
 import { normalizePhone, savePhone } from '@/lib/phone'
@@ -18,6 +19,8 @@ import { fnErrorBody, isUsernameConflict, isValidUsername } from '@/lib/authHelp
  */
 export function CompleteProfilePage() {
   const navigate = useNavigate()
+  const wanted = (useLocation().state as { next?: string } | null)?.next
+  const studentHome = isBookingPath(wanted) ? wanted : '/student'
   const { session, profile, loading, refreshProfile } = useAuth()
   const { t, lang } = useLanguage()
 
@@ -45,7 +48,7 @@ export function CompleteProfilePage() {
               ? '/owner'
               : profile.role === 'institution'
                 ? '/institution'
-                : '/student'
+                : studentHome
         }
         replace
       />
@@ -81,7 +84,7 @@ export function CompleteProfilePage() {
       // If this fails, PhoneGate asks for the number again before the dashboard opens.
       await savePhone(session.user.id, phone).catch(() => undefined)
       await refreshProfile()
-      navigate('/student', { replace: true })
+      navigate(studentHome, { replace: true })
     } finally {
       setBusy(false)
     }

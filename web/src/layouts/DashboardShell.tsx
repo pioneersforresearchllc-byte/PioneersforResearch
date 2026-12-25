@@ -43,7 +43,7 @@ type Group = { ar: string; en: string; keys: string[] }
 const OWNER_GROUPS: Group[] = [
   { ar: 'عام', en: 'General', keys: ['overview'] },
   { ar: 'التعليم', en: 'Education', keys: ['applications', 'teachers', 'courses', 'workshops', 'certificates'] },
-  { ar: 'الخدمات والعملاء', en: 'Services & clients', keys: ['services', 'service-requests', 'institutions', 'inst-consultations'] },
+  { ar: 'الخدمات والعملاء', en: 'Services & clients', keys: ['services', 'service-requests', 'appointments', 'institutions', 'inst-consultations'] },
   { ar: 'المالية', en: 'Finance', keys: ['billing', 'invoices', 'profit', 'discounts'] },
   { ar: 'التواصل', en: 'Communication', keys: ['messages', 'contact', 'broadcast', 'reviews', 'ad-results'] },
   { ar: 'الموقع والإعدادات', en: 'Website & settings', keys: ['home-content', 'articles', 'admins', 'accounts', 'consents', 'account'] },

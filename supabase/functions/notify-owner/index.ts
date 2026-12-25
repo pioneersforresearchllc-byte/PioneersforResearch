@@ -55,7 +55,25 @@ const SUBJECTS: Record<string, string> = {
   assigned: 'A new request was assigned to you',
   work_done: 'Work finished - issue the final invoice',
   contact_flag: 'ALERT - contact details shared in chat',
+  appointment: 'New appointment booked',
+  appointment_confirmed: 'Your appointment is confirmed',
+  appointment_cancelled_owner: 'Appointment cancelled by the client',
+  appointment_cancelled_client: 'Your appointment was cancelled',
+  appointment_reminder_owner: 'Appointment in less than an hour',
+  appointment_reminder_client: 'Your appointment is in less than an hour',
 }
+
+// Appointment time as the client and the admin read it (Riyadh).
+const apptTime = (r: Row) =>
+  new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Riyadh',
+  }).format(new Date(String(r.starts_at))) + ' بتوقيت السعودية'
+const apptClient = (r: Row) => (r.user_id as string | null) ?? null
 
 // Sources the public can trigger: at most one alert per window, so a burst
 // of errors (or someone spamming the table) can't flood the owner's inbox.
@@ -88,6 +106,45 @@ interface Source {
 }
 
 const SOURCES: Record<string, Source> = {
+  // Consultation bookings (migration 0099). The *_owner ones and the plain one
+  // go to the admins; the others go to the client who booked.
+  appointment: {
+    table: 'appointments',
+    freshCol: 'created_at',
+    build: (r) => ({ title: 'موعد جديد', body: `${r.client_name} — ${apptTime(r)}\n${r.topic}`, path: '/owner/appointments' }),
+  },
+  appointment_confirmed: {
+    table: 'appointments',
+    freshCol: 'created_at',
+    recipient: apptClient,
+    build: (r) => ({
+      title: 'تم تأكيد موعدك',
+      body: `${apptTime(r)}، لمدة 30 دقيقة. الاجتماع بالفيديو داخل المنصة، ويفتح زر الدخول قبل الموعد بـ15 دقيقة.`,
+      path: '/book',
+    }),
+  },
+  appointment_cancelled_owner: {
+    table: 'appointments',
+    freshCol: 'cancelled_at',
+    build: (r) => ({ title: 'ألغى العميل موعده', body: `${r.client_name} — ${apptTime(r)}`, path: '/owner/appointments' }),
+  },
+  appointment_cancelled_client: {
+    table: 'appointments',
+    freshCol: 'cancelled_at',
+    recipient: apptClient,
+    build: (r) => ({ title: 'أُلغي موعدك', body: `نعتذر، أُلغي موعدك ${apptTime(r)}. يمكنك اختيار موعد آخر.`, path: '/book' }),
+  },
+  appointment_reminder_owner: {
+    table: 'appointments',
+    freshCol: 'reminded_at',
+    build: (r) => (r.status === 'booked' ? { title: 'لديك موعد خلال ساعة', body: `${r.client_name} — ${apptTime(r)}`, path: '/owner/appointments' } : null),
+  },
+  appointment_reminder_client: {
+    table: 'appointments',
+    freshCol: 'reminded_at',
+    recipient: apptClient,
+    build: (r) => (r.status === 'booked' ? { title: 'موعدك خلال ساعة', body: `${apptTime(r)}. افتح الصفحة واضغط «دخول الاجتماع».`, path: '/book' } : null),
+  },
   assigned: {
     table: 'service_requests',
     freshCol: 'assigned_at',
@@ -238,7 +295,7 @@ Deno.serve(async (req) => {
 
   // 1. Dashboard bell
   const { error: nErr } = await admin.from('notifications').insert(
-    ownerIds.map((uid) => ({ user_id: uid, kind: `owner_${body.source}`, title: alert.title, body: alert.body, url: alert.path })),
+    ownerIds.map((uid) => ({ user_id: uid, kind: src.recipient && body.source !== 'assigned' ? String(body.source) : `owner_${body.source}`, title: alert.title, body: alert.body, url: alert.path })),
   )
   if (!nErr) result.inApp = ownerIds.length
 
@@ -282,7 +339,7 @@ Deno.serve(async (req) => {
             // ASCII-only subject: denomailer mis-folds UTF-8 subjects, dropping the From
             // header so Gmail rejects the mail. The Arabic title is in the body.
             subject: `Pioneers Health Research - ${SUBJECTS[body.source || ''] || 'New activity'}`,
-            content: `${alert.title}\n\n${alert.body}\n\nافتح لوحة الإدارة: ${SITE_URL}${alert.path}`,
+            content: `${alert.title}\n\n${alert.body}\n\n${src.recipient ? 'افتح الصفحة' : 'افتح لوحة الإدارة'}: ${SITE_URL}${alert.path}`,
           })
           result.email += 1
         }

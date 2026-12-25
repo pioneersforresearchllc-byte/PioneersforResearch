@@ -107,6 +107,7 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
     `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='170'><text x='10' y='90' fill='rgba(255,255,255,0.09)' font-size='14' font-family='sans-serif' transform='rotate(-22 170 85)'>${watermark.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text></svg>`,
   )
 
+  const appointment = !!workshop?.is_appointment
   const headerTitle = kind === 'group' ? workshop?.title || t('call.workshop') : t('call.title')
 
   return (
@@ -146,9 +147,9 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
               <div className="font-heading text-[17px] font-bold">Pioneers Consulting for Training and Research</div>
               <div className="mt-0.5 text-[12.5px] text-white/60">الرواد الاستشارية للتدريب والأبحاث</div>
               <div className="my-4 h-px bg-white/10" />
-              <div className="text-[11px] uppercase tracking-wide text-white/45">{t('call.workshop')}</div>
+              <div className="text-[11px] uppercase tracking-wide text-white/45">{t(appointment ? 'call.appointment' : 'call.workshop')}</div>
               <div className="mt-1 text-[15px] font-semibold">{workshop?.title || '…'}</div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-white/60">{t('call.lobbyNote')}</p>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-white/60">{t(appointment ? 'call.appointmentNote' : 'call.lobbyNote')}</p>
               <button
                 onClick={() => {
                   setStatus('loading')
@@ -156,7 +157,7 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
                 }}
                 className="btn-sheen mt-5 w-full rounded-xl bg-[#1aa851] py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#158f45] active:scale-[0.98]"
               >
-                {t('call.enterWorkshop')}
+                {t(appointment ? 'call.enterAppointment' : 'call.enterWorkshop')}
               </button>
               <div className="mt-2.5 text-[11px] text-white/40">{t('call.identityNote')}</div>
             </div>

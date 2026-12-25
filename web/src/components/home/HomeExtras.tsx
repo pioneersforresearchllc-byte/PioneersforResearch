@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
-import { fetchSiteContent, resolveWhatsapp, useContentText } from '@/lib/content'
+import { fetchSiteContent, useContentText } from '@/lib/content'
 import { listPublicTestimonials } from '@/lib/testimonials'
 import { listTeamMembers } from '@/lib/team'
 import { Reveal } from '@/components/Reveal'
@@ -202,9 +202,7 @@ export function ConsultCta() {
   const { lang } = useLanguage()
   const { data: content } = useQuery({ queryKey: ['site-content'], queryFn: fetchSiteContent })
   const booking = (content?.['home.consult.bookingUrl']?.en || content?.['home.consult.bookingUrl']?.ar || '').trim()
-  const wa = resolveWhatsapp(content)
-  const waText = encodeURIComponent(pick(lang, 'مرحبًا، أرغب في حجز استشارة مجانية لمدة 15 دقيقة بخصوص بحثي.', 'Hello, I would like to book a free 15-minute consultation about my research.'))
-  const href = booking ? booking : wa ? `https://wa.me/${wa}?text=${waText}` : '/contact'
+  const href = booking || '/book'
   const external = href.startsWith('http')
   return (
     <div className="px-4 py-12 md:px-16 md:py-16">
@@ -212,7 +210,7 @@ export function ConsultCta() {
         <div className="pointer-events-none absolute -bottom-16 h-56 w-56 rounded-full bg-white/25 blur-3xl ltr:right-10 rtl:left-10" />
         <div className="relative">
           <div className="font-heading text-[26px] font-bold text-ink md:text-[38px]">{pick(lang, 'غير متأكد من أين تبدأ؟', 'Not sure where to start?')}</div>
-          <p className="mt-1.5 text-[15px] text-navy/80">{pick(lang, 'احجز استشارة مجانية لمدة 15 دقيقة، ونرسم معك خطة بحثك.', 'Book a free 15-minute consultation and we’ll map out your research plan.')}</p>
+          <p className="mt-1.5 text-[15px] text-navy/80">{pick(lang, 'احجز استشارة مجانية لمدة 30 دقيقة، ونرسم معك خطة بحثك.', 'Book a free 30-minute consultation and we’ll map out your research plan.')}</p>
         </div>
         {external ? (
           <a href={href} target="_blank" rel="noreferrer" className="relative shrink-0 rounded-full bg-ink px-8 py-4 text-[15.5px] font-bold text-white no-underline transition-colors hover:bg-navy hover:text-white">

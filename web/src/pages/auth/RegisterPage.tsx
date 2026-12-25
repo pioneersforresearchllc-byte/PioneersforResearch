@@ -12,7 +12,7 @@ import { normalizePhone, savePhone } from '@/lib/phone'
 import { recordTermsAcceptance } from '@/lib/legal'
 import { AgreeTerms } from '@/components/AgreeTerms'
 import { clearAbandonedSignup, isUsernameTaken, isValidUsername, reportSiteError, requestSignupOtp } from '@/lib/authHelpers'
-import { safeInternalPath } from '@/lib/safePath'
+import { isBookingPath, safeInternalPath } from '@/lib/safePath'
 
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -195,7 +195,7 @@ export function RegisterPage() {
       <div className="mb-5 text-center text-[11.5px] text-muted">{t('register.trainerHint')}</div>
 
       <div className="mb-4">
-        <GoogleButton />
+        <GoogleButton next={isBookingPath(rawRedirect) ? rawRedirect : undefined} />
       </div>
       <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
         <div className="h-px flex-1 bg-border" />

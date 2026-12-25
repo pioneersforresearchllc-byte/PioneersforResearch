@@ -10,7 +10,7 @@ import { PhoneField } from '@/components/PhoneField'
 // Where an account is actually used: the dashboards, and the public pages that
 // take orders. Everything else (home, articles, legal pages, payment return,
 // certificate checks, live calls) stays open.
-const GATED = /^\/(student|teacher|course|service|quote)(\/|$)/
+const GATED = /^\/(student|teacher|course|service|quote|book)(\/|$)/
 
 /**
  * Students and teachers must have a contact (WhatsApp) number, however they

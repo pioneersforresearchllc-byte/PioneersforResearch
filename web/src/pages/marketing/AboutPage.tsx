@@ -102,6 +102,9 @@ export function AboutPage() {
           <Link to="/quote" className="rounded-full bg-gold px-7 py-3 text-[15px] font-bold text-navy no-underline">
             {ar ? 'اطلب عرض سعر' : 'Get a quote'}
           </Link>
+          <Link to="/book" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">
+            {ar ? 'احجز موعدًا' : 'Book a meeting'}
+          </Link>
           <Link to="/services" className="rounded-full border border-navy px-7 py-3 text-[15px] font-bold text-navy no-underline">
             {ar ? 'تصفّح الخدمات' : 'Browse services'}
           </Link>

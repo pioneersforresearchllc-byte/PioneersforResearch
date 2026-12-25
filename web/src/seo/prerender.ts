@@ -251,6 +251,7 @@ const NAV: Crumb[] = [
   { name: 'المقالات', path: '/articles' },
   { name: 'للمؤسسات', path: '/institutions' },
   { name: 'التعليم المستمر', path: '/cpd' },
+  { name: 'احجز موعدًا', path: '/book' },
   { name: 'اطلب عرض سعر', path: '/quote' },
   { name: 'تواصل معنا', path: '/contact' },
 ]
@@ -1034,6 +1035,7 @@ export async function buildSite(opts: { supabaseUrl?: string; supabaseKey?: stri
   })
   const simple: [string, string, string, string, PrPage['changefreq']][] = [
     ['/quote', 'اطلب عرض سعر', 'اطلب عرض سعر لخدمتك البحثية', '0.7', 'monthly'],
+    ['/book', 'احجز موعدًا', 'احجز موعد استشارة', '0.7', 'monthly'],
     ['/verify', 'التحقق من الشهادات', 'التحقق من شهادة', '0.5', 'yearly'],
     ['/register', 'إنشاء حساب', 'إنشاء حساب', '0.6', 'yearly'],
     ['/login', 'تسجيل الدخول', 'تسجيل الدخول', '0.4', 'yearly'],

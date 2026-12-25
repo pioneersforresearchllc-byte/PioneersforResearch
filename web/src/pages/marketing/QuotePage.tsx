@@ -10,6 +10,7 @@ import { fetchSiteContent, resolveWhatsapp } from '@/lib/content'
 import { pushTagEvent } from '@/lib/googleTag'
 import { getLeadSource, leadSourceLine } from '@/lib/attribution'
 import { resolveOrgPackages } from '@/lib/orgPackages'
+import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 
 /**
@@ -23,7 +24,7 @@ import { Icon } from '@/components/ui/Icon'
  * pricing and in the student's My requests with its progress stages.
  */
 export function QuotePage() {
-  const { lang } = useLanguage()
+  const { lang, t } = useLanguage()
   const { profile, session } = useAuth()
   const ar = lang === 'ar'
   const tx = (a: string, e: string) => (ar ? a : e)
@@ -237,6 +238,11 @@ export function QuotePage() {
             {tx('العودة للرئيسية', 'Back to home')}
           </Link>
         )}
+        <div className="mt-10 w-full border-t border-border pt-7">
+          <h2 className="text-[17px] font-bold text-navy">{tx('هل تريد مناقشة طلبك؟', 'Want to talk it through?')}</h2>
+          <p className="mb-4 mt-1 text-[14px] leading-7 text-muted">{tx('احجز اجتماع فيديو لمدة 30 دقيقة في الوقت الذي يناسبك. الحجز اختياري.', 'Book a 30-minute video meeting at a time that suits you. This is optional.')}</p>
+          <Link to="/book" className={buttonClasses('outline', 'lg')}>{t('book.cta')}</Link>
+        </div>
       </div>
     )
   }

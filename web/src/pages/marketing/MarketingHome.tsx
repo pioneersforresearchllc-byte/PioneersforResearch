@@ -521,12 +521,15 @@ export function MarketingHome() {
                 {t('quote.cta')}
                 <span aria-hidden>{lang === 'en' ? '→' : '←'}</span>
               </Link>
+              <Link to="/book" className={buttonClasses('glass', 'lg')}>
+                {t('book.cta')}
+              </Link>
               {!session ? (
-                <Link to="/register" className={buttonClasses('glass', 'lg')}>
+                <Link to="/register" className="px-2 py-2 text-[15px] font-semibold text-white/75 no-underline hover:text-white">
                   {t('nav.register')}
                 </Link>
               ) : (
-                <a href="#services" className={buttonClasses('glass', 'lg')}>
+                <a href="#services" className="px-2 py-2 text-[15px] font-semibold text-white/75 no-underline hover:text-white">
                   {t('home.hero.browse')}
                 </a>
               )}

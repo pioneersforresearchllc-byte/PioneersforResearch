@@ -126,9 +126,15 @@ export function MarketingLayout() {
         </Link>
       )}
       {!isTeacherSession && (
-        <Link to="/quote" onClick={() => setMenuOpen(false)} className={buttonClasses('gold', 'md')}>
-          {t('quote.cta')}
-        </Link>
+        <>
+          <Link to="/quote" onClick={() => setMenuOpen(false)} className={buttonClasses('gold', 'md')}>
+            {t('quote.cta')}
+          </Link>
+          {/* Left out of the desktop bar where it would cut the company name short (the longer English bar, or under 1400px). */}
+          <Link to="/book" onClick={() => setMenuOpen(false)} className={buttonClasses('glass', 'md', lang === 'en' ? 'xl:hidden' : 'xl:max-[1399px]:hidden')}>
+            {t('book.cta')}
+          </Link>
+        </>
       )}
     </>
   )
@@ -224,6 +230,7 @@ export function MarketingLayout() {
               <li><Link to="/courses" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.courses')}</Link></li>
               <li><Link to="/cpd" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('footer.cpd')}</Link></li>
               <li><Link to="/institutions" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.institutions')}</Link></li>
+              <li><Link to="/book" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('book.cta')}</Link></li>
               <li><Link to="/quote" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('quote.cta')}</Link></li>
               <li><Link to="/about" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.about')}</Link></li>
               <li><Link to="/articles" className="inline-block py-1.5 text-white/70 no-underline hover:text-white">{t('nav.resources')}</Link></li>

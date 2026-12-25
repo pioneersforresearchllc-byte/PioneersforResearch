@@ -8,7 +8,7 @@ import { AuthCard, FieldError, PasswordInput, inputClass } from '@/components/Au
 import { GoogleButton } from '@/components/GoogleButton'
 import { Button } from '@/components/ui/Button'
 import { useLanguage } from '@/lib/i18n'
-import { safeInternalPath } from '@/lib/safePath'
+import { isBookingPath, safeInternalPath } from '@/lib/safePath'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -121,7 +121,7 @@ export function LoginPage() {
       )}
 
       <div className="mb-4">
-        <GoogleButton next={redirect?.startsWith('/student/billing') ? redirect : undefined} />
+        <GoogleButton next={redirect?.startsWith('/student/billing') || isBookingPath(redirect) ? redirect : undefined} />
       </div>
       <div className="mb-4 flex items-center gap-3 text-[12px] text-faint">
         <div className="h-px flex-1 bg-border" />

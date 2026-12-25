@@ -15,3 +15,6 @@ export function safeInternalPath(raw: string | null | undefined, fallback: strin
   if (!raw || !SAFE_PATH.test(raw)) return fallback
   return raw
 }
+
+/** The booking page, with the time chosen before sign-in (/book?at=…). */
+export const isBookingPath = (path: string | null | undefined): path is string => !!path && /^\/book(\?at=\d+)?$/.test(path)
