@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import {
   appointmentEnd,
-  canJoinAppointment,
   cancelAppointment,
   closeDay,
   fmtDay,
@@ -16,6 +15,8 @@ import {
   type Appointment,
 } from '@/lib/appointments'
 import { waNumber } from '@/lib/invoiceWhatsapp'
+import { Agenda } from '@/components/Agenda'
+import { WorkshopsManager } from '@/pages/dashboard/owner/WorkshopsPage'
 import { LoadingState } from '@/components/LoadingState'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { Button, buttonClasses } from '@/components/ui/Button'
@@ -24,20 +25,30 @@ import { Icon } from '@/components/ui/Icon'
 const field = 'rounded-md border border-border px-3 py-2 text-[13.5px]'
 const BOOK_URL = 'https://pioneersresearch.com/book'
 
-function Row({ a, past, onCancel, busy }: { a: Appointment; past: boolean; onCancel: () => void; busy: boolean }) {
+function WhatsAppLink({ a }: { a: Appointment }) {
   const { lang } = useLanguage()
   const ar = lang === 'ar'
-  const navigate = useNavigate()
   const wa = waNumber(a.client_phone)
+  if (!wa) return null
   const when = `${fmtDay(riyadhDay(a.starts_at), lang)}، ${fmtTime(a.starts_at, lang)}`
   const text = a.status === 'cancelled'
     ? (ar ? `مرحبًا ${a.client_name}، نعتذر عن إلغاء موعدك ${when}. يمكنك اختيار موعد آخر من هنا: ${BOOK_URL}` : `Hello ${a.client_name}, we're sorry your appointment on ${when} was cancelled. Pick another time here: ${BOOK_URL}`)
     : (ar ? `مرحبًا ${a.client_name}، بخصوص موعدك ${when}. رابط الدخول: ${BOOK_URL}` : `Hello ${a.client_name}, about your appointment on ${when}. Join here: ${BOOK_URL}`)
   return (
+    <a href={`https://wa.me/${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className={buttonClasses('outline', 'md')}>
+      {ar ? 'واتساب' : 'WhatsApp'}
+    </a>
+  )
+}
+
+function PastRow({ a }: { a: Appointment }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  return (
     <li className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-white p-4">
       <div className="min-w-0 flex-1 basis-64">
         <div className="flex flex-wrap items-center gap-2 text-[15px] font-bold text-navy">
-          <span>{past || a.status === 'cancelled' ? when : fmtTime(a.starts_at, lang)}</span>
+          <span>{fmtDay(riyadhDay(a.starts_at), lang)}، {fmtTime(a.starts_at, lang)}</span>
           <span className="font-semibold">{a.client_name}</span>
           {a.status === 'cancelled' && (
             <span className="rounded-full bg-error-bg px-2.5 py-0.5 text-[11px] font-semibold text-error">
@@ -47,23 +58,7 @@ function Row({ a, past, onCancel, busy }: { a: Appointment; past: boolean; onCan
         </div>
         <p className="mt-1 whitespace-pre-line break-words text-[13.5px] leading-6 text-muted">{a.topic}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {!past && a.status === 'booked' && (
-          <Button variant="gold" disabled={!canJoinAppointment(a)} title={ar ? 'يفتح قبل الموعد بـ15 دقيقة' : 'Opens 15 minutes before'} onClick={() => navigate(`/group-call/${a.session_id}`)}>
-            <Icon name="video" /> {ar ? 'دخول الاجتماع' : 'Join meeting'}
-          </Button>
-        )}
-        {wa && (
-          <a href={`https://wa.me/${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className={buttonClasses('outline', 'md')}>
-            {ar ? 'واتساب' : 'WhatsApp'}
-          </a>
-        )}
-        {!past && a.status === 'booked' && (
-          <button type="button" disabled={busy} onClick={onCancel} className="px-2 py-2 text-[13px] text-muted hover:text-error">
-            {ar ? 'إلغاء' : 'Cancel'}
-          </button>
-        )}
-      </div>
+      <WhatsAppLink a={a} />
     </li>
   )
 }
@@ -121,43 +116,36 @@ function ClosedDays({ bookedOn }: { bookedOn: (day: string) => number }) {
   )
 }
 
-/** Owner: upcoming consultation bookings, past ones, and closed days. */
+const TABS = [
+  { key: 'next', ar: 'القادمة', en: 'Upcoming' },
+  { key: 'workshops', ar: 'إدارة الورش', en: 'Manage workshops' },
+  { key: 'past', ar: 'الاستشارات السابقة والملغاة', en: 'Past & cancelled consultations' },
+] as const
+
+/** Owner: all upcoming classes, workshops and consultations in one list, with
+ * workshop management, past bookings and closed days. `?tab=` picks the tab. */
 export function OwnerAppointmentsPage() {
-  const { lang } = useLanguage()
+  const { t, lang } = useLanguage()
   const ar = lang === 'ar'
   const qc = useQueryClient()
-  const [tab, setTab] = useState<'next' | 'past'>('next')
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.find((x) => x.key === params.get('tab'))?.key ?? 'next'
   const [copied, setCopied] = useState(false)
   const q = useQuery({ queryKey: ['all-appointments'], queryFn: listAllAppointments, refetchInterval: 60_000 })
   const cancel = useMutation({ mutationFn: cancelAppointment, onSettled: () => void qc.invalidateQueries({ queryKey: ['all-appointments'] }) })
 
-  if (q.isLoading) return <LoadingState />
-  if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />
-
   const now = Date.now()
   const all = q.data ?? []
-  const upcoming = all.filter((a) => a.status === 'booked' && appointmentEnd(a) > now).reverse()
+  const upcoming = all.filter((a) => a.status === 'booked' && appointmentEnd(a) > now)
   const past = all.filter((a) => !upcoming.includes(a))
-  const days = [...new Set(upcoming.map((a) => riyadhDay(a.starts_at)))]
-  const row = (a: Appointment, isPast: boolean) => (
-    <Row
-      key={a.id}
-      a={a}
-      past={isPast}
-      busy={cancel.isPending}
-      onCancel={() => {
-        if (window.confirm(ar ? `إلغاء موعد ${a.client_name}؟ سيصله إشعار بالإلغاء.` : `Cancel ${a.client_name}’s appointment? They will be notified.`)) cancel.mutate(a.id)
-      }}
-    />
-  )
 
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-navy">{ar ? 'المواعيد' : 'Appointments'}</h1>
+          <h1 className="font-heading text-xl font-bold text-navy">{t('tab.appointments')}</h1>
           <p className="mt-1 text-[13px] leading-6 text-muted">
-            {ar ? 'حجوزات الاستشارات، بتوقيت السعودية. يفتح زر الدخول قبل الموعد بـ15 دقيقة.' : 'Consultation bookings, in Saudi time. Joining opens 15 minutes before the start.'}
+            {ar ? 'الحصص والورش المباشرة والاستشارات القادمة، بتوقيت السعودية.' : 'Upcoming classes, live workshops and consultations, in Saudi time.'}
           </p>
         </div>
         <Button
@@ -170,33 +158,52 @@ export function OwnerAppointmentsPage() {
         </Button>
       </div>
 
-      <div className="mb-4 flex gap-2">
-        {(['next', 'past'] as const).map((k) => (
-          <Button key={k} size="sm" variant={tab === k ? 'primary' : 'outline'} aria-pressed={tab === k} onClick={() => setTab(k)}>
-            {k === 'next' ? `${ar ? 'القادمة' : 'Upcoming'} (${upcoming.length})` : ar ? 'السابقة والملغاة' : 'Past & cancelled'}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TABS.map((x) => (
+          <Button key={x.key} size="sm" variant={tab === x.key ? 'primary' : 'outline'} aria-pressed={tab === x.key} onClick={() => setParams(x.key === 'next' ? {} : { tab: x.key }, { replace: true })}>
+            {ar ? x.ar : x.en}
           </Button>
         ))}
       </div>
-      {cancel.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر الإلغاء، حاول مجددًا.' : 'Could not cancel. Please try again.'}</p>}
 
-      {tab === 'next' ? (
-        days.length === 0 ? (
-          <EmptyState title={ar ? 'لا توجد مواعيد قادمة' : 'No upcoming appointments'} />
-        ) : (
-          days.map((d) => (
-            <section key={d} className="mb-5">
-              <h2 className="mb-2 text-[14px] font-bold text-navy">{fmtDay(d, lang)}</h2>
-              <ul className="flex flex-col gap-2.5">{upcoming.filter((a) => riyadhDay(a.starts_at) === d).map((a) => row(a, false))}</ul>
-            </section>
-          ))
-        )
-      ) : past.length === 0 ? (
-        <EmptyState title={ar ? 'لا توجد مواعيد سابقة' : 'No past appointments'} />
-      ) : (
-        <ul className="flex flex-col gap-2.5">{past.map((a) => row(a, true))}</ul>
+      {tab === 'workshops' && <WorkshopsManager />}
+
+      {tab === 'next' && (
+        <>
+          {cancel.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر الإلغاء، حاول مجددًا.' : 'Could not cancel. Please try again.'}</p>}
+          <Agenda
+            role="owner"
+            appointments={{ data: upcoming, isLoading: q.isLoading, isError: q.isError, refetch: q.refetch }}
+            appointmentActions={(a) => (
+              <>
+                <WhatsAppLink a={a} />
+                <button
+                  type="button"
+                  disabled={cancel.isPending}
+                  onClick={() => {
+                    if (window.confirm(ar ? `إلغاء موعد ${a.client_name}؟ سيصله إشعار بالإلغاء.` : `Cancel ${a.client_name}’s appointment? They will be notified.`)) cancel.mutate(a.id)
+                  }}
+                  className="px-2 py-2 text-[13px] text-muted hover:text-error"
+                >
+                  {ar ? 'إلغاء' : 'Cancel'}
+                </button>
+              </>
+            )}
+          />
+          <ClosedDays bookedOn={(d) => upcoming.filter((a) => riyadhDay(a.starts_at) === d).length} />
+        </>
       )}
 
-      <ClosedDays bookedOn={(d) => upcoming.filter((a) => riyadhDay(a.starts_at) === d).length} />
+      {tab === 'past' &&
+        (q.isLoading ? (
+          <LoadingState />
+        ) : q.isError ? (
+          <ErrorState onRetry={() => void q.refetch()} />
+        ) : past.length === 0 ? (
+          <EmptyState title={ar ? 'لا توجد استشارات سابقة' : 'No past consultations'} />
+        ) : (
+          <ul className="flex flex-col gap-2.5">{past.map((a) => <PastRow key={a.id} a={a} />)}</ul>
+        ))}
     </div>
   )
 }

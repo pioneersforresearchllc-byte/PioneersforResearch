@@ -12,13 +12,13 @@ import { useAuth } from '@/context/AuthContext'
 
 const studentTabs: DashboardTab[] = [
   { key: 'overview', labelKey: 'tab.overview', to: '/student' },
+  { key: 'appointments', labelKey: 'tab.appointments', to: '/student/appointments' },
   { key: 'courses', labelKey: 'tab.myCourses', to: '/student/courses' },
   { key: 'assignments', labelKey: 'tab.assignments', to: '/student/assignments' },
   { key: 'grades', labelKey: 'tab.grades', to: '/student/grades' },
   { key: 'certificates', labelKey: 'tab.certificates', to: '/student/certificates' },
   { key: 'feedback', labelKey: 'tab.feedback', to: '/student/feedback' },
   { key: 'articles', labelKey: 'tab.articles', to: '/student/articles' },
-  { key: 'workshops', labelKey: 'tab.workshops', to: '/student/workshops' },
   { key: 'requests', labelKey: 'tab.myRequests', to: '/student/requests' },
   { key: 'billing', labelKey: 'tab.billing', to: '/student/billing' },
   { key: 'invoices', labelKey: 'tab.invoices', to: '/student/invoices' },
@@ -28,11 +28,11 @@ const studentTabs: DashboardTab[] = [
 
 const teacherTabs: DashboardTab[] = [
   { key: 'overview', labelKey: 'tab.overview', to: '/teacher' },
+  { key: 'appointments', labelKey: 'tab.appointments', to: '/teacher/appointments' },
   { key: 'students', labelKey: 'tab.students', to: '/teacher/students' },
   { key: 'courses', labelKey: 'tab.coursesPrograms', to: '/teacher/courses' },
   { key: 'review', labelKey: 'tab.reviewAssignments', to: '/teacher/review' },
   { key: 'articles', labelKey: 'tab.myArticles', to: '/teacher/articles' },
-  { key: 'workshops', labelKey: 'tab.workshops', to: '/teacher/workshops' },
   { key: 'assigned', labelKey: 'tab.assignedRequests', to: '/teacher/assigned' },
   { key: 'requests', labelKey: 'tab.myRequests', to: '/teacher/requests' },
   { key: 'chat', labelKey: 'tab.messages', to: '/teacher/chat' },
@@ -41,14 +41,13 @@ const teacherTabs: DashboardTab[] = [
 
 const ownerTabs: DashboardTab[] = [
   { key: 'overview', labelKey: 'tab.overview', to: '/owner' },
+  { key: 'appointments', labelKey: 'tab.appointments', to: '/owner/appointments' },
   { key: 'applications', labelKey: 'tab.teacherApplications', to: '/owner/applications' },
   { key: 'teachers', labelKey: 'tab.teachers', to: '/owner/teachers' },
   { key: 'courses', labelKey: 'tab.coursesPrograms', to: '/owner/courses' },
   { key: 'cpd', labelKey: 'tab.cpd', to: '/owner/cpd' },
   { key: 'services', labelKey: 'tab.services', to: '/owner/services' },
   { key: 'service-requests', labelKey: 'tab.serviceRequests', to: '/owner/service-requests' },
-  { key: 'appointments', labelKey: 'tab.appointments', to: '/owner/appointments' },
-  { key: 'workshops', labelKey: 'tab.workshops', to: '/owner/workshops' },
   { key: 'billing', labelKey: 'tab.billingIssue', to: '/owner/billing' },
   { key: 'invoices', labelKey: 'tab.finance', to: '/owner/invoices' },
   { key: 'profit', labelKey: 'tab.profit', to: '/owner/profit' },

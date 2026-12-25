@@ -563,8 +563,7 @@ export const translations = {
   'tab.consents': { ar: 'سجل الموافقات', en: 'Consent records' },
   'tab.invoices': { ar: 'سجل المدفوعات', en: 'Payment History' },
   'tab.myServices': { ar: 'خدماتي', en: 'My Services' },
-  'tab.appointments': { ar: 'المواعيد', en: 'Appointments' },
-  'tab.workshops': { ar: 'الورش المباشرة', en: 'Live Workshops' },
+  'tab.appointments': { ar: 'مواعيدي', en: 'My schedule' },
   'tab.billing': { ar: 'الفواتير المستحقة', en: 'Payments Due' },
   'tab.billingIssue': { ar: 'إصدار الفواتير', en: 'Issue Invoices' },
   'nationalDay.badge': { ar: 'اليوم الوطني السعودي الـ96', en: 'Saudi National Day 96' },
@@ -700,24 +699,12 @@ export const translations = {
   'call.identityNote': { ar: 'يُعرض اسمك وبريدك داخل الغرفة لأغراض التوثيق.', en: 'Your name and email are shown in the room for verification.' },
 
   // Live workshops (attendee view)
-  'workshops.title': { ar: 'الورش المباشرة', en: 'Live Workshops' },
-  'workshops.subtitle': {
-    ar: 'احجز مقعدك في ورشة مباشرة بالصوت والصورة داخل المنصة — بلا برامج خارجية.',
-    en: 'Reserve a seat in a live audio/video workshop inside the platform — no external apps.',
-  },
-  'workshops.empty': { ar: 'لا توجد ورش قادمة حاليًا. تابعنا قريبًا.', en: 'No upcoming workshops right now. Check back soon.' },
-  'workshops.live': { ar: 'مباشر الآن', en: 'Live now' },
-  'workshops.scheduled': { ar: 'قادمة', en: 'Upcoming' },
   'workshops.minutes': { ar: '{n} دقيقة', en: '{n} min' },
   'workshops.seatsLeft': { ar: 'متبقٍ {n} من {cap} مقعد', en: '{n} of {cap} seats left' },
   'workshops.reserve': { ar: 'احجز مقعدي', en: 'Reserve my seat' },
-  'workshops.cancelSeat': { ar: 'إلغاء الحجز', en: 'Cancel reservation' },
-  'workshops.join': { ar: 'دخول الورشة', en: 'Enter workshop' },
-  'workshops.opensBefore': { ar: 'يفتح الدخول قبل الموعد بـ{n} دقيقة', en: 'Opens {n} min before start' },
   'workshops.full': { ar: 'اكتملت المقاعد', en: 'Fully booked' },
 
   // Live workshops (owner admin)
-  'ownerWorkshops.title': { ar: 'إدارة الورش المباشرة', en: 'Manage Live Workshops' },
   'ownerWorkshops.subtitle': {
     ar: 'أنشئ ورشًا مباشرة، حدّد المضيف والسعة، وتابع الحضور — بديل داخلي عن زوم.',
     en: 'Create live workshops, set host and capacity, and track attendance — an in-house Zoom alternative.',

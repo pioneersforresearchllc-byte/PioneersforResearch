@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useApplySiteTheme } from '@/lib/siteTheme'
 import { MarketingLayout } from '@/layouts/MarketingLayout'
 import { RequireRole } from '@/routes/RequireRole'
@@ -74,7 +74,7 @@ const ChatPage = page(() => import('@/pages/dashboard/chat/ChatPage'), 'ChatPage
 const AccountPage = page(() => import('@/pages/dashboard/shared/AccountPage'), 'AccountPage')
 const MyRequestsPage = page(() => import('@/pages/dashboard/shared/MyRequestsPage'), 'MyRequestsPage')
 const MyRequestsRedirect = page(() => import('@/pages/dashboard/shared/MyRequestsPage'), 'MyRequestsRedirect')
-const WorkshopsPage = page(() => import('@/pages/dashboard/shared/WorkshopsPage'), 'WorkshopsPage')
+const MySchedulePage = page(() => import('@/pages/dashboard/shared/MySchedulePage'), 'MySchedulePage')
 
 // Student
 const StudentOverviewPage = page(() => import('@/pages/dashboard/student/OverviewPage'), 'StudentOverviewPage')
@@ -106,7 +106,6 @@ const OwnerCoursesPage = page(() => import('@/pages/dashboard/owner/CoursesPage'
 const OwnerCourseSpacePage = page(() => import('@/pages/dashboard/owner/CourseSpacePage'), 'OwnerCourseSpacePage')
 const OwnerServicesPage = page(() => import('@/pages/dashboard/owner/ServicesPage'), 'OwnerServicesPage')
 const OwnerServiceRequestsPage = page(() => import('@/pages/dashboard/owner/ServiceRequestsPage'), 'OwnerServiceRequestsPage')
-const OwnerWorkshopsPage = page(() => import('@/pages/dashboard/owner/WorkshopsPage'), 'OwnerWorkshopsPage')
 const OwnerAppointmentsPage = page(() => import('@/pages/dashboard/owner/AppointmentsPage'), 'OwnerAppointmentsPage')
 const OwnerBillingPage = page(() => import('@/pages/dashboard/owner/BillingPage'), 'OwnerBillingPage')
 const OwnerInvoicesPage = page(() => import('@/pages/dashboard/owner/InvoicesPage'), 'OwnerInvoicesPage')
@@ -194,7 +193,8 @@ export default function App() {
             <Route path="/student/grades" element={<StudentGradesPage />} />
             <Route path="/student/invoices" element={<StudentInvoicesPage />} />
             <Route path="/student/services" element={<StudentServicesRedirect />} />
-            <Route path="/student/workshops" element={<WorkshopsPage />} />
+            <Route path="/student/appointments" element={<MySchedulePage />} />
+            <Route path="/student/workshops" element={<Navigate to="/student/appointments" replace />} />
             <Route path="/student/billing" element={<StudentBillingPage />} />
             <Route path="/student/certificates" element={<StudentCertificatesPage />} />
             <Route path="/student/feedback" element={<StudentFeedbackPage />} />
@@ -215,7 +215,8 @@ export default function App() {
             <Route path="/teacher/review" element={<TeacherReviewPage />} />
             <Route path="/teacher/articles" element={<TeacherArticlesPage />} />
             <Route path="/teacher/assigned" element={<TeacherAssignedRequestsPage />} />
-            <Route path="/teacher/workshops" element={<WorkshopsPage />} />
+            <Route path="/teacher/appointments" element={<MySchedulePage />} />
+            <Route path="/teacher/workshops" element={<Navigate to="/teacher/appointments" replace />} />
             <Route path="/teacher/requests" element={<MyRequestsPage />} />
             <Route path="/teacher/chat" element={<ChatPage />} />
             <Route path="/teacher/account" element={<AccountPage />} />
@@ -231,7 +232,7 @@ export default function App() {
             <Route path="/owner/courses/:id" element={<OwnerCourseSpacePage />} />
             <Route path="/owner/services" element={<OwnerServicesPage />} />
             <Route path="/owner/service-requests" element={<OwnerServiceRequestsPage />} />
-            <Route path="/owner/workshops" element={<OwnerWorkshopsPage />} />
+            <Route path="/owner/workshops" element={<Navigate to="/owner/appointments?tab=workshops" replace />} />
             <Route path="/owner/appointments" element={<OwnerAppointmentsPage />} />
             <Route path="/owner/billing" element={<OwnerBillingPage />} />
             <Route path="/owner/invoices" element={<OwnerInvoicesPage />} />

@@ -329,17 +329,19 @@ function WorkshopRow({ ws, onChanged }: { ws: GroupSession; onChanged: () => voi
   )
 }
 
-export function OwnerWorkshopsPage() {
+/** Create and manage live workshops; a tab of the admin's schedule page. */
+export function WorkshopsManager() {
   const { t } = useLanguage()
   const qc = useQueryClient()
   const { data, isLoading } = useQuery({ queryKey: ['workshops-all'], queryFn: listAllWorkshops })
-  const refresh = () => void qc.invalidateQueries({ queryKey: ['workshops-all'] })
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['workshops-all'] })
+    void qc.invalidateQueries({ queryKey: ['workshops-open'] })
+  }
 
   return (
     <div>
-      <div className="mb-1.5 font-heading text-xl font-bold text-navy">{t('ownerWorkshops.title')}</div>
-      <div className="mb-5 text-[13.5px] text-muted">{t('ownerWorkshops.subtitle')}</div>
-
+      <p className="mb-4 text-[13px] leading-6 text-muted">{t('ownerWorkshops.subtitle')}</p>
       <CreateForm onCreated={refresh} />
 
       <div className="mt-5 flex flex-col gap-2.5">

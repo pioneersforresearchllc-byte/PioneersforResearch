@@ -41,16 +41,16 @@ const globeIcon = (
 // set whose keys cover a menu's tabs is used, otherwise the menu stays flat.
 type Group = { ar: string; en: string; keys: string[] }
 const OWNER_GROUPS: Group[] = [
-  { ar: 'عام', en: 'General', keys: ['overview'] },
-  { ar: 'التعليم', en: 'Education', keys: ['applications', 'teachers', 'courses', 'workshops', 'certificates'] },
-  { ar: 'الخدمات والعملاء', en: 'Services & clients', keys: ['services', 'service-requests', 'appointments', 'institutions', 'inst-consultations'] },
+  { ar: 'عام', en: 'General', keys: ['overview', 'appointments'] },
+  { ar: 'التعليم', en: 'Education', keys: ['applications', 'teachers', 'courses', 'certificates'] },
+  { ar: 'الخدمات والعملاء', en: 'Services & clients', keys: ['services', 'service-requests', 'institutions', 'inst-consultations'] },
   { ar: 'المالية', en: 'Finance', keys: ['billing', 'invoices', 'profit', 'discounts'] },
   { ar: 'التواصل', en: 'Communication', keys: ['messages', 'contact', 'broadcast', 'reviews', 'ad-results'] },
   { ar: 'الموقع والإعدادات', en: 'Website & settings', keys: ['home-content', 'articles', 'admins', 'accounts', 'consents', 'account'] },
 ]
 const STUDENT_GROUPS: Group[] = [
-  { ar: 'عام', en: 'General', keys: ['overview'] },
-  { ar: 'التعلّم', en: 'Learning', keys: ['courses', 'assignments', 'grades', 'certificates', 'feedback', 'articles', 'workshops'] },
+  { ar: 'عام', en: 'General', keys: ['overview', 'appointments'] },
+  { ar: 'التعلّم', en: 'Learning', keys: ['courses', 'assignments', 'grades', 'certificates', 'feedback', 'articles'] },
   { ar: 'الخدمات', en: 'Services', keys: ['requests'] },
   { ar: 'المالية', en: 'Payments', keys: ['billing', 'invoices'] },
   { ar: 'الحساب', en: 'Account', keys: ['chat', 'account'] },
