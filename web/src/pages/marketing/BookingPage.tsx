@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { useStaticPageMeta } from '@/lib/useDocumentMeta'
-import { pushTagEvent } from '@/lib/googleTag'
+import { trackBooking } from '@/lib/marketing'
 import { JOIN_WINDOW_MIN } from '@/lib/groupSessions'
 import {
   bookAppointment,
@@ -160,7 +160,7 @@ export function BookingPage() {
         setNotice(messages[res])
         return
       }
-      pushTagEvent('generate_lead')
+      trackBooking()
       setBooked(target)
       setTopic('')
       selectSlot(null)

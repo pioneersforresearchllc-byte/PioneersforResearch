@@ -8,6 +8,7 @@ import { EmptyState, ErrorState } from '@/components/EmptyState'
 
 const CHANNELS: { key: LeadChannel; ar: string; en: string }[] = [
   { key: 'google_ad', ar: 'إعلان جوجل', en: 'Google ad' },
+  { key: 'whatsapp_ad', ar: 'إعلان واتساب', en: 'WhatsApp ad' },
   { key: 'google', ar: 'بحث جوجل (بدون إعلان)', en: 'Google search (not an ad)' },
   { key: 'other_ad', ar: 'إعلانات أخرى', en: 'Other ads' },
   { key: 'social', ar: 'وسائل التواصل', en: 'Social media' },
@@ -61,6 +62,7 @@ export function OwnerAdResultsPage() {
     messages: leads.filter((l) => l.channel === ch && l.kind !== 'request').length,
     requests: leads.filter((l) => l.channel === ch && l.kind === 'request').length,
     signups: events(ch, 'sign_up'),
+    bookings: events(ch, 'booking'),
   })
   const n = (v: number) => v.toLocaleString(ar ? 'ar-SA' : 'en-US')
   const c = (v: number) => (counted ? n(v) : '—')
@@ -161,7 +163,7 @@ export function OwnerAdResultsPage() {
 
       <div className="mb-2 font-heading text-[15px] font-bold text-navy">{tx('مقارنة مع بقية المصادر', 'Compared with other sources')}</div>
       <div className="mb-4 overflow-x-auto rounded-xl border border-border bg-white">
-        <table className="w-full min-w-[620px] text-[13px]">
+        <table className="w-full min-w-[700px] text-[13px]">
           <thead className="bg-bg-soft text-muted-2">
             <tr>
               <th className="px-3 py-2 text-start">{tx('المصدر', 'Source')}</th>
@@ -169,6 +171,7 @@ export function OwnerAdResultsPage() {
               <th className="px-3 py-2 text-start">{tx('نقرات واتساب', 'WhatsApp clicks')}</th>
               <th className="px-3 py-2 text-start">{tx('عروض أسعار ورسائل', 'Quotes & messages')}</th>
               <th className="px-3 py-2 text-start">{tx('طلبات خدمة', 'Service requests')}</th>
+              <th className="px-3 py-2 text-start">{tx('حجوزات مواعيد', 'Bookings')}</th>
               <th className="px-3 py-2 text-start">{tx('حسابات جديدة', 'New accounts')}</th>
             </tr>
           </thead>
@@ -183,6 +186,7 @@ export function OwnerAdResultsPage() {
                   <td className="px-3 py-2">{known ? c(r.whatsapp) : '—'}</td>
                   <td className="px-3 py-2">{n(r.messages)}</td>
                   <td className="px-3 py-2">{n(r.requests)}</td>
+                  <td className="px-3 py-2">{known ? c(r.bookings) : '—'}</td>
                   <td className="px-3 py-2">{known ? c(r.signups) : '—'}</td>
                 </tr>
               )
@@ -192,8 +196,8 @@ export function OwnerAdResultsPage() {
       </div>
       <p className="text-[12.5px] leading-6 text-muted">
         {tx(
-          'نقرة واتساب تعني أن الزائر فتح المحادثة، ولا تؤكد أنه أرسل رسالة. ويُنسب الطلب إلى الإعلان إذا جاء من المتصفح نفسه خلال 60 يومًا من الضغط عليه. و«غير معروف» طلبات لم يُحفظ معها مصدر.',
-          'A WhatsApp click means the visitor opened the chat, not that a message was sent. A request is credited to the ad when it comes from the same browser within 60 days of the click. “Unknown” is requests saved without a source.',
+          'نقرة واتساب تعني أن الزائر فتح المحادثة، ولا تؤكد أنه أرسل رسالة. ويُنسب الطلب إلى الإعلان إذا جاء من المتصفح نفسه خلال 60 يومًا من الضغط عليه. و«غير معروف» طلبات لم يُحفظ معها مصدر. وتُعدّ حجوزات المواعيد من 26 ديسمبر 2026، ولا تُطرح منها المواعيد الملغاة.',
+          'A WhatsApp click means the visitor opened the chat, not that a message was sent. A request is credited to the ad when it comes from the same browser within 60 days of the click. “Unknown” is requests saved without a source. Bookings are counted from 26 December 2026, and cancelled ones are not subtracted.',
         )}
       </p>
     </div>

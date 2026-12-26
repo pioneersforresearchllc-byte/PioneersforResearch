@@ -77,7 +77,7 @@ export function leadSourceLine(lang: 'ar' | 'en'): string {
   return `${lang === 'ar' ? 'المصدر' : 'Source'}: ${parts}`
 }
 
-export type Channel = 'google_ad' | 'other_ad' | 'google' | 'social' | 'other' | 'direct'
+export type Channel = 'google_ad' | 'whatsapp_ad' | 'other_ad' | 'google' | 'social' | 'other' | 'direct'
 
 /** Groups a source as stored in leads ("google ad", "google / cpc / name", "instagram", "مباشر") into a channel. */
 export function channelOf(text: string): Channel {
@@ -85,6 +85,8 @@ export function channelOf(text: string): Channel {
   if (!s || s === 'direct' || s === 'مباشر') return 'direct'
   const paid = /\b(ad|ads|cpc|ppc|paid|paidsearch|paid_social)\b/.test(s)
   if (/^(google|adwords)/.test(s)) return paid ? 'google_ad' : 'google'
+  // The short link /wa (web/public/_redirects) arrives as "whatsapp-ad".
+  if (paid && /^whatsapp\b/.test(s)) return 'whatsapp_ad'
   if (paid) return 'other_ad'
   if (/^(instagram|facebook|x|twitter|tiktok|snapchat|whatsapp|linkedin)\b/.test(s)) return 'social'
   return 'other'

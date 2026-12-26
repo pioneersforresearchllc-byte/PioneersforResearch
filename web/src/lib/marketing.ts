@@ -4,11 +4,11 @@ import { channelOf, leadChannel, visitChannel, visitKey, type Channel } from '@/
 
 /**
  * Marketing counters for the owner's "Ad results" page. The site adds one to a
- * daily total per channel (migration 0098); no visitor is identified.
+ * daily total per channel (migrations 0098 and 0100); no visitor is identified.
  * Quotes, messages and service requests are not counted here: the page reads
  * them from the real records.
  */
-export type MarketingEvent = 'visit' | 'whatsapp_click' | 'sign_up'
+export type MarketingEvent = 'visit' | 'whatsapp_click' | 'sign_up' | 'booking'
 
 const DASHBOARD = /^\/(owner|student|teacher|institution)(\/|$)/
 const VISIT_KEY = 'pioneers.visit'
@@ -21,6 +21,12 @@ function log(event: MarketingEvent, channel: Channel) {
 export function trackSignUp() {
   log('sign_up', leadChannel())
   pushTagEvent('sign_up')
+}
+
+/** A consultation booked on /book. */
+export function trackBooking() {
+  log('booking', leadChannel())
+  pushTagEvent('generate_lead')
 }
 
 /** Call once on app start, after captureLeadSource(). */
