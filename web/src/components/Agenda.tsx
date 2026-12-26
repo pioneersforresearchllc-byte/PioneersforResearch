@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listUpcomingLectures, listUpcomingServiceSessions, type AgendaServiceSession } from '@/lib/agenda'
-import { canJoinAppointment, fmtDay, fmtTime, riyadhDay, type Appointment } from '@/lib/appointments'
+import { canJoinAppointment, fmtDay, fmtTime, riyadhDay, type Appointment, type AssignedAppointment } from '@/lib/appointments'
 import { cancelSeat, canJoinNow, JOIN_WINDOW_MIN, listMySignups, listOpenWorkshops, workshopStartMs, type GroupSession } from '@/lib/groupSessions'
 import { sessionPhase, sessionStartMs } from '@/lib/serviceWorkspace'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -89,11 +89,14 @@ export function Agenda({
   role,
   appointments,
   appointmentActions,
+  assigned,
   empty,
 }: {
   role: Role
   appointments: { data?: Appointment[]; isLoading: boolean; isError: boolean; refetch: () => unknown }
   appointmentActions: (a: Appointment) => ReactNode
+  /** Trainer: consultations handed to them, which they host. */
+  assigned?: { data?: AssignedAppointment[]; isLoading: boolean; isError: boolean; refetch: () => unknown }
   empty?: ReactNode
 }) {
   const { profile } = useAuth()
@@ -106,7 +109,7 @@ export function Agenda({
   const workshops = useWorkshops()
   const leave = useMutation({ mutationFn: cancelSeat, onSettled: workshops.refresh })
 
-  if (lectures.isLoading || services.isLoading || workshops.isLoading || appointments.isLoading) return <LoadingState />
+  if (lectures.isLoading || services.isLoading || workshops.isLoading || appointments.isLoading || assigned?.isLoading) return <LoadingState />
 
   const opens = ar ? `يفتح الدخول قبل الموعد بـ${JOIN_WINDOW_MIN} دقيقة` : `Opens ${JOIN_WINDOW_MIN} minutes before the start`
   const enter = ar ? 'دخول' : 'Join'
@@ -124,6 +127,27 @@ export function Agenda({
     if (role === 'owner') return '/owner/service-requests'
     if (role === 'teacher' && s.request?.user_id !== profile?.id) return '/teacher/assigned'
     return `/${role}/requests?open=${s.request_id}`
+  }
+
+  const consultation = (a: AssignedAppointment, hosting: boolean, actions?: ReactNode): Entry => {
+    const joinable = canJoinAppointment(a)
+    return {
+      key: `a-${a.id}`,
+      kind: 'appointment',
+      day: riyadhDay(a.starts_at),
+      at: new Date(a.starts_at).getTime(),
+      title: hosting ? a.client_name : ar ? 'استشارة مع بايونيرز' : 'Consultation with Pioneers',
+      detail: a.topic,
+      note: joinable ? undefined : opens,
+      actions: (
+        <>
+          <Button variant="gold" disabled={!joinable} onClick={() => navigate(`/group-call/${a.session_id}`)}>
+            <Icon name="video" /> {ar ? 'دخول الاجتماع' : 'Join meeting'}
+          </Button>
+          {actions}
+        </>
+      ),
+    }
   }
 
   const entries: Entry[] = [
@@ -207,26 +231,8 @@ export function Agenda({
         ),
       }
     }),
-    ...(appointments.data ?? []).map((a): Entry => {
-      const joinable = canJoinAppointment(a)
-      return {
-        key: `a-${a.id}`,
-        kind: 'appointment',
-        day: riyadhDay(a.starts_at),
-        at: new Date(a.starts_at).getTime(),
-        title: role === 'owner' ? a.client_name : ar ? 'استشارة مع بايونيرز' : 'Consultation with Pioneers',
-        detail: a.topic,
-        note: joinable ? undefined : opens,
-        actions: (
-          <>
-            <Button variant="gold" disabled={!joinable} onClick={() => navigate(`/group-call/${a.session_id}`)}>
-              <Icon name="video" /> {ar ? 'دخول الاجتماع' : 'Join meeting'}
-            </Button>
-            {appointmentActions(a)}
-          </>
-        ),
-      }
-    }),
+    ...(appointments.data ?? []).map((a) => consultation(a, role === 'owner', appointmentActions(a))),
+    ...(assigned?.data ?? []).map((a) => consultation(a, true)),
   ]
 
   const kinds = (Object.keys(KIND) as Kind[]).filter((k) => entries.some((e) => e.kind === k))
@@ -238,7 +244,7 @@ export function Agenda({
   const today = riyadhDay(Date.now())
   const tomorrow = riyadhDay(Date.now() + 24 * 3_600_000)
   const dayTitle = (d: string) => (d === today ? `${ar ? 'اليوم، ' : 'Today, '}${fmtDay(d, lang)}` : d === tomorrow ? `${ar ? 'غدًا، ' : 'Tomorrow, '}${fmtDay(d, lang)}` : fmtDay(d, lang))
-  const failed = lectures.isError || services.isError || workshops.isError || appointments.isError
+  const failed = lectures.isError || services.isError || workshops.isError || appointments.isError || !!assigned?.isError
 
   return (
     <div>
@@ -250,6 +256,7 @@ export function Agenda({
             void services.refetch()
             workshops.refresh()
             void appointments.refetch()
+            void assigned?.refetch()
           }}
         />
       )}

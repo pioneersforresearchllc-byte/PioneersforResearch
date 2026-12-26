@@ -61,6 +61,9 @@ const SUBJECTS: Record<string, string> = {
   appointment_cancelled_client: 'Your appointment was cancelled',
   appointment_reminder_owner: 'Appointment in less than an hour',
   appointment_reminder_client: 'Your appointment is in less than an hour',
+  appointment_assigned: 'A consultation was assigned to you',
+  appointment_cancelled_trainer: 'A consultation assigned to you was cancelled',
+  appointment_reminder_trainer: 'Your consultation is in less than an hour',
 }
 
 // Appointment time as the client and the admin read it (Riyadh).
@@ -74,6 +77,7 @@ const apptTime = (r: Row) =>
     timeZone: 'Asia/Riyadh',
   }).format(new Date(String(r.starts_at))) + ' بتوقيت السعودية'
 const apptClient = (r: Row) => (r.user_id as string | null) ?? null
+const apptTrainer = (r: Row) => (r.assigned_to as string | null) ?? null
 
 // Sources the public can trigger: at most one alert per window, so a burst
 // of errors (or someone spamming the table) can't flood the owner's inbox.
@@ -144,6 +148,27 @@ const SOURCES: Record<string, Source> = {
     freshCol: 'reminded_at',
     recipient: apptClient,
     build: (r) => (r.status === 'booked' ? { title: 'موعدك خلال ساعة', body: `${apptTime(r)}. افتح الصفحة واضغط «دخول الاجتماع».`, path: '/book' } : null),
+  },
+  // The trainer who hosts the consultation (migration 0101).
+  appointment_assigned: {
+    table: 'appointments',
+    freshCol: 'assigned_at',
+    recipient: apptTrainer,
+    // Handing it to someone else, or back again, is a new alert.
+    ledger: (r) => `appointment_assigned:${r.assigned_at}`,
+    build: (r) => (r.status === 'booked' ? { title: 'استشارة محوّلة إليك', body: `${r.client_name} — ${apptTime(r)}\n${r.topic}`, path: '/teacher/appointments' } : null),
+  },
+  appointment_cancelled_trainer: {
+    table: 'appointments',
+    freshCol: 'cancelled_at',
+    recipient: apptTrainer,
+    build: (r) => ({ title: 'أُلغيت استشارة محوّلة إليك', body: `${r.client_name} — ${apptTime(r)}`, path: '/teacher/appointments' }),
+  },
+  appointment_reminder_trainer: {
+    table: 'appointments',
+    freshCol: 'reminded_at',
+    recipient: apptTrainer,
+    build: (r) => (r.status === 'booked' ? { title: 'لديك استشارة خلال ساعة', body: `${r.client_name} — ${apptTime(r)}`, path: '/teacher/appointments' } : null),
   },
   assigned: {
     table: 'service_requests',

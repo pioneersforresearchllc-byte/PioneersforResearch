@@ -4,16 +4,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import {
   appointmentEnd,
+  assignAppointment,
   cancelAppointment,
   closeDay,
   fmtDay,
   fmtTime,
+  getDefaultTrainer,
   listAllAppointments,
   listClosedDays,
   reopenDay,
   riyadhDay,
+  setDefaultTrainer,
   type Appointment,
 } from '@/lib/appointments'
+import { listActiveTeachers } from '@/lib/courses'
+import { AI_BOT_USERNAME } from '@/lib/chat'
+import { listAgreementSigners } from '@/lib/consultantAgreement'
 import { waNumber } from '@/lib/invoiceWhatsapp'
 import { Agenda } from '@/components/Agenda'
 import { WorkshopsManager } from '@/pages/dashboard/owner/WorkshopsPage'
@@ -60,6 +66,53 @@ function PastRow({ a }: { a: Appointment }) {
       </div>
       <WhatsAppLink a={a} />
     </li>
+  )
+}
+
+function TrainerSelect({ value, none, label, disabled, onChange }: { value: string | null; none: string; label: string; disabled: boolean; onChange: (id: string | null) => void }) {
+  const { data: teachers } = useQuery({ queryKey: ['active-teachers'], queryFn: listActiveTeachers })
+  // null = the agreement is not enforced yet (migration 0079 pending).
+  const { data: signers } = useQuery({ queryKey: ['consultant-agreement-signers'], queryFn: listAgreementSigners })
+  const trainers = teachers?.filter((x) => x.username !== AI_BOT_USERNAME)
+  const unsigned = (id: string) => !!signers && !signers.has(id)
+  const known = !value || (trainers ?? []).some((x) => x.id === value)
+  const { lang } = useLanguage()
+  return (
+    <select aria-label={label} value={value ?? ''} disabled={disabled || !trainers} onChange={(e) => onChange(e.target.value || null)} className={`${field} max-w-full`}>
+      <option value="">{none}</option>
+      {!known && <option value={value!}>{lang === 'ar' ? 'مدرّب غير نشط' : 'Inactive trainer'}</option>}
+      {(trainers ?? []).map((x) => (
+        <option key={x.id} value={x.id} disabled={unsigned(x.id) && x.id !== value}>
+          {x.name}
+          {unsigned(x.id) ? (lang === 'ar' ? ' (لم يوقّع الاتفاقية)' : ' (agreement not signed)') : ''}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+/** Who receives new consultations without anyone assigning them. */
+function DefaultTrainer() {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['default-appointment-trainer'], queryFn: getDefaultTrainer })
+  const save = useMutation({ mutationFn: setDefaultTrainer, onSettled: () => void qc.invalidateQueries({ queryKey: ['default-appointment-trainer'] }) })
+  return (
+    <section className="mt-8 rounded-xl border border-border bg-white p-4 md:p-5">
+      <h2 className="font-heading text-[16px] font-bold text-navy">{ar ? 'التحويل التلقائي للاستشارات' : 'Automatic assignment'}</h2>
+      <p className="mb-3 mt-1 text-[13px] leading-6 text-muted">
+        {ar ? 'كل استشارة جديدة تُحوَّل إلى هذا المدرّب فور حجزها. يمكنك تحويل أي استشارة إلى غيره من القائمة أعلاه.' : 'Every new consultation goes to this trainer as soon as it is booked. You can move any of them to someone else in the list above.'}
+      </p>
+      <TrainerSelect
+        label={ar ? 'المدرّب الافتراضي' : 'Default trainer'}
+        none={ar ? 'بدون تحويل تلقائي (تبقى عند الإدارة)' : 'None (the admins keep them)'}
+        value={save.isPending ? save.variables : (q.data ?? null)}
+        disabled={q.isLoading || save.isPending}
+        onChange={(id) => save.mutate(id)}
+      />
+      {(q.isError || save.isError) && <p role="alert" className="mt-2 text-[13px] text-error">{ar ? 'تعذّر الحفظ أو التحميل، حاول مجددًا.' : 'Could not load or save. Please try again.'}</p>}
+    </section>
   )
 }
 
@@ -134,6 +187,11 @@ export function OwnerAppointmentsPage() {
   const q = useQuery({ queryKey: ['all-appointments'], queryFn: listAllAppointments, refetchInterval: 60_000 })
   const cancel = useMutation({ mutationFn: cancelAppointment, onSettled: () => void qc.invalidateQueries({ queryKey: ['all-appointments'] }) })
 
+  const assign = useMutation({
+    mutationFn: (v: { id: string; trainer: string | null }) => assignAppointment(v.id, v.trainer),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['all-appointments'] }),
+  })
+
   const now = Date.now()
   const all = q.data ?? []
   const upcoming = all.filter((a) => a.status === 'booked' && appointmentEnd(a) > now)
@@ -171,11 +229,22 @@ export function OwnerAppointmentsPage() {
       {tab === 'next' && (
         <>
           {cancel.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر الإلغاء، حاول مجددًا.' : 'Could not cancel. Please try again.'}</p>}
+          {assign.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر تحويل الاستشارة، حاول مجددًا.' : 'Could not assign the consultation. Please try again.'}</p>}
           <Agenda
             role="owner"
             appointments={{ data: upcoming, isLoading: q.isLoading, isError: q.isError, refetch: q.refetch }}
             appointmentActions={(a) => (
               <>
+                <span className="flex max-w-full items-center gap-2 text-[13px] text-muted">
+                  {ar ? 'المدرّب' : 'Trainer'}
+                  <TrainerSelect
+                    label={ar ? `المدرّب المسؤول عن استشارة ${a.client_name}` : `Trainer for ${a.client_name}’s consultation`}
+                    none={ar ? 'عند الإدارة' : 'With the admins'}
+                    value={assign.isPending && assign.variables.id === a.id ? assign.variables.trainer : (a.assigned_to ?? null)}
+                    disabled={assign.isPending}
+                    onChange={(trainer) => assign.mutate({ id: a.id, trainer })}
+                  />
+                </span>
                 <WhatsAppLink a={a} />
                 <button
                   type="button"
@@ -190,6 +259,7 @@ export function OwnerAppointmentsPage() {
               </>
             )}
           />
+          <DefaultTrainer />
           <ClosedDays bookedOn={(d) => upcoming.filter((a) => riyadhDay(a.starts_at) === d).length} />
         </>
       )}

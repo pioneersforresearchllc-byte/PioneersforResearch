@@ -6,7 +6,7 @@ import { Agenda, useWorkshops } from '@/components/Agenda'
 import { EmptyState } from '@/components/EmptyState'
 import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { cancelAppointment, fmtDay, fmtTime, listMyAppointments, riyadhDay } from '@/lib/appointments'
+import { cancelAppointment, fmtDay, fmtTime, listAssignedAppointments, listMyAppointments, riyadhDay } from '@/lib/appointments'
 import { reserveSeat, type GroupSession, type SignupResult } from '@/lib/groupSessions'
 
 /** A public workshop this person has not reserved yet. */
@@ -52,6 +52,7 @@ export function MySchedulePage() {
   const qc = useQueryClient()
   const role = profile?.role === 'teacher' ? 'teacher' : 'student'
   const mine = useQuery({ queryKey: ['my-appointments', profile?.id], enabled: !!profile, queryFn: () => listMyAppointments(profile!.id), refetchInterval: 60_000 })
+  const assigned = useQuery({ queryKey: ['assigned-appointments', profile?.id], enabled: role === 'teacher', queryFn: listAssignedAppointments, refetchInterval: 60_000 })
   const cancel = useMutation({
     mutationFn: cancelAppointment,
     onSettled: () => {
@@ -82,6 +83,7 @@ export function MySchedulePage() {
       <Agenda
         role={role}
         appointments={mine}
+        assigned={role === 'teacher' ? assigned : undefined}
         appointmentActions={(a) => (
           <button
             type="button"

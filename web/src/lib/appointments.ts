@@ -17,7 +17,12 @@ export interface Appointment {
   session_id: string | null
   cancelled_by_client: boolean | null
   created_at: string
+  /** The trainer who hosts it (migration 0101); null: the admins. */
+  assigned_to?: string | null
 }
+
+/** What a trainer sees of a booking handed to them: never the phone. */
+export type AssignedAppointment = Pick<Appointment, 'id' | 'starts_at' | 'duration_min' | 'topic' | 'client_name' | 'status' | 'session_id'>
 
 export interface ClosedDay {
   day: string
@@ -77,6 +82,33 @@ export async function listAllAppointments(): Promise<Appointment[]> {
   return (data ?? []) as Appointment[]
 }
 
+/** Trainer: upcoming bookings handed to this account. */
+export async function listAssignedAppointments(): Promise<AssignedAppointment[]> {
+  const { data, error } = await supabase.rpc('my_assigned_appointments')
+  if (error) throw error
+  return (data ?? []) as AssignedAppointment[]
+}
+
+/** Owner: hand an upcoming booking to a trainer, or back to the admins (null). */
+export async function assignAppointment(id: string, trainerId: string | null): Promise<void> {
+  const { data, error } = await supabase.rpc('assign_appointment', { p_id: id, p_trainer: trainerId })
+  if (error) throw error
+  if (data !== true) throw new Error('not assigned')
+}
+
+/** Owner: the trainer who receives new bookings automatically. */
+export async function getDefaultTrainer(): Promise<string | null> {
+  const { data, error } = await supabase.from('appointment_settings').select('default_trainer').maybeSingle()
+  if (error) throw error
+  return (data?.default_trainer as string | null) ?? null
+}
+
+export async function setDefaultTrainer(trainerId: string | null): Promise<void> {
+  const { data, error } = await supabase.rpc('set_default_appointment_trainer', { p_trainer: trainerId })
+  if (error) throw error
+  if (data !== true) throw new Error('not saved')
+}
+
 export async function listClosedDays(): Promise<ClosedDay[]> {
   const { data, error } = await supabase.from('appointment_closed_days').select('day, note').gte('day', riyadhDay(Date.now())).order('day')
   if (error) throw error
@@ -93,7 +125,7 @@ export async function reopenDay(day: string): Promise<void> {
   if (error) throw error
 }
 
-export const appointmentEnd = (a: Appointment) => new Date(a.starts_at).getTime() + a.duration_min * 60_000
+export const appointmentEnd = (a: AssignedAppointment) => new Date(a.starts_at).getTime() + a.duration_min * 60_000
 
-export const canJoinAppointment = (a: Appointment) =>
+export const canJoinAppointment = (a: AssignedAppointment) =>
   a.status === 'booked' && !!a.session_id && canJoinNow({ scheduled_at: a.starts_at, duration_min: a.duration_min, status: 'scheduled' })
