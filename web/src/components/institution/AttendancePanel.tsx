@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
+import { ATTENDANCE_KEY } from '@/lib/attendance'
 import { listAttendance, listCourseSessions, setAttendance, type SessionLite } from '@/lib/institutionTracking'
 
 /**
@@ -34,6 +35,7 @@ export function AttendancePanel({ courseId, students }: { courseId: string; stud
       await setAttendance(s.id, studentId, present, profile.id)
       await queryClient.invalidateQueries({ queryKey: ['attendance', courseId] })
       void queryClient.invalidateQueries({ queryKey: ['trainee-report', courseId] })
+      void queryClient.invalidateQueries({ queryKey: ATTENDANCE_KEY })
     } catch {
       setError(tx('تعذّر حفظ الحضور. تأكد من تطبيق تحديث قاعدة البيانات 0071.', 'Could not save attendance. Make sure database update 0071 is applied.'))
     } finally {
@@ -51,6 +53,7 @@ export function AttendancePanel({ courseId, students }: { courseId: string; stud
       }
       await queryClient.invalidateQueries({ queryKey: ['attendance', courseId] })
       void queryClient.invalidateQueries({ queryKey: ['trainee-report', courseId] })
+      void queryClient.invalidateQueries({ queryKey: ATTENDANCE_KEY })
     } catch {
       setError(tx('تعذّر حفظ الحضور.', 'Could not save attendance.'))
     } finally {

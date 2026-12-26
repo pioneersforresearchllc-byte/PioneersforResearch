@@ -31,6 +31,8 @@ import {
 import { triggerPush } from '@/lib/push'
 import { ServiceChat } from '@/components/ServiceChat'
 import { ServiceAttachmentView } from '@/components/ServiceAttachmentView'
+import { entryLink, useAttendance } from '@/lib/attendance'
+import { SessionAttendance } from '@/components/SessionAttendance'
 import { Icon } from '@/components/ui/Icon'
 
 const field = 'w-full box-border rounded-md border border-border px-3 py-2 text-[13px]'
@@ -109,7 +111,7 @@ function SessionJoin({
       )
     }
     return (
-      <a href={session.link!} target="_blank" rel="noreferrer" className={btnClass}>
+      <a href={session.link!} {...entryLink(session.id)} target="_blank" rel="noreferrer" className={btnClass}>
         <Icon name="video" size={15} />{t('workspace.join')}
       </a>
     )
@@ -351,6 +353,7 @@ function SessionsPanel({
   })
   const del = useMutation({ mutationFn: (id: string) => deleteSession(id), onSuccess: onChange })
   const now = useNow()
+  const attendance = useAttendance(sessions.map((s) => s.id))
   const lang = locale === 'ar' ? 'ar' : 'en'
 
   return (
@@ -419,6 +422,7 @@ function SessionsPanel({
                 )}
               </div>
               <SessionJoin session={s} phase={phase} now={now} manage={manage} lang={lang} t={t} />
+              <SessionAttendance report={attendance.get(s.id)} />
             </div>
           )
         })}

@@ -5,6 +5,8 @@
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/lib/i18n'
 import type { CourseSession } from '@/lib/courses'
+import { entryLink, useAttendance } from '@/lib/attendance'
+import { SessionAttendance } from '@/components/SessionAttendance'
 
 const HOUR = 3_600_000
 type Status = 'past' | 'live' | 'today' | 'upcoming'
@@ -71,6 +73,7 @@ export function CourseSessions({
   const { lang } = useLanguage()
   const ar = lang === 'ar'
   const now = new Date()
+  const attendance = useAttendance(sessions.map((s) => s.id))
 
   const rows = sessions
     .map((s, i) => ({ s, start: parseStart(s), order: i }))
@@ -121,6 +124,7 @@ export function CourseSessions({
             {next.s.link ? (
               <a
                 href={next.s.link}
+                {...entryLink(next.s.id)}
                 target="_blank"
                 rel="noreferrer"
                 className={`shrink-0 rounded-full px-6 py-3 text-[14px] font-bold text-white no-underline shadow-sm transition-colors ${
@@ -150,9 +154,9 @@ export function CourseSessions({
               key={r.s.id}
               className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border p-4 transition-colors ${
                 r.status === 'live' ? 'border-success/40 bg-green-50/40' : 'border-border bg-bg-soft/40'
-              } ${r.status === 'past' ? 'opacity-60' : ''}`}
+              }`}
             >
-              <div className="flex min-w-[12rem] flex-1 items-center gap-3">
+              <div className={`flex min-w-[12rem] flex-1 items-center gap-3 ${r.status === 'past' ? 'opacity-60' : ''}`}>
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/5 text-[13px] font-bold text-navy">
                   {r.num}
                 </div>
@@ -170,6 +174,7 @@ export function CourseSessions({
                 {r.s.link && r.status !== 'past' && (
                   <a
                     href={r.s.link}
+                    {...entryLink(r.s.id)}
                     target="_blank"
                     rel="noreferrer"
                     className={`rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold no-underline transition-colors ${
@@ -183,6 +188,7 @@ export function CourseSessions({
                 )}
                 {rowActions?.(r.s)}
               </div>
+              <SessionAttendance report={attendance.get(r.s.id)} />
             </div>
           ))}
         </div>

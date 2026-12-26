@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { Agenda, useWorkshops } from '@/components/Agenda'
+import { PastSessions } from '@/components/SessionAttendance'
 import { EmptyState } from '@/components/EmptyState'
 import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -114,6 +115,11 @@ export function MySchedulePage() {
           </ul>
         </section>
       )}
+
+      <section className="mt-8">
+        <h2 className="font-heading mb-3 text-[16px] font-bold text-navy">{ar ? 'المواعيد السابقة والحضور' : 'Past sessions and attendance'}</h2>
+        <PastSessions />
+      </section>
     </div>
   )
 }

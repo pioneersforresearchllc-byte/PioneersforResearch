@@ -29,6 +29,7 @@ import { listAgreementSigners } from '@/lib/consultantAgreement'
 import { waNumber } from '@/lib/invoiceWhatsapp'
 import { Agenda } from '@/components/Agenda'
 import { WorkshopsManager } from '@/pages/dashboard/owner/WorkshopsPage'
+import { PastSessions } from '@/components/SessionAttendance'
 import { LoadingState } from '@/components/LoadingState'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { Button, buttonClasses } from '@/components/ui/Button'
@@ -281,6 +282,7 @@ function ClosedDays({ bookedOn }: { bookedOn: (day: string) => number }) {
 const TABS = [
   { key: 'next', ar: 'القادمة', en: 'Upcoming' },
   { key: 'workshops', ar: 'إدارة الورش', en: 'Manage workshops' },
+  { key: 'attendance', ar: 'سجل الحضور', en: 'Attendance' },
   { key: 'past', ar: 'الاستشارات السابقة والملغاة', en: 'Past & cancelled consultations' },
 ] as const
 
@@ -348,6 +350,7 @@ export function OwnerAppointmentsPage() {
       </div>
 
       {tab === 'workshops' && <WorkshopsManager />}
+      {tab === 'attendance' && <PastSessions />}
 
       {tab === 'next' && (
         <>

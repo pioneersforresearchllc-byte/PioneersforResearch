@@ -8,6 +8,7 @@ import { useLanguage } from '@/lib/i18n'
 import { listUpcomingLectures, listUpcomingServiceSessions, type AgendaServiceSession } from '@/lib/agenda'
 import { canJoinAppointment, fmtDay, fmtTime, riyadhDay, type Appointment, type AppointmentHold, type AssignedAppointment } from '@/lib/appointments'
 import { cancelSeat, canJoinNow, JOIN_WINDOW_MIN, listMySignups, listOpenWorkshops, workshopStartMs, type GroupSession } from '@/lib/groupSessions'
+import { entryLink } from '@/lib/attendance'
 import { sessionPhase, sessionStartMs } from '@/lib/serviceWorkspace'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
@@ -118,8 +119,8 @@ export function Agenda({
 
   const opens = ar ? `يفتح الدخول قبل الموعد بـ${JOIN_WINDOW_MIN} دقيقة` : `Opens ${JOIN_WINDOW_MIN} minutes before the start`
   const enter = ar ? 'دخول' : 'Join'
-  const external = (href: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className={buttonClasses('gold', 'md')}>
+  const external = (href: string, sessionId: string) => (
+    <a href={href} {...entryLink(sessionId)} target="_blank" rel="noreferrer" className={buttonClasses('gold', 'md')}>
       <Icon name="video" /> {enter}
     </a>
   )
@@ -169,7 +170,7 @@ export function Agenda({
         live: at !== null && Date.now() >= at,
         actions: (
           <>
-            {s.link && external(s.link)}
+            {s.link && external(s.link, s.id)}
             {page(`/${role}/courses/${s.course_id}`, ar ? 'صفحة الدورة' : 'Course page')}
           </>
         ),
@@ -195,7 +196,7 @@ export function Agenda({
                   <Icon name="video" /> {enter}
                 </Button>
               ) : (
-                external(s.link!)
+                external(s.link!, s.id)
               ))}
             {page(servicePage(s), ar ? 'صفحة الطلب' : 'Request page')}
           </>

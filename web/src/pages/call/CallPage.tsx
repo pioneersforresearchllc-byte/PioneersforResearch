@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { getCallToken } from '@/lib/serviceWorkspace'
 import { getGroupCallToken, getWorkshop, type GroupSession } from '@/lib/groupSessions'
+import { recordEntry } from '@/lib/attendance'
 import { Spinner } from '@/components/LoadingState'
 
 /**
@@ -57,6 +58,7 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
         frameRef.current = frame
         frame.on('joined-meeting', () => {
           joined = true
+          void recordEntry(sessionId)
         })
         // Only auto-return when the user actually leaves a joined call — never
         // on a failed join (otherwise the error flashes and the page "closes").
@@ -72,6 +74,9 @@ export function CallPage({ kind = 'service' }: { kind?: 'service' | 'group' }) {
         // Reveal Daily's own UI immediately (device screen, knocking / waiting
         // screen, connecting spinner) — our overlay must not cover it.
         setStatus('joined')
+        // A workshop guest or client waits to be let in: they came, even if the
+        // host never does. Everyone else counts once actually in the room.
+        if ('isHost' in res && !res.isHost) void recordEntry(sessionId)
         await frame.join({ url: roomUrl, token })
       } catch (e) {
         if (cancelled) return
