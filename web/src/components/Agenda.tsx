@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/lib/i18n'
 import { listUpcomingLectures, listUpcomingServiceSessions, type AgendaServiceSession } from '@/lib/agenda'
-import { canJoinAppointment, fmtDay, fmtTime, riyadhDay, type Appointment, type AssignedAppointment } from '@/lib/appointments'
+import { canJoinAppointment, fmtDay, fmtTime, riyadhDay, type Appointment, type AppointmentHold, type AssignedAppointment } from '@/lib/appointments'
 import { cancelSeat, canJoinNow, JOIN_WINDOW_MIN, listMySignups, listOpenWorkshops, workshopStartMs, type GroupSession } from '@/lib/groupSessions'
 import { sessionPhase, sessionStartMs } from '@/lib/serviceWorkspace'
 import { EmptyState, ErrorState } from '@/components/EmptyState'
@@ -90,6 +90,8 @@ export function Agenda({
   appointments,
   appointmentActions,
   assigned,
+  holds,
+  holdActions,
   empty,
 }: {
   role: Role
@@ -97,6 +99,9 @@ export function Agenda({
   appointmentActions: (a: Appointment) => ReactNode
   /** Trainer: consultations handed to them, which they host. */
   assigned?: { data?: AssignedAppointment[]; isLoading: boolean; isError: boolean; refetch: () => unknown }
+  /** Admin: times kept without an account booking. */
+  holds?: { data?: AppointmentHold[]; isLoading: boolean; isError: boolean; refetch: () => unknown }
+  holdActions?: (h: AppointmentHold) => ReactNode
   empty?: ReactNode
 }) {
   const { profile } = useAuth()
@@ -109,7 +114,7 @@ export function Agenda({
   const workshops = useWorkshops()
   const leave = useMutation({ mutationFn: cancelSeat, onSettled: workshops.refresh })
 
-  if (lectures.isLoading || services.isLoading || workshops.isLoading || appointments.isLoading || assigned?.isLoading) return <LoadingState />
+  if (lectures.isLoading || services.isLoading || workshops.isLoading || appointments.isLoading || assigned?.isLoading || holds?.isLoading) return <LoadingState />
 
   const opens = ar ? `يفتح الدخول قبل الموعد بـ${JOIN_WINDOW_MIN} دقيقة` : `Opens ${JOIN_WINDOW_MIN} minutes before the start`
   const enter = ar ? 'دخول' : 'Join'
@@ -233,6 +238,21 @@ export function Agenda({
     }),
     ...(appointments.data ?? []).map((a) => consultation(a, role === 'owner', appointmentActions(a))),
     ...(assigned?.data ?? []).map((a) => consultation(a, true)),
+    ...(holds?.data ?? []).map((h): Entry => ({
+      key: `h-${h.id}`,
+      kind: 'appointment',
+      day: riyadhDay(h.starts_at),
+      at: new Date(h.starts_at).getTime(),
+      title: h.name || (h.source === 'whatsapp' ? (ar ? 'طلب عبر واتساب' : 'WhatsApp request') : ar ? 'وقت محجوز يدويًا' : 'Kept by hand'),
+      detail: h.expires_at
+        ? ar
+          ? `حجز مؤقت حتى ${fmtDay(riyadhDay(h.expires_at), lang)}، ${fmtTime(h.expires_at, lang)}. أكّده بعد وصول رسالة العميل، وإلا يعود الوقت متاحًا.`
+          : `Kept until ${fmtDay(riyadhDay(h.expires_at), lang)}, ${fmtTime(h.expires_at, lang)}. Confirm it once the client’s message arrives, or the time opens again.`
+        : ar
+          ? 'مؤكد خارج الموقع، بدون غرفة اجتماع في المنصة.'
+          : 'Confirmed outside the site, with no meeting room on the platform.',
+      actions: holdActions?.(h),
+    })),
   ]
 
   const kinds = (Object.keys(KIND) as Kind[]).filter((k) => entries.some((e) => e.kind === k))
@@ -244,7 +264,7 @@ export function Agenda({
   const today = riyadhDay(Date.now())
   const tomorrow = riyadhDay(Date.now() + 24 * 3_600_000)
   const dayTitle = (d: string) => (d === today ? `${ar ? 'اليوم، ' : 'Today, '}${fmtDay(d, lang)}` : d === tomorrow ? `${ar ? 'غدًا، ' : 'Tomorrow, '}${fmtDay(d, lang)}` : fmtDay(d, lang))
-  const failed = lectures.isError || services.isError || workshops.isError || appointments.isError || !!assigned?.isError
+  const failed = lectures.isError || services.isError || workshops.isError || appointments.isError || !!assigned?.isError || !!holds?.isError
 
   return (
     <div>
@@ -257,6 +277,7 @@ export function Agenda({
             workshops.refresh()
             void appointments.refetch()
             void assigned?.refetch()
+            void holds?.refetch()
           }}
         />
       )}

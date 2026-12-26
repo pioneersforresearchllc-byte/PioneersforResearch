@@ -14,11 +14,14 @@ import {
   cancelAppointment,
   fmtDay,
   fmtTime,
+  HOLD_HOURS,
+  holdSlot,
   listMyAppointments,
   listOpenSlots,
   riyadhDay,
   type Appointment,
   type BookResult,
+  type HoldResult,
 } from '@/lib/appointments'
 import { Button, buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -150,8 +153,12 @@ export function BookingPage() {
   const [notice, setNotice] = useState('')
   const [booked, setBooked] = useState<number | null>(null)
 
+  // A time sent on WhatsApp: null result while the request is on its way.
+  const [sent, setSent] = useState<{ at: number; result: HoldResult | 'error' | null } | null>(null)
+
   const selectSlot = (next: number | null) => {
     setNotice('')
+    setSent(null)
     setParams(next ? { at: String(next) } : {}, { replace: true, preventScrollReset: true })
   }
 
@@ -206,7 +213,7 @@ export function BookingPage() {
   const loginTo = `/login?redirect=${encodeURIComponent(slot ? `/book?at=${slot}` : '/book')}`
   const registerTo = `/register?redirect=${encodeURIComponent(slot ? `/book?at=${slot}` : '/book')}`
   // Without an account the visitor sends the chosen time from their own
-  // WhatsApp. Nothing is booked: the time stays open until the team confirms.
+  // WhatsApp. The time is kept for a few hours while the team confirms it.
   const whatsappHref = (target: number) =>
     `https://wa.me/${whatsapp}?text=${encodeURIComponent(
       [
@@ -216,6 +223,16 @@ export function BookingPage() {
         tx('موضوع الاستشارة: ', 'Topic: '),
       ].join('\n'),
     )}`
+
+  const sendOnWhatsapp = (target: number) => {
+    setSent({ at: target, result: null })
+    void holdSlot(target)
+      .catch(() => 'error' as const)
+      .then((result) => {
+        setSent((cur) => (cur?.at === target ? { at: target, result } : cur))
+        void qc.invalidateQueries({ queryKey: ['open-slots'] })
+      })
+  }
 
   return (
     <div className="ink-surface overflow-hidden px-4 py-12 md:px-16 md:py-20">
@@ -324,7 +341,32 @@ export function BookingPage() {
 
           {/* Confirm */}
           <div className="border-t border-[var(--book-line)] p-5 md:col-span-2 md:p-8">
-            {!slot ? (
+            {sent ? (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0 flex-1 basis-72">
+                  <div className="text-[16px] font-semibold">{fmtDay(riyadhDay(sent.at), lang)}، {fmtTime(sent.at, lang)}</div>
+                  <p className="mt-1 text-[13.5px] leading-6 text-[var(--book-dim)]">
+                    {sent.result === null
+                      ? tx('أرسل الرسالة الجاهزة في واتساب.', 'Send the message waiting in WhatsApp.')
+                      : sent.result === 'ok'
+                        ? tx(`حجزنا لك هذا الوقت مؤقتًا لمدة ${HOLD_HOURS} ساعة أو حتى بدء الموعد. أرسل الرسالة الجاهزة في واتساب لنؤكده لك.`, `We’re keeping this time for you for ${HOLD_HOURS} hours, or until it starts. Send the message waiting in WhatsApp so we can confirm it.`)
+                        : sent.result === 'taken'
+                          ? tx('حُجز هذا الوقت قبل لحظات. اختر وقتًا آخر، ولا ترسل الرسالة السابقة.', 'This time was just taken. Pick another, and don’t send the earlier message.')
+                          : tx('لم نتمكن من حجز الوقت مؤقتًا، وقد يحجزه غيرك. أرسل الرسالة الجاهزة في واتساب لنؤكده لك.', 'We couldn’t keep this time, so someone else may take it. Send the message waiting in WhatsApp so we can confirm it.')}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {sent.result !== 'taken' && (
+                    <a href={whatsappHref(sent.at)} target="_blank" rel="noreferrer" className="book-slot inline-flex min-h-12 items-center gap-2 px-7 text-[15px] no-underline">
+                      <WhatsAppGlyph /> {tx('افتح واتساب مجددًا', 'Open WhatsApp again')}
+                    </a>
+                  )}
+                  <button type="button" onClick={() => selectSlot(null)} className="px-3 py-2 text-[13.5px] text-[var(--book-dim)] underline-offset-2 hover:underline">
+                    {tx('اختيار وقت آخر', 'Pick another time')}
+                  </button>
+                </div>
+              </div>
+            ) : !slot ? (
               <p className="text-center text-[14.5px] text-[var(--book-dim)]">{notice || tx('اختر وقتًا لإكمال الحجز.', 'Pick a time to continue.')}</p>
             ) : !session || !profile ? (
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -336,14 +378,14 @@ export function BookingPage() {
                   <Link to={loginTo} className={buttonClasses('gold', 'lg')}>{tx('تسجيل الدخول', 'Log in')}</Link>
                   <Link to={registerTo} className="book-slot inline-flex min-h-12 items-center px-7 text-[15px] no-underline">{tx('حساب جديد', 'New account')}</Link>
                   {whatsapp && (
-                    <a href={whatsappHref(slot)} target="_blank" rel="noreferrer" className="book-slot inline-flex min-h-12 items-center gap-2 px-7 text-[15px] no-underline">
+                    <a href={whatsappHref(slot)} target="_blank" rel="noreferrer" onClick={() => sendOnWhatsapp(slot)} className="book-slot inline-flex min-h-12 items-center gap-2 px-7 text-[15px] no-underline">
                       <WhatsAppGlyph /> {tx('أكمل دون تسجيل', 'Continue without an account')}
                     </a>
                   )}
                 </div>
                 {whatsapp && (
                   <p className="basis-full text-[13px] leading-6 text-[var(--book-dim)]">
-                    {tx('«أكمل دون تسجيل» يفتح واتساب برسالة جاهزة فيها موعدك. أرسلها لنا، ويُثبت الموعد بعد أن نؤكده لك في واتساب.', '“Continue without an account” opens WhatsApp with your chosen time already written. Send it to us; the time is yours once we confirm it on WhatsApp.')}
+                    {tx(`«أكمل دون تسجيل» يحجز لك الوقت مؤقتًا لمدة ${HOLD_HOURS} ساعة، ويفتح واتساب برسالة جاهزة. أرسلها لنا لنؤكد موعدك.`, `“Continue without an account” keeps the time for ${HOLD_HOURS} hours and opens WhatsApp with a message ready. Send it to us and we’ll confirm.`)}
                   </p>
                 )}
               </div>

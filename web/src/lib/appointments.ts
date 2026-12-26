@@ -109,6 +109,84 @@ export async function setDefaultTrainer(trainerId: string | null): Promise<void>
   if (data !== true) throw new Error('not saved')
 }
 
+// ── Times kept without an account (migration 0102) ───────────────────────────
+/** How long "Continue without an account" keeps a time. */
+export const HOLD_HOURS = 12
+
+export interface AppointmentHold {
+  id: string
+  starts_at: string
+  source: 'whatsapp' | 'manual'
+  name: string | null
+  phone: string | null
+  /** null: confirmed. Otherwise the time opens again then. */
+  expires_at: string | null
+}
+
+export type HoldResult = 'ok' | 'taken' | 'full'
+
+const VISITOR_KEY = 'pioneers.booking'
+
+/** A random value for this browser, so a new choice replaces the earlier one. */
+function visitorId(): string {
+  try {
+    const saved = localStorage.getItem(VISITOR_KEY)
+    if (saved) return saved
+    const id = crypto.randomUUID()
+    localStorage.setItem(VISITOR_KEY, id)
+    return id
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+/** Visitor: keep a time while they send it on WhatsApp. `keepalive` lets the
+ * request finish when the phone switches to the WhatsApp app. */
+export async function holdSlot(at: number): Promise<HoldResult> {
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/hold_appointment_slot`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_starts_at: new Date(at).toISOString(), p_visitor: visitorId() }),
+  })
+  if (!res.ok) throw new Error('hold failed')
+  return (await res.json()) as HoldResult
+}
+
+/** Owner: kept times that have not ended. */
+export async function listHolds(): Promise<AppointmentHold[]> {
+  const now = Date.now()
+  const { data, error } = await supabase
+    .from('appointment_holds')
+    .select('id, starts_at, source, name, phone, expires_at')
+    .gte('starts_at', new Date(now - APPOINTMENT_MINUTES * 60_000).toISOString())
+    .order('starts_at')
+  if (error) throw error
+  return ((data ?? []) as AppointmentHold[]).filter((h) => !h.expires_at || new Date(h.expires_at).getTime() > now)
+}
+
+/** Owner: keep a time by hand. False when it was taken meanwhile. */
+export async function addHold(at: number, name: string, phone: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('appointment_holds')
+    .insert({ starts_at: new Date(at).toISOString(), source: 'manual', name: name.trim() || null, phone: phone.trim() || null })
+  if (error?.code === '23505') return false
+  if (error) throw error
+  return true
+}
+
+/** Owner: the WhatsApp message arrived, so the time stays taken. */
+export async function confirmHold(id: string, name: string): Promise<void> {
+  const { data, error } = await supabase.from('appointment_holds').update({ expires_at: null, name: name.trim() || null }).eq('id', id).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('hold is gone')
+}
+
+export async function removeHold(id: string): Promise<void> {
+  const { error } = await supabase.from('appointment_holds').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function listClosedDays(): Promise<ClosedDay[]> {
   const { data, error } = await supabase.from('appointment_closed_days').select('day, note').gte('day', riyadhDay(Date.now())).order('day')
   if (error) throw error

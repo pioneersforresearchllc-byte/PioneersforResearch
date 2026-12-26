@@ -3,19 +3,25 @@ import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLanguage } from '@/lib/i18n'
 import {
+  addHold,
   appointmentEnd,
   assignAppointment,
   cancelAppointment,
   closeDay,
+  confirmHold,
   fmtDay,
   fmtTime,
   getDefaultTrainer,
   listAllAppointments,
   listClosedDays,
+  listHolds,
+  listOpenSlots,
+  removeHold,
   reopenDay,
   riyadhDay,
   setDefaultTrainer,
   type Appointment,
+  type AppointmentHold,
 } from '@/lib/appointments'
 import { listActiveTeachers } from '@/lib/courses'
 import { AI_BOT_USERNAME } from '@/lib/chat'
@@ -28,7 +34,7 @@ import { EmptyState, ErrorState } from '@/components/EmptyState'
 import { Button, buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 
-const field = 'rounded-md border border-border px-3 py-2 text-[13.5px]'
+const field = 'max-w-full rounded-md border border-border px-3 py-2 text-[13.5px]'
 const BOOK_URL = 'https://pioneersresearch.com/book'
 
 function WhatsAppLink({ a }: { a: Appointment }) {
@@ -78,7 +84,7 @@ function TrainerSelect({ value, none, label, disabled, onChange }: { value: stri
   const known = !value || (trainers ?? []).some((x) => x.id === value)
   const { lang } = useLanguage()
   return (
-    <select aria-label={label} value={value ?? ''} disabled={disabled || !trainers} onChange={(e) => onChange(e.target.value || null)} className={`${field} max-w-full`}>
+    <select aria-label={label} value={value ?? ''} disabled={disabled || !trainers} onChange={(e) => onChange(e.target.value || null)} className={field}>
       <option value="">{none}</option>
       {!known && <option value={value!}>{lang === 'ar' ? 'مدرّب غير نشط' : 'Inactive trainer'}</option>}
       {(trainers ?? []).map((x) => (
@@ -112,6 +118,109 @@ function DefaultTrainer() {
         onChange={(id) => save.mutate(id)}
       />
       {(q.isError || save.isError) && <p role="alert" className="mt-2 text-[13px] text-error">{ar ? 'تعذّر الحفظ أو التحميل، حاول مجددًا.' : 'Could not load or save. Please try again.'}</p>}
+    </section>
+  )
+}
+
+function HoldActions({ h, onChanged }: { h: AppointmentHold; onChanged: () => void }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const [naming, setNaming] = useState(false)
+  const [name, setName] = useState('')
+  const confirm = useMutation({ mutationFn: () => confirmHold(h.id, name), onSettled: onChanged })
+  const remove = useMutation({ mutationFn: () => removeHold(h.id), onSettled: onChanged })
+  const wa = waNumber(h.phone)
+  if (naming && h.expires_at) {
+    return (
+      <form
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault()
+          confirm.mutate()
+        }}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <input autoFocus aria-label={ar ? 'اسم العميل' : 'Client name'} placeholder={ar ? 'اسم العميل (اختياري)' : 'Client name (optional)'} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={field} />
+        <Button type="submit" variant="gold" loading={confirm.isPending}>{ar ? 'حفظ التأكيد' : 'Save'}</Button>
+        <button type="button" onClick={() => setNaming(false)} className="px-2 py-2 text-[13px] text-muted">{ar ? 'رجوع' : 'Back'}</button>
+        {confirm.isError && <span role="alert" className="text-[13px] text-error">{ar ? 'تعذّر التأكيد. ربما انتهى الحجز المؤقت، حدّث الصفحة.' : 'Could not confirm. It may have expired; refresh the page.'}</span>}
+      </form>
+    )
+  }
+  return (
+    <>
+      {h.expires_at && <Button variant="gold" onClick={() => setNaming(true)}>{ar ? 'تأكيد الموعد' : 'Confirm'}</Button>}
+      {wa && (
+        <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className={buttonClasses('outline', 'md')}>
+          {ar ? 'واتساب' : 'WhatsApp'}
+        </a>
+      )}
+      <button
+        type="button"
+        disabled={remove.isPending}
+        onClick={() => {
+          if (window.confirm(ar ? 'إلغاء هذا الحجز؟ سيعود الوقت متاحًا على الموقع.' : 'Remove this? The time will open again on the site.')) remove.mutate()
+        }}
+        className="px-2 py-2 text-[13px] text-muted hover:text-error"
+      >
+        {ar ? 'إلغاء' : 'Remove'}
+      </button>
+      {remove.isError && <span role="alert" className="text-[13px] text-error">{ar ? 'تعذّر الإلغاء، حاول مجددًا.' : 'Could not remove. Please try again.'}</span>}
+    </>
+  )
+}
+
+/** Keep a time for someone who booked by phone or WhatsApp. */
+function ManualHold({ onDone, onChanged }: { onDone: () => void; onChanged: () => void }) {
+  const { lang } = useLanguage()
+  const ar = lang === 'ar'
+  const slots = useQuery({ queryKey: ['open-slots'], queryFn: listOpenSlots })
+  const [at, setAt] = useState('')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const save = useMutation({
+    mutationFn: () => addHold(Number(at), name, phone),
+    onSettled: onChanged,
+    onSuccess: (ok) => {
+      if (ok) onDone()
+      else setAt('')
+    },
+  })
+  const days = [...new Set((slots.data ?? []).map((s) => riyadhDay(s)))]
+  return (
+    <section className="mb-5 rounded-xl border border-border bg-white p-4 md:p-5">
+      <h2 className="font-heading text-[16px] font-bold text-navy">{ar ? 'حجز وقت يدويًا' : 'Keep a time'}</h2>
+      <p className="mb-3 mt-1 text-[13px] leading-6 text-muted">
+        {ar ? 'لمن اتفقت معه عبر واتساب أو الهاتف. يختفي الوقت من صفحة الحجز فورًا.' : 'For someone you agreed with by WhatsApp or phone. The time leaves the booking page at once.'}
+      </p>
+      <form
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault()
+          if (at) save.mutate()
+        }}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <select required aria-label={ar ? 'الوقت' : 'Time'} value={at} disabled={!slots.data} onChange={(e) => setAt(e.target.value)} className={field}>
+          <option value="">{slots.isLoading ? '…' : ar ? 'اختر الوقت' : 'Pick a time'}</option>
+          {days.map((d) => (
+            <optgroup key={d} label={fmtDay(d, lang)}>
+              {slots.data!.filter((s) => riyadhDay(s) === d).map((s) => (
+                <option key={s} value={s}>
+                  {fmtDay(d, lang)}، {fmtTime(s, lang)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <input required aria-label={ar ? 'اسم العميل' : 'Client name'} placeholder={ar ? 'اسم العميل' : 'Client name'} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={field} />
+        <input type="tel" dir="ltr" aria-label={ar ? 'رقم الجوال (اختياري)' : 'Mobile (optional)'} placeholder={ar ? 'رقم الجوال (اختياري)' : 'Mobile (optional)'} maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} className={`${field} text-start`} />
+        <Button type="submit" loading={save.isPending}>{ar ? 'حجز الوقت' : 'Keep it'}</Button>
+        <button type="button" onClick={onDone} className="px-2 py-2 text-[13px] text-muted">{ar ? 'إغلاق' : 'Close'}</button>
+      </form>
+      {(slots.isError || save.isError || save.data === false) && (
+        <p role="alert" className="mt-2 text-[13px] text-error">
+          {save.data === false ? (ar ? 'حُجز هذا الوقت قبل لحظات. اختر وقتًا آخر.' : 'This time was just taken. Pick another.') : ar ? 'تعذّر التحميل أو الحفظ، حاول مجددًا.' : 'Could not load or save. Please try again.'}
+        </p>
+      )}
     </section>
   )
 }
@@ -192,6 +301,13 @@ export function OwnerAppointmentsPage() {
     onSettled: () => void qc.invalidateQueries({ queryKey: ['all-appointments'] }),
   })
 
+  const [keeping, setKeeping] = useState(false)
+  const holds = useQuery({ queryKey: ['appointment-holds'], queryFn: listHolds, refetchInterval: 60_000 })
+  const holdsChanged = () => {
+    void qc.invalidateQueries({ queryKey: ['appointment-holds'] })
+    void qc.invalidateQueries({ queryKey: ['open-slots'] })
+  }
+
   const now = Date.now()
   const all = q.data ?? []
   const upcoming = all.filter((a) => a.status === 'booked' && appointmentEnd(a) > now)
@@ -206,14 +322,21 @@ export function OwnerAppointmentsPage() {
             {ar ? 'الحصص والورش المباشرة والاستشارات القادمة، بتوقيت السعودية.' : 'Upcoming classes, live workshops and consultations, in Saudi time.'}
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            void navigator.clipboard.writeText(BOOK_URL).then(() => setCopied(true))
-          }}
-        >
-          <Icon name="link" /> {copied ? (ar ? 'نُسخ الرابط' : 'Link copied') : ar ? 'نسخ رابط الحجز' : 'Copy booking link'}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {tab === 'next' && (
+            <Button aria-expanded={keeping} onClick={() => setKeeping((v) => !v)}>
+              <Icon name="calendar" /> {ar ? 'حجز وقت يدويًا' : 'Keep a time'}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard.writeText(BOOK_URL).then(() => setCopied(true))
+            }}
+          >
+            <Icon name="link" /> {copied ? (ar ? 'نُسخ الرابط' : 'Link copied') : ar ? 'نسخ رابط الحجز' : 'Copy booking link'}
+          </Button>
+        </div>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -230,8 +353,11 @@ export function OwnerAppointmentsPage() {
         <>
           {cancel.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر الإلغاء، حاول مجددًا.' : 'Could not cancel. Please try again.'}</p>}
           {assign.isError && <p role="alert" className="mb-3 text-[13px] text-error">{ar ? 'تعذّر تحويل الاستشارة، حاول مجددًا.' : 'Could not assign the consultation. Please try again.'}</p>}
+          {keeping && <ManualHold onDone={() => setKeeping(false)} onChanged={holdsChanged} />}
           <Agenda
             role="owner"
+            holds={holds}
+            holdActions={(h) => <HoldActions h={h} onChanged={holdsChanged} />}
             appointments={{ data: upcoming, isLoading: q.isLoading, isError: q.isError, refetch: q.refetch }}
             appointmentActions={(a) => (
               <>
@@ -260,7 +386,7 @@ export function OwnerAppointmentsPage() {
             )}
           />
           <DefaultTrainer />
-          <ClosedDays bookedOn={(d) => upcoming.filter((a) => riyadhDay(a.starts_at) === d).length} />
+          <ClosedDays bookedOn={(d) => [...upcoming, ...(holds.data ?? [])].filter((a) => riyadhDay(a.starts_at) === d).length} />
         </>
       )}
 
